@@ -121,6 +121,28 @@ class TestRetention:
         assert _texts(conn, call_id)[2] == ""
         assert set(anonymise_transcripts(conn, CUTOFF).values()) == {0}
 
+    def test_clears_review_notes(self, conn: Any) -> None:
+        call_id = _add_call(conn, OLD, OLD)
+        _run(
+            conn,
+            """
+            WITH round AS (
+                INSERT INTO review_rounds VALUES (%s, 0.05, 1, 0, 0) RETURNING call_date
+            ), assignment AS (
+                INSERT INTO review_assignments (call_id, call_date, queue, sampling_probability, score)
+                SELECT %s, call_date, 'RANDOM', 0.05, 30 FROM round RETURNING assignment_id
+            ), review AS (
+                INSERT INTO call_reviews (assignment_id, verdict, source, reviewer_id)
+                SELECT assignment_id, 'UNSURE', 'TRANSCRIPT', 'r' FROM assignment RETURNING review_id
+            )
+            INSERT INTO review_findings (review_id, call_id, note)
+            SELECT review_id, %s, 'Said zero risk' FROM review
+            """,
+            OLD.date(), call_id, call_id,
+        )
+        anonymise_transcripts(conn, CUTOFF)
+        assert _run(conn, "SELECT note FROM review_findings WHERE call_id = %s", call_id) == [(REDACTED,)]
+
     def test_audio_is_listed_until_marked_purged(self, conn: Any) -> None:
         old, recent = _add_call(conn, OLD, None), _add_call(conn, NOW, NOW)
         found = find_calls_with_expired_audio(conn, CUTOFF)

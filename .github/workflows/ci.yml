@@ -374,12 +374,28 @@ jobs:
           DATABASE_URL: postgresql://eso:eso_dev_secret@localhost:5432/eso
         run: bash infra/docker/postgres/migrate.sh
 
-      - name: Test retention and re-score SQL
+      - name: Test retention, re-score and review sampling SQL
         env:
           ESO_TEST_DATABASE_URL: postgresql://eso:eso_dev_secret@localhost:5432/eso
         run: |
           pip install "pytest>=8.2,<10" "psycopg2-binary>=2.9"
           pytest tests/database
+
+      - uses: pnpm/action-setup@a3252b78c470c02df07e9d59298aecedc3ccdd6d # v3
+        with:
+          version: 9
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Test review API SQL
+        env:
+          ESO_TEST_DATABASE_URL: postgresql://eso:eso_dev_secret@localhost:5432/eso
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @eso/api exec vitest run src/db/reviewQueries.db.test.ts
 
       - name: dbt build
         working-directory: analytics

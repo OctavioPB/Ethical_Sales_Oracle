@@ -243,7 +243,7 @@ Adds Prometheus (`:9090`), Alertmanager (`:9093`), and Grafana (`:3000`, default
 
 ### 6. Reporting models — dbt (optional)
 
-The dbt project in `analytics/` builds `fct_rule_precision` and `fct_desk_risk_daily` in the `analytics` schema. The `eso_analytics_v1` DAG runs it daily once unpaused in Airflow. To run it by hand:
+The dbt project in `analytics/` builds `fct_rule_precision`, `fct_desk_risk_daily` and `fct_detection_quality` in the `analytics` schema. The `eso_analytics_v1` DAG runs it daily once unpaused in Airflow. To run it by hand:
 
 ```bash
 # Only if your database volume predates the analytics role:
@@ -355,11 +355,11 @@ AUTH0_AUDIENCE=https://api.eso.your-domain.com
 
 ### Role overview
 
-| Role         | Who                  | Can do                                                                      |
-| ------------ | -------------------- | --------------------------------------------------------------------------- |
-| `supervisor` | Sales team lead      | View heatmap, view call detail, trigger interventions, flag false positives |
-| `compliance` | Compliance officer   | View all call data, export regulatory reports, view false-positive summary  |
-| `agent`      | Sales representative | No access to the monitoring platform                                        |
+| Role         | Who                  | Can do                                                                                           |
+| ------------ | -------------------- | ------------------------------------------------------------------------------------------------ |
+| `supervisor` | Sales team lead      | View heatmap, view call detail, trigger interventions, flag false positives                      |
+| `compliance` | Compliance officer   | View all call data, export regulatory reports, view false-positive summary, review sampled calls |
+| `agent`      | Sales representative | No access to the monitoring platform                                                             |
 
 Roles are assigned in Auth0 via a custom claim at `https://eso.internal/role`.
 
@@ -385,11 +385,12 @@ Click **Try demo** on the login screen. The button appears only on the Vite dev 
 
 ### Airflow DAGs
 
-| DAG                     | Schedule         | Purpose                                                                          |
-| ----------------------- | ---------------- | -------------------------------------------------------------------------------- |
-| `eso_stt_v1`            | Event-driven     | Kafka → Whisper STT → diarization → PII redaction → risk scoring                 |
-| `eso_llm_rescore_v1`    | Every 15 minutes | Adds the LLM score to calls scored by rules only because the LLM was unavailable |
-| `eso_data_retention_v1` | Daily 02:00 UTC  | Audio purge (30 days) + transcript anonymisation (7 years)                       |
+| DAG                      | Schedule         | Purpose                                                                                                                    |
+| ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `eso_stt_v1`             | Event-driven     | Kafka → Whisper STT → diarization → PII redaction → risk scoring                                                           |
+| `eso_llm_rescore_v1`     | Every 15 minutes | Adds the LLM score to calls scored by rules only because the LLM was unavailable                                           |
+| `eso_data_retention_v1`  | Daily 02:00 UTC  | Audio purge (30 days) + transcript anonymisation (7 years)                                                                 |
+| `eso_review_sampling_v1` | Daily 02:30 UTC  | Picks calls for compliance review, to estimate what ESO misses ([ADR-006](docs/adr/ADR-006-call-reviews-and-miss-rate.md)) |
 
 Access the Airflow UI at `http://localhost:8080` (user: `admin`, password: `admin` — requires `--profile airflow`).
 
@@ -514,10 +515,12 @@ ethical-sales-oracle/
 ├── analytics/                      dbt project — reporting models (schema: analytics)
 ├── infra/
 │   ├── airflow/dags/               eso_stt_v1.py, eso_llm_rescore_v1.py,
-│   │                               eso_data_retention_v1.py, eso_analytics_v1.py
+│   │                               eso_data_retention_v1.py, eso_analytics_v1.py,
+│   │                               eso_review_sampling_v1.py
 │   ├── docker/                     Legacy infra-only compose + monitoring compose
 │   │   └── postgres/init/          01_create_schemas.sql, 02_demo_seed.sql,
-│   │                               03_analytics_role.sql, 04_rule_only_scores.sql
+│   │                               03_analytics_role.sql, 04_rule_only_scores.sql,
+│   │                               05_call_reviews.sql
 │   ├── k8s/                        Kubernetes manifests (api, dashboard, nlp-engine,
 │   │                               risk-scorer, ingestion, kafka, secrets)
 │   ├── monitoring/                 Prometheus, Alertmanager, Grafana dashboards

@@ -16,6 +16,7 @@ _TRANSCRIPT_COLUMNS: dict[str, tuple[str, ...]] = {
     "utterances": ("utterance",),
     "risk_events": ("utterance", "matched_phrase"),
     "llm_prompt_audits": ("rationale_text",),
+    "review_findings": ("note",),
 }
 
 

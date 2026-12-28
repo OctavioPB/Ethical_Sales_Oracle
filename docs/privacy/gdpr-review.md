@@ -21,15 +21,16 @@ All processing is covered by a regulatory obligation. No consent is required, bu
 
 ## 2. Data Inventory
 
-| Data Element                       | Where Stored                                 | Retention                | Encryption at Rest             |
-| ---------------------------------- | -------------------------------------------- | ------------------------ | ------------------------------ |
-| Raw audio stream                   | Kafka topic (`eso.audio.*`)                  | 30 days (purged via DAG) | Yes — Kafka at-rest encryption |
-| Call transcript (utterances)       | PostgreSQL `utterances` table                | 7 years then anonymised  | Yes — Postgres encryption      |
-| Risk scores + events               | PostgreSQL `call_risk_scores`, `risk_events` | 7 years                  | Yes                            |
-| LLM prompt hash + response hash    | `llm_prompt_audits`                          | 7 years                  | Yes                            |
-| LLM rationale text                 | `llm_prompt_audits.rationale_text`           | 7 years then anonymised  | Yes                            |
-| Interventions (supervisor actions) | `interventions` table                        | 7 years                  | Yes                            |
-| Agent/supervisor IDs (Auth0 sub)   | All tables referencing actors                | As per HR policy         | Yes                            |
+| Data Element                       | Where Stored                                 | Retention                      | Encryption at Rest             |
+| ---------------------------------- | -------------------------------------------- | ------------------------------ | ------------------------------ |
+| Raw audio stream                   | Kafka topic (`eso.audio.*`)                  | 30 days (purged via DAG)       | Yes — Kafka at-rest encryption |
+| Call transcript (utterances)       | PostgreSQL `utterances` table                | 7 years then anonymised        | Yes — Postgres encryption      |
+| Risk scores + events               | PostgreSQL `call_risk_scores`, `risk_events` | 7 years                        | Yes                            |
+| LLM prompt hash + response hash    | `llm_prompt_audits`                          | 7 years                        | Yes                            |
+| LLM rationale text                 | `llm_prompt_audits.rationale_text`           | 7 years then anonymised        | Yes                            |
+| Call reviews and review notes      | `call_reviews`, `review_findings.note`       | 7 years; notes then anonymised | Yes                            |
+| Interventions (supervisor actions) | `interventions` table                        | 7 years                        | Yes                            |
+| Agent/supervisor IDs (Auth0 sub)   | All tables referencing actors                | As per HR policy               | Yes                            |
 
 ---
 
@@ -90,14 +91,16 @@ All data is processed within the EU (AWS `eu-west-1` or equivalent). The Claude 
 
 ## 7. Retention Schedule
 
-| Data                    | Trigger                        | Action                                                                                                                                                                      |
-| ----------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Audio (Kafka)           | 30 days after `calls.ended_at` | Purge event emitted to `eso.retention.audio-purge`; `audio_purged_at` stamped                                                                                               |
-| Transcripts / risk data | 7 years after `calls.ended_at` | Overwritten with `[REDACTED — retention period expired]`: `utterances.utterance`, `risk_events.utterance`, `risk_events.matched_phrase`, `llm_prompt_audits.rationale_text` |
+| Data                    | Trigger                        | Action                                                                                                                                                                                              |
+| ----------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audio (Kafka)           | 30 days after `calls.ended_at` | Purge event emitted to `eso.retention.audio-purge`; `audio_purged_at` stamped                                                                                                                       |
+| Transcripts / risk data | 7 years after `calls.ended_at` | Overwritten with `[REDACTED — retention period expired]`: `utterances.utterance`, `risk_events.utterance`, `risk_events.matched_phrase`, `llm_prompt_audits.rationale_text`, `review_findings.note` |
 
 DAG: `infra/airflow/dags/eso_data_retention_v1.py` — runs daily at 02:00 UTC. Calls without an `ended_at` expire from `started_at`.
 
 Not covered: free text written by supervisors (intervention notes and false-positive reasons). The DPO needs to decide how long it is kept.
+
+Call reviews (ADR-006) record which compliance officer judged which call. The DPO needs to approve this before the first real review.
 
 ---
 

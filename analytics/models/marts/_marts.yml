@@ -42,3 +42,59 @@ models:
         description: Calls with a risk score. A gap to call_count means the pipeline missed calls.
       - name: avg_score
         description: Mean of the latest score per call; null when no call was scored.
+
+  - name: fct_detection_quality
+    description: >
+      What ESO misses, estimated from calls reviewed by compliance officers (ADR-006). One row per
+      month of the call. The two published numbers differ and must not be confused:
+      unflagged_violation_rate_upper_95 is about unflagged calls, while
+      missed_violation_share_upper_95 is about all violations and can be much larger.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [call_month]
+    columns:
+      - name: unflagged_call_count
+        description: Reviewable calls with a score of 30 or less when the day was sampled.
+      - name: unreviewable_call_count
+        description: Calls without a score or transcript. The estimates say nothing about these.
+      - name: random_call_count
+        description: Unflagged calls picked at random for review.
+      - name: random_recording_call_count
+        description: >
+          Of the reviewed ones, calls where a reviewer heard the recording. Transcription errors
+          stay hidden in the others.
+      - name: random_violation_call_count
+        description: Calls in which at least one reviewer found a violation.
+      - name: random_unsure_call_count
+        description: Calls without a violation in which at least one reviewer was unsure.
+      - name: confirmed_flagged_call_count
+        description: >
+          Flagged calls in which every reviewer found a violation. Only some flagged calls are
+          reviewed, so this is a minimum.
+      - name: is_final
+        description: >
+          True once every day of the month is sampled and every random call is reviewed. The
+          estimates stay empty until then: a bound that is read repeatedly while the sample grows
+          is no longer a 95% bound. Also false if the random rate changed during the month.
+        data_tests: [not_null]
+      - name: unflagged_violation_rate
+        description: Share of reviewed random calls with a violation.
+        data_tests: [ratio]
+      - name: unflagged_violation_rate_upper_95
+        description: >
+          Exact one-sided 95% upper bound on the share of unflagged calls with a violation. Unsure
+          verdicts count as violations.
+        data_tests: [ratio]
+      - name: missed_violation_call_count_upper_95
+        description: The same bound as a number of calls.
+      - name: missed_violation_share_upper_95
+        description: >
+          Upper bound on the share of all violations that ESO missed. Cautious, because it counts
+          only the flagged violations that reviewers confirmed. Reviewing more flagged calls
+          lowers it.
+        data_tests: [ratio]
+      - name: reviewer_kappa
+        description: >
+          Cohen's kappa between first and second reviews, over all queues. 1 is full agreement and
+          0 is what chance would give. Empty if there are no pairs or only one verdict was used.

@@ -87,3 +87,167 @@ unit_tests:
           medium_call_count: 2
           high_call_count: 2
           critical_call_count: 1
+
+  - name: detection_quality_bounds
+    description: >
+      May: 300 random calls, all clean, and 400 of 500 flagged calls confirmed. The bound is
+      1 - 0.05^(1/300) = 0.009936, so at most floor(0.009936 x 9500) = 94 calls were missed, or
+      94 / (94 + 400) = 0.1903 of all violations.
+      June: 10 random calls, of which 8 violations and 1 unsure. The bound for 9 of 10 is
+      0.95^(1/10) = 0.9949, so floor(0.9949 x 100) = 99 calls. The violation found in an unflagged
+      call of the uncertain queue is not one that ESO caught.
+      July: one random call is not reviewed yet. August: the month is not fully sampled.
+      September: the random rate changed.
+    model: fct_detection_quality
+    given:
+      - input: ref('stg_review_rounds')
+        format: sql
+        rows: |
+          select date '2026-05-01' as call_date, 0.05 as random_rate, 9000 as unflagged_call_count,
+              500 as flagged_call_count, 2 as unreviewable_call_count
+          union all select date '2026-05-31', 0.05, 500, 0, 1
+          union all select date '2026-06-30', 0.05, 100, 5, 0
+          union all select date '2026-07-31', 0.05, 100, 5, 0
+          union all select date '2026-08-30', 0.05, 100, 5, 0
+          union all select date '2026-09-29', 0.05, 100, 5, 0
+          union all select date '2026-09-30', 0.10, 100, 5, 0
+      - input: ref('stg_review_assignments')
+        format: sql
+        rows: |
+          select gen_random_uuid() as call_id, date '2026-05-01' as call_date, 'RANDOM' as queue,
+              1 as slot, 10 as score, 'CLEAN' as verdict, 'TRANSCRIPT' as source
+          from generate_series(1, 300)
+          union all
+          select gen_random_uuid(), date '2026-05-01', 'HIGHEST_RISK', 1, 90,
+              case when n <= 400 then 'VIOLATION' else 'CLEAN' end, 'TRANSCRIPT'
+          from generate_series(1, 500) as n
+          union all
+          select gen_random_uuid(), date '2026-06-30', 'RANDOM', 1, 30,
+              case when n <= 8 then 'VIOLATION' when n = 9 then 'UNSURE' else 'CLEAN' end, 'RECORDING'
+          from generate_series(1, 10) as n
+          union all
+          select gen_random_uuid(), date '2026-06-30', 'UNCERTAIN', 1, 30, 'VIOLATION', 'TRANSCRIPT'
+          union all
+          select gen_random_uuid(), date '2026-06-30', 'UNCERTAIN', 1, 31, 'VIOLATION', 'TRANSCRIPT'
+          union all
+          select gen_random_uuid(), date '2026-07-31', 'RANDOM', 1, 10,
+              case when n = 1 then 'CLEAN' end, case when n = 1 then 'TRANSCRIPT' end
+          from generate_series(1, 2) as n
+          union all
+          select gen_random_uuid(), date '2026-08-30', 'RANDOM', 1, 10, 'CLEAN', 'TRANSCRIPT'
+          union all
+          select gen_random_uuid(), date '2026-09-30', 'RANDOM', 1, 10, 'CLEAN', 'TRANSCRIPT'
+    expect:
+      rows:
+        - call_month: 2026-05-01
+          unflagged_call_count: 9500
+          unreviewable_call_count: 3
+          random_reviewed_call_count: 300
+          random_recording_call_count: 0
+          confirmed_flagged_call_count: 400
+          is_final: true
+          unflagged_violation_rate: '0.0000'
+          unflagged_violation_rate_upper_95: '0.0099'
+          missed_violation_call_count_upper_95: 94
+          missed_violation_share_upper_95: '0.1903'
+        - call_month: 2026-06-01
+          unflagged_call_count: 100
+          unreviewable_call_count: 0
+          random_reviewed_call_count: 10
+          random_recording_call_count: 10
+          confirmed_flagged_call_count: 1
+          is_final: true
+          unflagged_violation_rate: '0.8000'
+          unflagged_violation_rate_upper_95: '0.9949'
+          missed_violation_call_count_upper_95: 99
+          missed_violation_share_upper_95: '0.9900'
+        - call_month: 2026-07-01
+          unflagged_call_count: 100
+          unreviewable_call_count: 0
+          random_reviewed_call_count: 1
+          random_recording_call_count: 0
+          confirmed_flagged_call_count: 0
+          is_final: false
+          unflagged_violation_rate: null
+          unflagged_violation_rate_upper_95: null
+          missed_violation_call_count_upper_95: null
+          missed_violation_share_upper_95: null
+        - call_month: 2026-08-01
+          unflagged_call_count: 100
+          unreviewable_call_count: 0
+          random_reviewed_call_count: 1
+          random_recording_call_count: 0
+          confirmed_flagged_call_count: 0
+          is_final: false
+          unflagged_violation_rate: null
+          unflagged_violation_rate_upper_95: null
+          missed_violation_call_count_upper_95: null
+          missed_violation_share_upper_95: null
+        - call_month: 2026-09-01
+          unflagged_call_count: 200
+          unreviewable_call_count: 0
+          random_reviewed_call_count: 1
+          random_recording_call_count: 0
+          confirmed_flagged_call_count: 0
+          is_final: false
+          unflagged_violation_rate: null
+          unflagged_violation_rate_upper_95: null
+          missed_violation_call_count_upper_95: null
+          missed_violation_share_upper_95: null
+
+  - name: detection_quality_two_reviewers
+    description: >
+      Ten flagged calls with two reviews: 4 agree on a violation, 4 agree on clean, 2 disagree.
+      Observed agreement is 0.8 and each reviewer uses both verdicts half the time, so chance
+      agreement is 0.5 and kappa is (0.8 - 0.5) / (1 - 0.5) = 0.6. Only the 4 agreed violations
+      are confirmed. One random call with a disagreement counts once, as a violation; adding it
+      would change kappa, so it is in another month.
+    model: fct_detection_quality
+    given:
+      - input: ref('stg_review_rounds')
+        rows:
+          - {
+              call_date: 2026-05-31,
+              random_rate: 0.05,
+              unflagged_call_count: 100,
+              flagged_call_count: 10,
+              unreviewable_call_count: 0,
+            }
+          - {
+              call_date: 2026-06-30,
+              random_rate: 0.05,
+              unflagged_call_count: 100,
+              flagged_call_count: 0,
+              unreviewable_call_count: 0,
+            }
+      - input: ref('stg_review_assignments')
+        format: sql
+        rows: |
+          select ('00000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid as call_id,
+              date '2026-05-31' as call_date, 'HIGHEST_RISK' as queue, slot, 90 as score,
+              case
+                  when n <= 4 or (n = 9 and slot = 1) or (n = 10 and slot = 2) then 'VIOLATION'
+                  else 'CLEAN'
+              end as verdict,
+              'TRANSCRIPT' as source
+          from generate_series(1, 10) as n, generate_series(1, 2) as slot
+          union all
+          select '00000000-0000-4000-8000-000000000099'::uuid, date '2026-06-30', 'RANDOM', slot, 5,
+              case when slot = 1 then 'CLEAN' else 'VIOLATION' end, 'TRANSCRIPT'
+          from generate_series(1, 2) as slot
+    expect:
+      rows:
+        - call_month: 2026-05-01
+          random_reviewed_call_count: 0
+          random_violation_call_count: 0
+          confirmed_flagged_call_count: 4
+          is_final: false
+          double_reviewed_call_count: 10
+          reviewer_kappa: '0.6000'
+        - call_month: 2026-06-01
+          random_reviewed_call_count: 1
+          random_violation_call_count: 1
+          confirmed_flagged_call_count: 0
+          is_final: true
+          double_reviewed_call_count: 1
+          reviewer_kappa: '0.0000'

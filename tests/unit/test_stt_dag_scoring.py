@@ -62,7 +62,8 @@ def load_dag(monkeypatch: pytest.MonkeyPatch) -> Callable[[str], tuple[Any, dict
 
 
 def test_dags_load(load_dag: Any) -> None:
-    for dag_id in ("eso_stt_v1", "eso_llm_rescore_v1", "eso_data_retention_v1"):
+    for dag_id in ("eso_stt_v1", "eso_llm_rescore_v1", "eso_data_retention_v1",
+                   "eso_review_sampling_v1"):
         load_dag(dag_id)
 
 

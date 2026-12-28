@@ -4,6 +4,7 @@ import type { Server as SocketServer } from 'socket.io';
 import { metricsMiddleware, metricsHandler } from './middleware/metrics.js';
 import { callsRouter } from './routes/calls.js';
 import { feedbackRouter } from './routes/feedback.js';
+import { reviewsRouter } from './routes/reviews.js';
 import { createTestInjectRouter } from './routes/testInject.js';
 
 export function createApp(io: SocketServer, nodeEnv: string): Express {
@@ -21,6 +22,7 @@ export function createApp(io: SocketServer, nodeEnv: string): Express {
 
   app.use('/api/calls', callsRouter);
   app.use('/api/feedback', feedbackRouter);
+  app.use('/api/reviews', reviewsRouter);
 
   // Staging/test only: score injection endpoint for k6 load tests
   if (nodeEnv === 'staging' || nodeEnv === 'test') {

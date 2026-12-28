@@ -5,6 +5,7 @@ import type { Page } from '@/types';
 
 const NAV_PAGES: { id: Page; label: string; roles: string[] }[] = [
   { id: 'dashboard', label: 'Dashboard', roles: ['supervisor', 'compliance'] },
+  { id: 'reviews', label: 'Reviews', roles: ['compliance'] },
   { id: 'reports', label: 'Reports', roles: ['compliance'] },
   { id: 'settings', label: 'Settings', roles: ['supervisor', 'compliance'] },
   { id: 'info', label: 'Info', roles: ['supervisor', 'compliance'] },
@@ -24,7 +25,6 @@ export function Nav({ currentPage, onNavigate, isConnected, isPolling }: NavProp
   const navLink: React.CSSProperties = {
     background: 'none',
     border: 'none',
-    outline: 'none',
     color: 'rgba(255,255,255,0.45)',
     cursor: 'pointer',
     fontFamily: 'var(--fb)',

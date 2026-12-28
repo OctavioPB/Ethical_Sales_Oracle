@@ -11,3 +11,8 @@ sources:
       - name: call_risk_scores
       - name: false_positive_flags
         description: reason is supervisor free text; dbt has no grant on it.
+      - name: review_rounds
+      - name: review_assignments
+        description: claimed_by identifies the reviewer; dbt has no grant on it.
+      - name: call_reviews
+        description: reviewer_id identifies the reviewer; dbt has no grant on it.

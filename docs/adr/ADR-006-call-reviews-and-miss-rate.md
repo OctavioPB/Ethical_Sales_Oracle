@@ -3,6 +3,7 @@
 **Status:** Proposed  
 **Date:** 2026-12-28  
 **Phase:** 1 · **Effort:** Small to medium · **Depends on:** ADR-004 prerequisites 4 and 5  
+**Built:** steps 1–4 in code; the trial (step 5) has not started  
 **Decision needed from:** Compliance (reviewers, sample size), DPO  
 **Research:** [4.4](../RESEARCH.md#44-a-measured-miss-rate), [4.13](../RESEARCH.md#413-smarter-reviewer-queues)
 
@@ -49,6 +50,14 @@ A new dbt model, `fct_detection_quality`, reports two different numbers. They mu
 > Example: of 10,000 calls, ESO flags 500 and reviewers confirm 400. If up to 1% of the other 9,500 contain a violation, up to 95 were missed. ESO may then have missed as many as 95 of 495 violations, or 19%, even though "fewer than 1% of unflagged calls contain one".
 
 `UNSURE` counts as a violation in the upper bound. Use exact binomial intervals at first. If people check the figure before the sample is complete, switch to confidence sequences, which stay valid however often they are viewed.
+
+### Choices made while building
+
+- **Every review is blind, not only the random queue.** The API does not reveal the queue either, because it would show whether ESO flagged the call. The score is not shown after submission, so corrections stay blind.
+- **The random queue takes a fixed share of calls (5%), not a fixed number per day.** A fixed number would over-represent quiet days. For 300 reviews a month, this needs about 6,000 unflagged calls; change `random_rate` in `services/shared/review_sampling.py` to suit, from the first day of a month.
+- **Calls are sampled 4 days later**, when their scores can no longer change.
+- **Estimates stay empty until the month's random sample is fully reviewed.** Nobody can watch the bound while it is still moving, so confidence sequences are not needed.
+- **The share of all violations missed is a cautious upper bound.** It counts only flagged violations that reviewers confirmed. By default 5 high-risk calls are reviewed a day, so it stays high at firms with many violations until more are reviewed.
 
 ## Build steps
 

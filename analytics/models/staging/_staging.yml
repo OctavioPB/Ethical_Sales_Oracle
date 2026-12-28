@@ -49,3 +49,24 @@ models:
               arguments:
                 to: ref('stg_calls')
                 field: call_id
+
+  - name: stg_review_rounds
+    description: >
+      One row per UTC call date sampled for review, with the call counts at that moment.
+    columns:
+      - name: call_date
+        data_tests: [unique, not_null]
+
+  - name: stg_review_assignments
+    description: >
+      One row per call and reviewer slot, with the latest verdict. verdict is null until reviewed.
+    columns:
+      - name: assignment_id
+        data_tests: [unique, not_null]
+      - name: call_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_review_rounds')
+                field: call_date

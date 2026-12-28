@@ -15,6 +15,7 @@ import { useRiskStream } from '@/hooks/useRiskStream';
 import { CallDetailPage } from '@/pages/CallDetail';
 import { Dashboard } from '@/pages/Dashboard';
 import { InfoPage } from '@/pages/InfoPage';
+import { ReviewPage } from '@/pages/ReviewPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import type { AuthUser, Page } from '@/types';
 import '@/styles/tokens.css';
@@ -314,6 +315,8 @@ function AuthenticatedApp() {
       {page === 'call' && selectedCallId && (
         <CallDetailPage callId={selectedCallId} onBack={handleBackToDashboard} />
       )}
+
+      {page === 'reviews' && hasRole('compliance') && <ReviewPage token={token} />}
 
       {page === 'reports' && (
         <main id="main-content" style={{ padding: '64px 48px', maxWidth: 1300, margin: '0 auto' }}>

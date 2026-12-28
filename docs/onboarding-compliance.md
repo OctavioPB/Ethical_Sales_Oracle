@@ -1,7 +1,7 @@
 # Compliance Officer Onboarding Guide — Ethical Sales Oracle
 
 **Role:** Compliance officer · Post-call reviewer · Regulatory report generator  
-**Access level:** Can view all call data and export regulatory reports; cannot trigger interventions
+**Access level:** Can view all call data, export regulatory reports and submit call reviews; cannot trigger interventions
 
 ---
 
@@ -99,6 +99,33 @@ Typical workflow:
 
 ---
 
+## Reviewing sampled calls
+
+The **Reviews** page asks you to judge calls that ESO picked, most of them at random. Your verdicts are the only way to know what ESO misses.
+
+> Before the first real review, Compliance must agree who reviews, how many calls, what happens when a violation is found, and who sees the first result.
+
+1. Open **Reviews** and select **Start next review**. The call stays with you for 4 hours.
+2. Read the transcript. If you can, also listen to your firm's own recording, using the call reference. Transcription errors only show up there.
+3. Choose a verdict:
+   - **Violation** — name the rule, or "No rule covers this", and the transcript line.
+   - **Clean** — nothing needs action.
+   - **Unsure** — you cannot tell. This counts as a possible violation in the published figure, so do not use it to save time.
+4. Say what you based the review on, then submit. You can correct it until you start the next call. Both versions are kept.
+
+ESO does not show its score, or whether it flagged the call. **Do not look the call up before you submit**, because knowing the score would bias the estimate. A colleague reviews about 1 in 10 calls again, without being told.
+
+### Reading the result
+
+`fct_detection_quality` has one row per month. Its estimates stay empty until every random call of that month has been reviewed. It gives two numbers that must not be confused:
+
+- `unflagged_violation_rate_upper_95`: at most this share of the calls **ESO did not flag** contains a violation.
+- `missed_violation_share_upper_95`: at most this share of **all violations** was missed. It can be much larger, and it is the one to quote when asked how much ESO misses.
+
+Neither covers `unreviewable_call_count`, the calls that had no score or transcript.
+
+---
+
 ## Data retention and your obligations
 
 | Data                   | Retention                 | Format after 7 years                                 |
@@ -107,6 +134,7 @@ Typical workflow:
 | Risk scores and events | 7 years                   | Scores unchanged; quoted phrases become `[REDACTED]` |
 | Interventions          | 7 years                   | Unchanged                                            |
 | LLM rationale text     | 7 years then `[REDACTED]` | Automated                                            |
+| Review notes           | 7 years then `[REDACTED]` | Verdicts unchanged                                   |
 | Audio (Kafka)          | 30 days                   | Deleted                                              |
 
 You are responsible for ensuring that regulatory reports exported for submissions are handled per your data classification policy (typically restricted / confidential). Do not store exports in unapproved locations.

@@ -15,6 +15,8 @@
  * GET  /api/calls/:id/report        | 403        | 200/404    | 403   | 401
  * POST /api/calls/:id/interventions | 201/404    | 403        | 403   | 401
  * POST /api/calls/:id/false-positive| 201        | 403        | 403   | 401
+ * GET  /api/reviews/next            | 403        | 200/204    | 403   | 401
+ * POST /api/reviews/:assignmentId   | 403        | 201        | 403   | 401
  */
 
 import express from 'express';
@@ -77,9 +79,16 @@ vi.mock('../db/callDetailQueries.js', () => ({
   }),
 }));
 
+vi.mock('../db/reviewQueries.js', () => ({
+  claimNextReview: vi.fn().mockResolvedValue(null),
+  insertReview: vi.fn().mockResolvedValue({ status: 'created', reviewId: 7 }),
+}));
+
 import { getPool } from '../db/client.js';
+import { claimNextReview, insertReview } from '../db/reviewQueries.js';
 
 import { callsRouter } from './calls.js';
+import { reviewsRouter } from './reviews.js';
 
 const CALL_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -90,6 +99,7 @@ function buildApp(role: Role | null) {
     app.use(makeAuthMiddleware(role));
   }
   app.use('/api/calls', callsRouter);
+  app.use('/api/reviews', reviewsRouter);
   return app;
 }
 
@@ -173,7 +183,7 @@ describe('RBAC — POST /api/calls/:id/interventions (supervisor-only)', () => {
       201,
     );
   });
-  it('compliance: 403 — read-only role', async () => {
+  it('compliance: 403 — cannot act on calls', async () => {
     expect((await post('compliance', `/api/calls/${CALL_ID}/interventions`, body)).status).toBe(
       403,
     );
@@ -217,5 +227,77 @@ describe('RBAC — POST /api/calls/:id/false-positive (supervisor-only)', () => 
   });
   it('unauthenticated: 401', async () => {
     expect((await post(null, PATH)).status).toBe(401);
+  });
+});
+
+describe('RBAC — GET /api/reviews/next (compliance-only)', () => {
+  const PATH = '/api/reviews/next';
+
+  it('compliance: 204 when no call is waiting', async () => {
+    expect((await get('compliance', PATH)).status).toBe(204);
+  });
+  it('supervisor: 403', async () => {
+    expect((await get('supervisor', PATH)).status).toBe(403);
+  });
+  it('agent: 403', async () => {
+    expect((await get('agent', PATH)).status).toBe(403);
+  });
+  it('unauthenticated: 401', async () => {
+    expect((await get(null, PATH)).status).toBe(401);
+  });
+  it('refused requests claim nothing', async () => {
+    vi.mocked(claimNextReview).mockClear();
+    await get('supervisor', PATH);
+    expect(claimNextReview).not.toHaveBeenCalled();
+  });
+});
+
+describe('RBAC — POST /api/reviews/:assignmentId (compliance-only)', () => {
+  const PATH = `/api/reviews/${CALL_ID}`;
+  const body = { verdict: 'CLEAN', source: 'TRANSCRIPT' };
+
+  it('compliance: 201, stored under the reviewer in the token', async () => {
+    vi.mocked(getPool).mockReturnValue({} as unknown as ReturnType<typeof getPool>);
+    const res = await post('compliance', PATH, { ...body, reviewerId: 'someone-else' });
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ reviewId: 7 });
+    expect(insertReview).toHaveBeenCalledWith(expect.anything(), CALL_ID, 'test|compliance', {
+      ...body,
+      findings: [],
+    });
+  });
+  it('supervisor: 403', async () => {
+    expect((await post('supervisor', PATH, body)).status).toBe(403);
+  });
+  it('agent: 403', async () => {
+    expect((await post('agent', PATH, body)).status).toBe(403);
+  });
+  it('unauthenticated: 401', async () => {
+    expect((await post(null, PATH, body)).status).toBe(401);
+  });
+  it.each([
+    ['a violation without a finding', { verdict: 'VIOLATION', source: 'TRANSCRIPT' }],
+    ['no source', { verdict: 'CLEAN' }],
+    [
+      'a clean call with a finding',
+      { ...body, findings: [{ ruleId: null, utteranceId: null, note: '' }] },
+    ],
+    [
+      'a finding that does not say which rule',
+      { verdict: 'VIOLATION', source: 'TRANSCRIPT', findings: [{ utteranceId: 1 }] },
+    ],
+  ])('compliance: 400 on %s', async (_, invalid) => {
+    expect((await post('compliance', PATH, invalid)).status).toBe(400);
+  });
+  it.each([
+    ['not_found', 404],
+    ['not_claimed', 409],
+    ['unknown_rule_or_line', 400],
+  ] as const)('compliance: %s becomes %i', async (status, code) => {
+    vi.mocked(insertReview).mockResolvedValueOnce({ status });
+    expect((await post('compliance', PATH, body)).status).toBe(code);
+  });
+  it('compliance: 404 on an ID that is not a UUID', async () => {
+    expect((await post('compliance', '/api/reviews/1', body)).status).toBe(404);
   });
 });

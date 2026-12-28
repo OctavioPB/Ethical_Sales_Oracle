@@ -12,7 +12,7 @@
 
 - All API routes require `requireAuth` middleware; no unprotected routes.
 - Role-based access enforced at route level — `supervisor`, `compliance`, `agent` roles with explicit denylists (e.g., supervisor explicitly excluded from `/report`).
-- RBAC audit test suite (`api/src/routes/rbac.test.ts`) covers all 5 endpoints × 4 role states.
+- RBAC audit test suite (`api/src/routes/rbac.test.ts`) covers the call and review endpoints × 4 role states.
 - Interventions table is append-only; no UPDATE/DELETE paths exposed.
 
 **Residual risk:** None identified.

@@ -42,7 +42,7 @@ export interface AuthUser {
   name?: string;
 }
 
-export type Page = 'dashboard' | 'call' | 'reports' | 'settings' | 'info';
+export type Page = 'dashboard' | 'call' | 'reviews' | 'reports' | 'settings' | 'info';
 
 // ── Call detail ─────────────────────────────────────────────────────────────
 
@@ -82,4 +82,19 @@ export interface CallDetail {
   promptVersion: string | null;
   model: string | null;
   interventions: InterventionEvent[];
+}
+
+/** A call to review. Deliberately says nothing about what ESO thought of it. */
+export interface ReviewTask {
+  assignmentId: string;
+  callId: string;
+  startedAt: string; // ISO 8601
+  utterances: { id: number; speaker: 'AGENT' | 'CUSTOMER'; utterance: string; startedAt: string }[];
+  rules: { ruleId: string; category: string; description: string }[];
+}
+
+export interface ReviewSubmission {
+  verdict: 'VIOLATION' | 'CLEAN' | 'UNSURE';
+  source: 'TRANSCRIPT' | 'RECORDING';
+  findings: { ruleId: string | null; utteranceId: number | null; note: string }[];
 }

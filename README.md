@@ -252,18 +252,20 @@ See [ADR-003](docs/adr/ADR-003-dbt-reporting-layer.md) for scope and privacy rul
 
 ### 7. Inject a test score (optional)
 
-With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available:
+With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available. It requires a supervisor token. The demo token below works only with `NODE_ENV=test`; on staging, use a real one:
 
 ```powershell
 # Windows (PowerShell)
 Invoke-RestMethod -Method Post http://localhost:3001/api/test/inject-score `
+  -Headers @{ Authorization = "Bearer eso-demo-supervisor-2026" } `
   -ContentType "application/json" `
-  -Body '{"callId":"00000000-0000-0000-0000-000000000001","score":88,"agentId":"agent-01","riskLevel":"CRITICAL"}'
+  -Body '{"callId":"00000000-0000-0000-0000-000000000001","score":88,"deterministicScore":80,"llmScore":88,"eventCount":2,"agentId":"agent-01"}'
 
 # macOS / Linux
 curl -X POST http://localhost:3001/api/test/inject-score \
+  -H "Authorization: Bearer eso-demo-supervisor-2026" \
   -H "Content-Type: application/json" \
-  -d '{"callId":"00000000-0000-0000-0000-000000000001","score":88,"agentId":"agent-01","riskLevel":"CRITICAL"}'
+  -d '{"callId":"00000000-0000-0000-0000-000000000001","score":88,"deterministicScore":80,"llmScore":88,"eventCount":2,"agentId":"agent-01"}'
 ```
 
 ---
@@ -347,7 +349,7 @@ Roles are assigned in Auth0 via a custom claim at `https://eso.internal/role`.
 
 ### Demo mode
 
-Click **Try demo** on the login screen. This creates a pre-authenticated supervisor session using a hardcoded bypass token that is only active when `NODE_ENV !== production`. Nine synthetic banking compliance calls are pre-seeded — two critical, two high, three medium, two low — with full annotated transcripts, LLM rationale, and logged interventions.
+Click **Try demo** on the login screen. The button appears only on the Vite dev server (Docker Compose or `pnpm --filter @eso/dashboard dev`), not in built versions of the dashboard. This creates a pre-authenticated supervisor session using a hardcoded bypass token that is only active when `NODE_ENV` is `development` or `test`; staging and production refuse it. Nine synthetic banking compliance calls are pre-seeded — two critical, two high, three medium, two low — with full annotated transcripts, LLM rationale, and logged interventions.
 
 ### Supervisor workflow
 

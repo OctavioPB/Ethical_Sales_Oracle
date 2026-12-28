@@ -7,8 +7,10 @@ const ROLE_CLAIM = 'https://eso.internal/role';
 
 const JWKS = createRemoteJWKSet(new URL(`https://${AUTH0_DOMAIN}/.well-known/jwks.json`));
 
-// Demo bypass — only active outside production. Never merge a real secret here.
-const IS_PROD = (process.env.NODE_ENV ?? 'development') === 'production';
+// Demo bypass — the token is public, so it only works where NODE_ENV is explicitly
+// development or test. Staging, production and an unset NODE_ENV refuse it.
+// Never merge a real secret here.
+const DEMO_ENVS = ['development', 'test'];
 export const DEMO_TOKEN = 'eso-demo-supervisor-2026';
 
 const DEMO_PAYLOAD: TokenPayload = {
@@ -24,7 +26,7 @@ export interface TokenPayload {
 }
 
 export async function verifyToken(token: string): Promise<TokenPayload> {
-  if (!IS_PROD && token === DEMO_TOKEN) return DEMO_PAYLOAD;
+  if (token === DEMO_TOKEN && DEMO_ENVS.includes(process.env.NODE_ENV ?? '')) return DEMO_PAYLOAD;
 
   const { payload } = await jwtVerify(token, JWKS, {
     issuer: `https://${AUTH0_DOMAIN}/`,

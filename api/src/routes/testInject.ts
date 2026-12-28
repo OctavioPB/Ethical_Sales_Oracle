@@ -1,6 +1,6 @@
 /**
  * Test-only score injection endpoint.
- * Available only when NODE_ENV=staging or NODE_ENV=test.
+ * Available only when NODE_ENV=staging or NODE_ENV=test, and only to supervisors.
  * Used by the k6 load test to inject synthetic call scores and measure round-trip latency.
  * Never mounted in production.
  */
@@ -9,6 +9,7 @@ import { Router } from 'express';
 import type { Server as SocketServer } from 'socket.io';
 import { z } from 'zod';
 
+import { requireAuth } from '../middleware/auth.js';
 import { upsertCall } from '../store/callStore.js';
 import type { CallScore, RiskLevel } from '../types.js';
 
@@ -34,7 +35,7 @@ function toRiskLevel(score: number): RiskLevel {
 export function createTestInjectRouter(io: SocketServer): Router {
   const router = Router();
 
-  router.post('/inject-score', (req, res): void => {
+  router.post('/inject-score', requireAuth(['supervisor']), (req, res): void => {
     const parsed = bodySchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Invalid payload', details: parsed.error.flatten() });

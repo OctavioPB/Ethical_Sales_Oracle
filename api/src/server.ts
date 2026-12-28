@@ -1,48 +1,22 @@
 import { createServer } from 'http';
 
-import express from 'express';
 import { Server as SocketServer } from 'socket.io';
 
+import { createApp } from './app.js';
 import { closePool } from './db/client.js';
 import { startKafkaConsumer, stopKafkaConsumer } from './kafka/consumer.js';
 import { verifyToken } from './middleware/auth.js';
-import { metricsMiddleware, metricsHandler } from './middleware/metrics.js';
-import { callsRouter, setSocketServer } from './routes/calls.js';
-import { feedbackRouter } from './routes/feedback.js';
-import { createTestInjectRouter } from './routes/testInject.js';
+import { setSocketServer } from './routes/calls.js';
 import { upsertCall, appendAlert } from './store/callStore.js';
 import type { CallScore, RiskAlert } from './types.js';
 
 const PORT = parseInt(process.env.PORT ?? '3001', 10);
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
-
-// ── Express ──────────────────────────────────────────────────────────────────
-
-const app = express();
-app.use(express.json());
-app.use(metricsMiddleware);
-
-// Health check — no auth required (used by k8s liveness probe)
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', ts: new Date().toISOString() });
-});
-
-// Prometheus metrics — no auth, scraped by Prometheus only (network-level protection in prod)
-app.get('/metrics', metricsHandler);
-
-app.use('/api/calls', callsRouter);
-app.use('/api/feedback', feedbackRouter);
-
-// 404 handler — structured JSON, no HTML
-app.use((_req, res) => {
-  res.status(404).json({ error: 'Not found' });
-});
+const NODE_ENV = process.env.NODE_ENV ?? 'production';
 
 // ── HTTP + Socket.io ─────────────────────────────────────────────────────────
 
-const httpServer = createServer(app);
-
-const io = new SocketServer(httpServer, {
+const io = new SocketServer({
   cors: {
     origin: CLIENT_ORIGIN,
     methods: ['GET'],
@@ -51,6 +25,9 @@ const io = new SocketServer(httpServer, {
   // Path matches the proxy in vite.config.ts
   path: '/socket.io',
 });
+
+const httpServer = createServer(createApp(io, NODE_ENV));
+io.attach(httpServer);
 
 // Auth gate on every Socket.io connection
 io.use(async (socket, next) => {
@@ -294,17 +271,8 @@ async function start(): Promise<void> {
   setSocketServer(io);
 
   // Seed demo data in non-production so the dashboard works without a live pipeline
-  const nodeEnv = process.env.NODE_ENV ?? 'production';
-  if (nodeEnv !== 'production') {
+  if (NODE_ENV !== 'production') {
     seedDemoData();
-  }
-
-  // Staging/test only: score injection endpoint for k6 load tests
-  if (nodeEnv === 'staging' || nodeEnv === 'test') {
-    app.use('/api/test', createTestInjectRouter(io));
-    process.stdout.write(
-      JSON.stringify({ level: 'warn', event: 'test_routes_enabled', nodeEnv }) + '\n',
-    );
   }
 
   // Kafka consumer feeds in-memory store and broadcasts to Socket.io

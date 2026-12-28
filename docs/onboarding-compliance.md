@@ -101,13 +101,13 @@ Typical workflow:
 
 ## Data retention and your obligations
 
-| Data                   | Retention                 | Format after 7 years                      |
-| ---------------------- | ------------------------- | ----------------------------------------- |
-| Transcript utterances  | 7 years from call end     | `[REDACTED]` (automated by retention DAG) |
-| Risk scores and events | 7 years                   | Unchanged                                 |
-| Interventions          | 7 years                   | Unchanged                                 |
-| LLM rationale text     | 7 years then `[REDACTED]` | Automated                                 |
-| Audio (Kafka)          | 30 days                   | Deleted                                   |
+| Data                   | Retention                 | Format after 7 years                                 |
+| ---------------------- | ------------------------- | ---------------------------------------------------- |
+| Transcript utterances  | 7 years from call end     | `[REDACTED]` (automated by retention DAG)            |
+| Risk scores and events | 7 years                   | Scores unchanged; quoted phrases become `[REDACTED]` |
+| Interventions          | 7 years                   | Unchanged                                            |
+| LLM rationale text     | 7 years then `[REDACTED]` | Automated                                            |
+| Audio (Kafka)          | 30 days                   | Deleted                                              |
 
 You are responsible for ensuring that regulatory reports exported for submissions are handled per your data classification policy (typically restricted / confidential). Do not store exports in unapproved locations.
 
@@ -128,12 +128,12 @@ When preparing a regulatory submission that references ESO data, include the cal
 
 ## Troubleshooting
 
-| Problem                                  | Solution                                                                                                                                   |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Export report button not visible         | Confirm your role is `compliance`. It is not shown to supervisors by design.                                                               |
-| Report shows `rationale: null`           | The LLM scoring step may have failed for this call. Check the `llm_prompt_audits` table for `latency_ms = -1`.                             |
-| Transcript shows `[REDACTED]` throughout | The call is older than 7 years and has been anonymised per the retention policy. The risk scores and intervention log are still available. |
-| A call is missing from the list          | The call may still be in progress (active calls are in the live store, not the DB list). Wait until the call ends.                         |
+| Problem                                  | Solution                                                                                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Export report button not visible         | Confirm your role is `compliance`. It is not shown to supervisors by design.                                                                                        |
+| Report shows `rationale: null`           | If `llmAvailable` is `false`, the LLM was unavailable and the score uses the detection rules only. The system retries for 3 days, so export the report again later. |
+| Transcript shows `[REDACTED]` throughout | The call is older than 7 years and has been anonymised per the retention policy. The risk scores and intervention log are still available.                          |
+| A call is missing from the list          | The call may still be in progress (active calls are in the live store, not the DB list). Wait until the call ends.                                                  |
 
 ---
 

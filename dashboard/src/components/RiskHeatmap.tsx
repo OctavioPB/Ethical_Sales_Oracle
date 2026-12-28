@@ -63,12 +63,13 @@ function HeatmapCell({ call, onSelect }: HeatmapCellProps) {
   const shortId = call.callId.slice(-8).toUpperCase();
   const agent = call.agentId ?? 'AGT-???';
   const desk = call.deskId ? ` · ${call.deskId.toUpperCase()}` : '';
+  const rulesOnly = call.llmScore === null;
 
   return (
     <div
       role="button"
       tabIndex={0}
-      aria-label={`Call ${shortId}, agent ${agent}, risk level ${call.riskLevel}, score ${call.score}. Press Enter to view details.`}
+      aria-label={`Call ${shortId}, agent ${agent}, risk level ${call.riskLevel}, score ${call.score}${rulesOnly ? ', based on rules only' : ''}. Press Enter to view details.`}
       onClick={() => onSelect(call.callId)}
       onKeyDown={handleKeyDown}
       style={{
@@ -135,6 +136,7 @@ function HeatmapCell({ call, onSelect }: HeatmapCellProps) {
           <div style={{ marginTop: 6, display: 'flex', justifyContent: 'space-between' }}>
             <span>
               {call.eventCount} event{call.eventCount !== 1 ? 's' : ''}
+              {rulesOnly && ' · Rules only'}
             </span>
             <span>{formatTimestamp(call.scoredAt)}</span>
           </div>

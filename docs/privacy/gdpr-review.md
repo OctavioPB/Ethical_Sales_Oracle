@@ -85,12 +85,14 @@ All data is processed within the EU (AWS `eu-west-1` or equivalent). The Claude 
 
 ## 7. Retention Schedule
 
-| Data                    | Trigger                        | Action                                                                            |
-| ----------------------- | ------------------------------ | --------------------------------------------------------------------------------- |
-| Audio (Kafka)           | 30 days after `calls.ended_at` | Purge event emitted to `eso.retention.audio-purge`; `audio_purged_at` stamped     |
-| Transcripts / risk data | 7 years after `calls.ended_at` | `UPDATE utterances SET utterance = '[REDACTED]'`; `rationale_text = '[REDACTED]'` |
+| Data                    | Trigger                        | Action                                                                                                                                                                      |
+| ----------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audio (Kafka)           | 30 days after `calls.ended_at` | Purge event emitted to `eso.retention.audio-purge`; `audio_purged_at` stamped                                                                                               |
+| Transcripts / risk data | 7 years after `calls.ended_at` | Overwritten with `[REDACTED — retention period expired]`: `utterances.utterance`, `risk_events.utterance`, `risk_events.matched_phrase`, `llm_prompt_audits.rationale_text` |
 
-DAG: `infra/airflow/dags/eso_data_retention_v1.py` — runs daily at 02:00 UTC.
+DAG: `infra/airflow/dags/eso_data_retention_v1.py` — runs daily at 02:00 UTC. Calls without an `ended_at` expire from `started_at`.
+
+Not covered: free text written by supervisors (intervention notes and false-positive reasons). The DPO needs to decide how long it is kept.
 
 ---
 

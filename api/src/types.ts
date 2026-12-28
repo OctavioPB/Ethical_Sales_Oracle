@@ -5,7 +5,7 @@ export interface CallScore {
   score: number;
   riskLevel: RiskLevel;
   deterministicScore: number;
-  llmScore: number;
+  llmScore: number | null; // null when the LLM was unavailable: rule-only score
   eventCount: number;
   scoredAt: string; // ISO 8601
   schemaVersion: string;
@@ -79,6 +79,7 @@ export interface CallReport {
   generatedAt: string;
   score: number;
   riskLevel: RiskLevel;
+  llmAvailable: boolean; // false: the score uses the rules only
   agentId: string;
   deskId: string;
   region: string;

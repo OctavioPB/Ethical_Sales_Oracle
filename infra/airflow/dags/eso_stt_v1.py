@@ -26,8 +26,13 @@ from typing import Any
 # PYTHONPATH=/opt/airflow is set in docker-compose so `services.*` resolve.
 # Hyphenated service directories (nlp-engine, risk-scorer) are NOT valid Python
 # package names; we add them to sys.path individually for flat imports.
-_NLP_ENGINE_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "..", "services", "nlp-engine")
-_RISK_SCORER_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "..", "services", "risk-scorer")
+# Located through the services package: the DAG folder sits at a different depth in
+# the container (/opt/airflow/dags) than in the repository (infra/airflow/dags).
+import services.shared
+
+_SERVICES_PATH = os.path.dirname(os.path.dirname(os.path.abspath(services.shared.__file__)))
+_NLP_ENGINE_PATH = os.path.join(_SERVICES_PATH, "nlp-engine")
+_RISK_SCORER_PATH = os.path.join(_SERVICES_PATH, "risk-scorer")
 for _p in (_NLP_ENGINE_PATH, _RISK_SCORER_PATH):
     _abs = os.path.abspath(_p)
     if _abs not in sys.path:
@@ -46,12 +51,14 @@ from cleaner import TranscriptCleaner                       # nlp-engine
 from pii_redactor import PiiRedactor                        # nlp-engine
 from phrase_matcher import RiskPhraseMatcher                # nlp-engine
 from disclaimer_checker import DisclaimerChecker            # nlp-engine
-from llm_scorer import LLMScorer                            # nlp-engine
+from errors import LLMScorerError                           # nlp-engine
+from llm_scorer import DEFAULT_MODEL, LLMScorer             # nlp-engine
 from prompt_audit_logger import PromptAuditLogger           # nlp-engine
 from risk_event_publisher import RiskEventPublisher         # nlp-engine
 from risk_types import CallRiskScore, LLMScoreResult, RiskEvent  # nlp-engine
 from score_aggregator import ScoreAggregator                # risk-scorer
 from call_score_publisher import CallScorePublisher         # risk-scorer
+from detector_version import detector_version               # risk-scorer
 
 _log = StructuredLogger("eso-stt-v1")
 
@@ -73,6 +80,29 @@ def _on_failure_callback(context: dict[str, Any]) -> None:
         )
     finally:
         alerter.close()
+
+
+def _alert_llm_unavailable(call_id: str, run_id: str, exc: LLMScorerError) -> None:
+    """
+    Tells ops that a call has a rule-only score. Never blocks the score itself.
+    The exception text is left out because it can quote the LLM response.
+    """
+    cause = type(exc.__cause__).__name__ if exc.__cause__ else type(exc).__name__
+    _log.warn("LLM unavailable, publishing rule-only score", call_id=call_id, cause=cause)
+    try:
+        alerter = OpsAlerter(brokers=os.environ.get("KAFKA_BROKERS", "kafka:29092").split(","))
+        try:
+            alerter.publish_failure(
+                dag_id="eso_stt_v1",
+                run_id=run_id,
+                task_id="score_call",
+                error=f"LLM unavailable ({cause}); rule-only score published",
+                call_id=call_id,
+            )
+        finally:
+            alerter.close()
+    except Exception as alert_exc:
+        _log.warn("Ops alert failed", call_id=call_id, cause=type(alert_exc).__name__)
 
 
 # ── DAG definition ───────────────────────────────────────────────────────────
@@ -370,13 +400,15 @@ def eso_stt_v1() -> None:
 
         Prompt and response are hashed before the audit record is written;
         raw prompt/response text is never persisted.
+
+        If the LLM is unavailable, the rule-only score is published straight away and
+        eso_llm_rescore_v1 adds the LLM score later.
         """
         call_id: str = context["dag_run"].conf["call_id"]
         api_key = os.environ.get("ANTHROPIC_API_KEY", "")
-        model = os.environ.get("LLM_MODEL", "claude-sonnet-4-20250514")
+        model = os.environ.get("LLM_MODEL") or DEFAULT_MODEL
         db_url = os.environ.get("DATABASE_URL", "")
         from pathlib import Path as _Path
-        rules_dir = _Path(_NLP_ENGINE_PATH) / "rules"
 
         # Reconstruct RiskEvent objects from XCom dicts
         events: list[RiskEvent] = [
@@ -395,30 +427,38 @@ def eso_stt_v1() -> None:
             for d in risk_event_dicts
         ]
 
-        scorer = LLMScorer(
-            api_key=api_key,
-            model=model,
-            prompt_version=os.environ.get("LLM_PROMPT_VERSION") or "v1",  # promotion: ADR-002
-        )
-        llm_result = scorer.score(utterances=utterances, risk_events=events, call_id=call_id)
-
-        # Audit: persist hashes only — never the prompt or response text
-        audit_logger = PromptAuditLogger(database_url=db_url)
+        prompt_version = os.environ.get("LLM_PROMPT_VERSION") or "v1"  # promotion: ADR-002
+        llm_result: LLMScoreResult | None = None
         try:
-            audit_logger.log(call_id=call_id, result=llm_result)
-        except Exception as exc:
-            # Audit failure must not block score publication — log and continue
-            _log.warn(
-                "Prompt audit logging failed",
-                call_id=call_id,
-                error=str(exc),
-            )
+            scorer = LLMScorer(api_key=api_key, model=model, prompt_version=prompt_version)
+            llm_result = scorer.score(utterances=utterances, risk_events=events, call_id=call_id)
+        except LLMScorerError as exc:
+            _alert_llm_unavailable(call_id, context["dag_run"].run_id, exc)
+
+        if llm_result:
+            # Audit: persist hashes only — never the prompt or response text
+            audit_logger = PromptAuditLogger(database_url=db_url)
+            try:
+                audit_logger.log(call_id=call_id, result=llm_result)
+            except Exception as exc:
+                # Audit failure must not block score publication — log and continue
+                _log.warn(
+                    "Prompt audit logging failed",
+                    call_id=call_id,
+                    error=str(exc),
+                )
 
         aggregator = ScoreAggregator()
         call_score = aggregator.aggregate(
             risk_events=events,
             llm_result=llm_result,
             call_id=call_id,
+            detector_version=detector_version(
+                _Path(_NLP_ENGINE_PATH),
+                prompt_version,
+                model,
+                os.environ.get("SPACY_MODEL", "en_core_web_lg"),
+            ),
         )
 
         _log.info(
@@ -428,17 +468,18 @@ def eso_stt_v1() -> None:
             risk_level=call_score.risk_level,
             deterministic=call_score.deterministic_score,
             llm=call_score.llm_score,
-            latency_ms=llm_result.latency_ms,
+            latency_ms=llm_result.latency_ms if llm_result else None,
         )
         # Return both score and llm_result as a combined dict for XCom
         result = call_score.to_dict()
-        result["_llm"] = {
-            "promptHash": llm_result.prompt_hash,
-            "responseHash": llm_result.response_hash,
-            "promptVersion": llm_result.prompt_version,
-            "model": llm_result.model,
-            "latencyMs": llm_result.latency_ms,
-        }
+        if llm_result:
+            result["_llm"] = {
+                "promptHash": llm_result.prompt_hash,
+                "responseHash": llm_result.response_hash,
+                "promptVersion": llm_result.prompt_version,
+                "model": llm_result.model,
+                "latencyMs": llm_result.latency_ms,
+            }
         return result
 
     @task()
@@ -451,25 +492,28 @@ def eso_stt_v1() -> None:
         brokers = os.environ.get("KAFKA_BROKERS", "kafka:29092").split(",")
         db_url = os.environ.get("DATABASE_URL", "")
 
-        llm_meta = score_dict.pop("_llm", {})
+        llm_meta = score_dict.pop("_llm", None)
         call_score = CallRiskScore(
             call_id=score_dict["callId"],
             score=int(score_dict["score"]),
             deterministic_score=int(score_dict["deterministicScore"]),
-            llm_score=int(score_dict["llmScore"]),
+            llm_score=score_dict["llmScore"],
             event_count=int(score_dict["eventCount"]),
             scored_at=datetime.fromisoformat(score_dict["scoredAt"]),
             schema_version=score_dict.get("schemaVersion", "1.0.0"),
+            detector_version=score_dict.get("detectorVersion"),
         )
-        llm_result = LLMScoreResult(
-            score=call_score.llm_score,
-            rationale="",  # not stored — rationale is transient
-            model=llm_meta.get("model", ""),
-            prompt_hash=llm_meta.get("promptHash", ""),
-            response_hash=llm_meta.get("responseHash", ""),
-            latency_ms=int(llm_meta.get("latencyMs", 0)),
-            prompt_version=llm_meta.get("promptVersion", "v1"),
-        )
+        llm_result: LLMScoreResult | None = None
+        if llm_meta and call_score.llm_score is not None:
+            llm_result = LLMScoreResult(
+                score=call_score.llm_score,
+                rationale="",  # already stored by the audit logger
+                model=llm_meta["model"],
+                prompt_hash=llm_meta["promptHash"],
+                response_hash=llm_meta["responseHash"],
+                latency_ms=int(llm_meta["latencyMs"]),
+                prompt_version=llm_meta["promptVersion"],
+            )
 
         publisher = CallScorePublisher(brokers=brokers, database_url=db_url)
         try:

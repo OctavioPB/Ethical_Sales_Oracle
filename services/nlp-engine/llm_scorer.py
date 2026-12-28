@@ -23,6 +23,9 @@ import anthropic
 from errors import LLMScorerError
 from risk_types import LLMScoreResult, RiskEvent
 
+# Used when LLM_MODEL is not set. Keep equal to .env.example and infra/k8s/configmap.yaml.
+DEFAULT_MODEL = "claude-sonnet-4-6"
+
 _PROMPTS_DIR = Path(__file__).parent / "prompts"
 _COMMENT_PREFIX = "# "    # lines starting with this are stripped from the template
 _MAX_RETRIES = 3

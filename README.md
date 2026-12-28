@@ -250,7 +250,15 @@ cd analytics && dbt build
 
 See [ADR-003](docs/adr/ADR-003-dbt-reporting-layer.md) for scope and privacy rules.
 
-### 7. Inject a test score (optional)
+### 7. Upgrade an existing database
+
+Init scripts run only when the database volume is empty. After pulling a change that adds a script numbered `04` or higher, apply it to your existing database **before** starting the new code (needs `psql`; safe to run again):
+
+```bash
+DATABASE_URL=postgresql://eso:eso_dev_secret@localhost:5432/eso bash infra/docker/postgres/migrate.sh
+```
+
+### 8. Inject a test score (optional)
 
 With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available. It requires a supervisor token. The demo token below works only with `NODE_ENV=test`; on staging, use a real one:
 
@@ -369,10 +377,11 @@ Click **Try demo** on the login screen. The button appears only on the Vite dev 
 
 ### Airflow DAGs
 
-| DAG                     | Schedule        | Purpose                                                          |
-| ----------------------- | --------------- | ---------------------------------------------------------------- |
-| `eso_stt_v1`            | Event-driven    | Kafka → Whisper STT → diarization → PII redaction → risk scoring |
-| `eso_data_retention_v1` | Daily 02:00 UTC | Audio purge (30 days) + transcript anonymisation (7 years)       |
+| DAG                     | Schedule         | Purpose                                                                          |
+| ----------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `eso_stt_v1`            | Event-driven     | Kafka → Whisper STT → diarization → PII redaction → risk scoring                 |
+| `eso_llm_rescore_v1`    | Every 15 minutes | Adds the LLM score to calls scored by rules only because the LLM was unavailable |
+| `eso_data_retention_v1` | Daily 02:00 UTC  | Audio purge (30 days) + transcript anonymisation (7 years)                       |
 
 Access the Airflow UI at `http://localhost:8080` (user: `admin`, password: `admin` — requires `--profile airflow`).
 
@@ -496,10 +505,11 @@ ethical-sales-oracle/
 │   └── shared/                     DB pool, logging utilities
 ├── analytics/                      dbt project — reporting models (schema: analytics)
 ├── infra/
-│   ├── airflow/dags/               eso_stt_v1.py, eso_data_retention_v1.py, eso_analytics_v1.py
+│   ├── airflow/dags/               eso_stt_v1.py, eso_llm_rescore_v1.py,
+│   │                               eso_data_retention_v1.py, eso_analytics_v1.py
 │   ├── docker/                     Legacy infra-only compose + monitoring compose
 │   │   └── postgres/init/          01_create_schemas.sql, 02_demo_seed.sql,
-│   │                               03_analytics_role.sql
+│   │                               03_analytics_role.sql, 04_rule_only_scores.sql
 │   ├── k8s/                        Kubernetes manifests (api, dashboard, nlp-engine,
 │   │                               risk-scorer, ingestion, kafka, secrets)
 │   ├── monitoring/                 Prometheus, Alertmanager, Grafana dashboards

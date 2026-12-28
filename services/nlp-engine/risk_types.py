@@ -127,7 +127,7 @@ class LLMScoreResult:
 
     score: int              # 0–100 contextual risk score
     rationale: str          # LLM-generated explanation; persisted to llm_prompt_audits.rationale_text
-    model: str              # e.g. "claude-sonnet-4-20250514"
+    model: str              # e.g. "claude-sonnet-4-6"
     prompt_hash: str        # SHA-256 hex of the full prompt string
     response_hash: str      # SHA-256 hex of the raw API response text
     latency_ms: int
@@ -141,10 +141,11 @@ class CallRiskScore:
     call_id: str
     score: int              # 0–100 final score (max of deterministic and llm_score)
     deterministic_score: int    # phrase-match contribution, capped at 100
-    llm_score: int              # LLM contextual contribution
+    llm_score: int | None       # LLM contextual contribution; None if the LLM was unavailable
     event_count: int            # total risk events from phrase matching + disclaimer checks
     scored_at: datetime
     schema_version: str = "1.0.0"
+    detector_version: str | None = None  # rules, prompt and models that produced the score
 
     @property
     def risk_level(self) -> RiskLevel:
@@ -166,4 +167,5 @@ class CallRiskScore:
             "eventCount": self.event_count,
             "scoredAt": self.scored_at.isoformat(),
             "schemaVersion": self.schema_version,
+            "detectorVersion": self.detector_version,
         }

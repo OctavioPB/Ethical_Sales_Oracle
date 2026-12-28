@@ -77,15 +77,15 @@ export async function queryCallDetail(pool: Pool, callId: string): Promise<CallD
     started_at: Date;
     score: number;
     deterministic_score: number;
-    llm_score: number;
+    llm_score: number | null;
     event_count: number;
     scored_at: Date;
-    prompt_hash: string;
-    response_hash: string;
+    prompt_hash: string | null;
+    response_hash: string | null;
     rationale_text: string | null;
     prompt_version: string | null;
     model: string | null;
-    latency_ms: number;
+    latency_ms: number | null;
   };
 
   const callScore: CallScore = {
@@ -183,6 +183,7 @@ export async function queryCallReport(pool: Pool, callId: string): Promise<CallR
     generatedAt: new Date().toISOString(),
     score: detail.call.score,
     riskLevel: detail.call.riskLevel,
+    llmAvailable: detail.call.llmScore !== null,
     agentId: detail.call.agentId ?? '',
     deskId: detail.call.deskId ?? '',
     region: detail.call.region ?? '',

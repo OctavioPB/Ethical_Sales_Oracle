@@ -41,9 +41,10 @@ class CallScorePublisher:
         )
         self._db_url = database_url
 
-    def publish(self, score: CallRiskScore, llm_result: LLMScoreResult) -> None:
+    def publish(self, score: CallRiskScore, llm_result: LLMScoreResult | None) -> None:
         """
-        Sends the call score to Kafka and writes to both DB tables.
+        Sends the call score to Kafka and writes it to call_risk_scores.
+        llm_result is None for a rule-only score.
         Raises on Kafka or DB failure — the DAG retry mechanism handles recovery.
         """
         payload = score.to_dict()
@@ -62,15 +63,16 @@ class CallScorePublisher:
     def close(self) -> None:
         self._producer.close()
 
-    def _insert_to_db(self, score: CallRiskScore, llm_result: LLMScoreResult) -> None:
+    def _insert_to_db(self, score: CallRiskScore, llm_result: LLMScoreResult | None) -> None:
         with self._conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     """
                     INSERT INTO call_risk_scores
                         (call_id, score, deterministic_score, llm_score, event_count,
-                         scored_at, prompt_hash, response_hash, latency_ms)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                         scored_at, prompt_hash, response_hash, latency_ms,
+                         detector_version)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         score.call_id,
@@ -79,9 +81,10 @@ class CallScorePublisher:
                         score.llm_score,
                         score.event_count,
                         score.scored_at,
-                        llm_result.prompt_hash,
-                        llm_result.response_hash,
-                        llm_result.latency_ms,
+                        llm_result.prompt_hash if llm_result else None,
+                        llm_result.response_hash if llm_result else None,
+                        llm_result.latency_ms if llm_result else None,
+                        score.detector_version,
                     ),
                 )
 

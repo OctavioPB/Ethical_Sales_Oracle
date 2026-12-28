@@ -30,7 +30,8 @@ tags = ["pagerduty", "alerting"]
 [[rules]]
 id = "kafka-sasl-password"
 description = "Kafka SASL password"
-regex = '''KAFKA_SASL_PASSWORD\s*=\s*["']?.{8,}["']?'''
+# Value must start on the same line: an empty setting followed by a comment is not a leak
+regex = '''KAFKA_SASL_PASSWORD[ \t]*=[ \t]*["']?[^\s"'#]{8,}'''
 tags = ["kafka", "credentials"]
 
 # ── Allowlist ──────────────────────────────────────────────────────────────────

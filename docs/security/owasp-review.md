@@ -79,12 +79,12 @@
 **Status: ✅ Monitored**
 
 - `pnpm audit --audit-level=high` blocks CI on high/critical Node.js CVEs.
-- `safety check` blocks CI on Python CVEs.
+- `pip-audit` blocks CI on Python CVEs.
 - Daily scheduled security workflow (`0 6 * * *`) catches newly published CVEs between PRs.
 - Trivy scans Docker images for OS-level CVEs.
 - Pinned image tags in `docker-compose.monitoring.yml` (`prom/prometheus:v2.53.0`, etc.) prevent silent upgrades.
 
-**Residual risk:** `safety==3.2.4` is pinned; should be updated periodically.
+**Residual risk:** `pip-audit` is pinned; should be updated periodically.
 
 ---
 
@@ -150,7 +150,7 @@
 | A03 Injection                 | ✅ Mitigated      | —                                   |
 | A04 Insecure Design           | ✅ Acceptable     | Test inject endpoint (staging-only) |
 | A05 Security Misconfiguration | ✅ Mitigated      | —                                   |
-| A06 Vulnerable Components     | ✅ Monitored      | Pin `safety` version                |
+| A06 Vulnerable Components     | ✅ Monitored      | Pin `pip-audit` version             |
 | A07 Auth Failures             | ✅ Mitigated      | —                                   |
 | A08 Data Integrity            | ✅ Mitigated      | Schema Registry auth (dev)          |
 | A09 Security Logging          | ✅ Implemented    | SIEM integration (P3)               |

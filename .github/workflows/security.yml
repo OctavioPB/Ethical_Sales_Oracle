@@ -28,8 +28,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-        with:
-          config-path: .gitleaks.toml
+          GITLEAKS_CONFIG: .gitleaks.toml
 
   # ── Node.js dependency audit ────────────────────────────────────────────────
   node-audit:
@@ -67,7 +66,7 @@ jobs:
           path: audit-report.json
           retention-days: 30
 
-  # ── Python dependency audit (safety) ───────────────────────────────────────
+  # ── Python dependency audit (pip-audit) ───────────────────────────────────────
   python-audit:
     name: Dependency Audit — pip (Python)
     runs-on: ubuntu-latest
@@ -79,12 +78,13 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install safety
-        run: pip install safety==3.2.4
+      - name: Install pip-audit
+        run: pip install pip-audit==2.10.1
 
-      - name: Run safety check
-        run: safety check -r requirements-dev.txt --full-report
-        continue-on-error: false
+      - name: Audit dev and analytics dependencies
+        run: |
+          pip-audit -r requirements-dev.txt
+          pip-audit -r analytics/requirements.txt
 
   # ── Static Application Security Testing (Semgrep) ──────────────────────────
   sast:
@@ -113,20 +113,23 @@ jobs:
     name: Container Scan — Trivy
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       security-events: write
     steps:
       - uses: actions/checkout@v4
 
       - name: Build API image for scanning
-        run: docker build -t eso-api:scan ./api
+        run: docker build -f api/Dockerfile.dev -t eso-api:scan .
 
       - name: Scan API image with Trivy
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: 'eso-api:scan'
           format: 'sarif'
           output: 'trivy-results.sarif'
           severity: 'HIGH,CRITICAL'
+          limit-severities-for-sarif: true
+          ignore-unfixed: true # nothing to act on until a fix exists
           exit-code: '1'
 
       - name: Upload Trivy results to GitHub Security tab

@@ -19,16 +19,16 @@
 
 ## Endpoint Permission Matrix
 
-| Endpoint                             | supervisor                  | compliance        | agent             | none              |
-| ------------------------------------ | --------------------------- | ----------------- | ----------------- | ----------------- |
-| `GET  /api/calls`                    | ✅ 200                      | ✅ 200            | ❌ 403            | ❌ 401            |
-| `GET  /api/calls/:id`                | ✅ 200                      | ✅ 200            | ❌ 403            | ❌ 401            |
-| `GET  /api/calls/:id/detail`         | ✅ 200                      | ✅ 200            | ❌ 403            | ❌ 401            |
-| `GET  /api/calls/:id/report`         | ❌ 403                      | ✅ 200            | ❌ 403            | ❌ 401            |
-| `POST /api/calls/:id/interventions`  | ✅ 201                      | ❌ 403            | ❌ 403            | ❌ 401            |
-| `POST /api/calls/:id/false-positive` | ✅ 201                      | ❌ 403            | ❌ 403            | ❌ 401            |
-| `GET  /metrics`                      | Internal                    | Internal          | Internal          | Internal          |
-| `POST /api/test/inject-score`        | Staging/test only — no auth | Staging/test only | Staging/test only | Staging/test only |
+| Endpoint                             | supervisor                 | compliance | agent    | none     |
+| ------------------------------------ | -------------------------- | ---------- | -------- | -------- |
+| `GET  /api/calls`                    | ✅ 200                     | ✅ 200     | ❌ 403   | ❌ 401   |
+| `GET  /api/calls/:id`                | ✅ 200                     | ✅ 200     | ❌ 403   | ❌ 401   |
+| `GET  /api/calls/:id/detail`         | ✅ 200                     | ✅ 200     | ❌ 403   | ❌ 401   |
+| `GET  /api/calls/:id/report`         | ❌ 403                     | ✅ 200     | ❌ 403   | ❌ 401   |
+| `POST /api/calls/:id/interventions`  | ✅ 201                     | ❌ 403     | ❌ 403   | ❌ 401   |
+| `POST /api/calls/:id/false-positive` | ✅ 201                     | ❌ 403     | ❌ 403   | ❌ 401   |
+| `GET  /metrics`                      | Internal                   | Internal   | Internal | Internal |
+| `POST /api/test/inject-score`        | ✅ 201 (staging/test only) | ❌ 403     | ❌ 403   | ❌ 401   |
 
 > **Note on `/api/calls/:id/report`:** Supervisors are **explicitly excluded** from report generation. The report endpoint is compliance-only to maintain separation of duties — supervisors can act on calls in real time, but only compliance officers can generate the formal regulatory export.
 

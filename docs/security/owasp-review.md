@@ -53,9 +53,9 @@
 
 - Threat model: internal tool accessible only to authenticated employees. Internet-facing attack surface is Auth0 (hardened SaaS) + the API (behind corporate VPN in production).
 - Compliance-sensitive endpoints (`/report`, `/detail`) require the `compliance` role; supervisors are explicitly excluded from report generation.
-- k6 load test endpoint (`POST /api/test/inject-score`) only mounted when `NODE_ENV=staging|test` — never in production.
+- k6 load test endpoint (`POST /api/test/inject-score`) only mounted when `NODE_ENV=staging|test` — never in production — and requires the `supervisor` role.
 
-**Residual risk:** The test inject endpoint bypasses auth for performance reasons. Network-level restriction in staging (not code-level) is the only safeguard. Acceptable given staging network isolation.
+**Residual risk:** The hardcoded demo token is accepted as a supervisor whenever `NODE_ENV` is not `production`, including staging, and it is visible in the source. Staging therefore still relies on network-level restriction.
 
 ---
 

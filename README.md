@@ -252,16 +252,18 @@ See [ADR-003](docs/adr/ADR-003-dbt-reporting-layer.md) for scope and privacy rul
 
 ### 7. Inject a test score (optional)
 
-With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available:
+With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available. It requires a supervisor token; the local demo token works here:
 
 ```powershell
 # Windows (PowerShell)
 Invoke-RestMethod -Method Post http://localhost:3001/api/test/inject-score `
+  -Headers @{ Authorization = "Bearer eso-demo-supervisor-2026" } `
   -ContentType "application/json" `
   -Body '{"callId":"00000000-0000-0000-0000-000000000001","score":88,"deterministicScore":80,"llmScore":88,"eventCount":2,"agentId":"agent-01"}'
 
 # macOS / Linux
 curl -X POST http://localhost:3001/api/test/inject-score \
+  -H "Authorization: Bearer eso-demo-supervisor-2026" \
   -H "Content-Type: application/json" \
   -d '{"callId":"00000000-0000-0000-0000-000000000001","score":88,"deterministicScore":80,"llmScore":88,"eventCount":2,"agentId":"agent-01"}'
 ```

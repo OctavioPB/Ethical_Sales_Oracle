@@ -19,6 +19,7 @@ import pytest
 
 from phrase_matcher import RiskPhraseMatcher
 from risk_types import RiskEvent
+from rule_loader import load_all_rules
 
 _RULES_DIR = Path(__file__).parent.parent.parent / "services" / "nlp-engine" / "rules"
 _SPACY_MODEL = "en_core_web_sm"
@@ -234,6 +235,26 @@ class TestEmbeddedNegativeFixtures:
             f"False positive rate {fp_rate:.1%} exceeds 5% threshold "
             f"({false_positives}/{len(negatives)} negatives triggered)"
         )
+
+
+# ── Every fixture in the YAML files, read from the files themselves ───────────
+
+
+_YAML_FIXTURES = [
+    (rule.rule_id, text, expected)
+    for rule_set in load_all_rules(_RULES_DIR)[0]
+    for rule in rule_set.rules
+    for expected, texts in ((True, rule.fixtures.positive), (False, rule.fixtures.negative))
+    for text in texts
+]
+
+
+@pytest.mark.parametrize("rule_id,text,expected", _YAML_FIXTURES)
+def test_yaml_fixture(
+    matcher: RiskPhraseMatcher, rule_id: str, text: str, expected: bool
+) -> None:
+    fired = rule_id in {e.rule_id for e in matcher.match(text, "tc", "AGENT")}
+    assert fired is expected
 
 
 # ── RiskEvent metadata ─────────────────────────────────────────────────────────

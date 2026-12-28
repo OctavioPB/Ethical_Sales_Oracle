@@ -15,12 +15,12 @@ Sales compliance teams in regulated industries — banking, insurance, and pharm
 
 Key regulatory obligations addressed:
 
-| Regulator    | Instrument                            | Requirement                                |
-| ------------ | ------------------------------------- | ------------------------------------------ |
-| CNMV (Spain) | Circular 1/2022 — MiFID II            | Call recording and suitability audit trail |
-| FCA (UK)     | COBS 16A                              | Recording of telephone conversations       |
-| FTC (USA)    | Act Section 5                         | Prohibition of unfair or deceptive acts    |
-| EMA (EU)     | Promotional communications guidelines | Off-label pharmaceutical claim detection   |
+| Regulator    | Instrument                                 | Requirement                                |
+| ------------ | ------------------------------------------ | ------------------------------------------ |
+| CNMV (Spain) | Ley 6/2023 Articles 177 and 204 — MiFID II | Call recording and suitability audit trail |
+| FCA (UK)     | SYSC 10A                                   | Recording of telephone conversations       |
+| FTC (USA)    | Act Section 5                              | Prohibition of unfair or deceptive acts    |
+| EMA (EU)     | Promotional communications guidelines      | Off-label pharmaceutical claim detection   |
 
 ---
 

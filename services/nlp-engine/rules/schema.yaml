@@ -10,7 +10,7 @@
 #      → Match a phrase IN the transcript → emit a RiskEvent
 #
 #   2. Disclaimer rules (missing_disclaimers.yaml)
-#      → Check for the ABSENCE of a phrase across the full call → emit a RiskEvent
+#      → Check for the ABSENCE of a phrase in what the agent said → emit a RiskEvent
 #
 # ────────────────────────────────────────────────────────────────────────────
 
@@ -36,6 +36,12 @@
 #         match_type: exact
 #         languages: [es]
 #
+#     denied_by:                   # optional regexes: wording right BEFORE a phrase that denies it
+#       - "\\bthis is not a"       # "this is not a guaranteed return" is then ignored
+#     denial_exceptions:           # optional regexes: later wording that cancels the denial
+#       - "\\bexcept\\b"           # "... except ours" counts as a violation again
+#                                  # A denial inside a question never excuses the agent.
+#
 #     test_fixtures:               # REQUIRED: at least 3 positive + 2 negative
 #       positive:                  # utterances that MUST produce a match
 #         - "This offers a guaranteed return of twelve percent per year."
@@ -56,9 +62,13 @@
 # rules:
 #   - rule_id: MD-001
 #     description: >
-#       Past-performance disclaimer required by MiFID II Article 24.
+#       Past-performance disclaimer required by Delegated Regulation (EU) 2017/565
+#       Article 44(4)(d).
 #     severity: HIGH
 #     enabled: true
+#     applies_when:                # optional regexes: the rule applies if ANY matches the call.
+#       - "\\btrack record\\b"     # Leave it out to always apply the rule. It is ignored, and the
+#                                  # rule applies, if the call has a violation or no transcript.
 #     required_phrases:            # ANY ONE of these satisfies the requirement
 #       - text: "past performance is not"
 #         match_type: exact
@@ -85,4 +95,6 @@
 # 3. Each rule must have >= 3 positive and >= 2 negative test_fixtures
 # 4. match_type must be "exact" or "regex"
 # 5. severity must be "HIGH" or "CRITICAL"
-# 6. enabled at rule-set level overrides individual rule enabled flags when false
+# 6. denied_by, denial_exceptions and applies_when must be lists of valid regexes;
+#    applies_when must not be empty
+# 7. enabled at rule-set level overrides individual rule enabled flags when false

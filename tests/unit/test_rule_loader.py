@@ -371,3 +371,38 @@ class TestValidationErrors:
         detection_sets, _ = load_all_rules(tmp_rules_dir)
         assert len(detection_sets) == 1
         assert detection_sets[0].rules[0].rule_id == "PP-001"
+
+
+# ── Context patterns ──────────────────────────────────────────────────────────
+
+
+class TestContextPatterns:
+    def _write(self, tmp_path: Path, fname: str, category: str, rule_id: str, **extra: object) -> Path:
+        phrase_key = "required_phrases" if category == "MISSING_DISCLAIMER" else "phrases"
+        rule = {
+            "rule_id": rule_id, "severity": "HIGH", phrase_key: ["x"],
+            "test_fixtures": {"positive": ["x"] * 3, "negative": ["y"] * 2}, **extra,
+        }
+        (tmp_path / fname).write_text(
+            yaml.safe_dump({"category": category, "rules": [rule]}), encoding="utf-8"
+        )
+        return tmp_path
+
+    @pytest.mark.parametrize("value", [["("], [""], "not a list", [3]])
+    @pytest.mark.parametrize("key", ["denied_by", "denial_exceptions"])
+    def test_bad_denial_patterns_rejected(self, tmp_path: Path, key: str, value: object) -> None:
+        self._write(tmp_path, "pressure_tactics.yaml", "PRESSURE_TACTIC", "PT-001", **{key: value})
+        with pytest.raises(RuleLoadError, match=key):
+            load_all_rules(tmp_path)
+
+    @pytest.mark.parametrize("value", [[], ["("], "not a list"])
+    def test_bad_applies_when_rejected(self, tmp_path: Path, value: object) -> None:
+        self._write(
+            tmp_path, "missing_disclaimers.yaml", "MISSING_DISCLAIMER", "MD-001", applies_when=value
+        )
+        with pytest.raises(RuleLoadError, match="applies_when"):
+            load_all_rules(tmp_path)
+
+    def test_applies_when_is_optional(self, tmp_path: Path) -> None:
+        self._write(tmp_path, "missing_disclaimers.yaml", "MISSING_DISCLAIMER", "MD-001")
+        assert load_all_rules(tmp_path)[1][0].rules[0].applies_when is None

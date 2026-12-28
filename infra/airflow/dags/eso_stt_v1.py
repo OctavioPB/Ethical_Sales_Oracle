@@ -305,7 +305,9 @@ def eso_stt_v1() -> None:
         phrase_events = matcher.match_transcript(utterances, call_id=call_id)
 
         disclaimer = DisclaimerChecker(rules_dir=rules_dir)
-        disclaimer_events = disclaimer.check_transcript(utterances, call_id=call_id)
+        disclaimer_events = disclaimer.check_transcript(
+            utterances, call_id=call_id, phrase_events=phrase_events
+        )
 
         all_events = phrase_events + disclaimer_events
         _log.info(

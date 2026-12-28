@@ -115,12 +115,12 @@ You are responsible for ensuring that regulatory reports exported for submission
 
 ## Regulatory references in scope
 
-| Regulator    | Instrument                            | Key requirement relevant to ESO          |
-| ------------ | ------------------------------------- | ---------------------------------------- |
-| CNMV (Spain) | Circular 1/2022 (MiFID II)            | Call recording + suitability audit trail |
-| FCA (UK)     | COBS 16A                              | Recording of telephone conversations     |
-| FTC (USA)    | Act Section 5                         | Unfair or deceptive acts prohibition     |
-| EMA (EU)     | Promotional communications guidelines | Off-label claim detection                |
+| Regulator    | Instrument                                 | Key requirement relevant to ESO          |
+| ------------ | ------------------------------------------ | ---------------------------------------- |
+| CNMV (Spain) | Ley 6/2023 Articles 177 and 204 (MiFID II) | Call recording + suitability audit trail |
+| FCA (UK)     | SYSC 10A                                   | Recording of telephone conversations     |
+| FTC (USA)    | Act Section 5                              | Unfair or deceptive acts prohibition     |
+| EMA (EU)     | Promotional communications guidelines      | Off-label claim detection                |
 
 When preparing a regulatory submission that references ESO data, include the call ID, export timestamp, and prompt version from the rationale panel. The prompt version is the stable identifier for the scoring model version in use.
 

@@ -3,19 +3,29 @@ category: MISSING_DISCLAIMER
 sector: banking
 jurisdiction: EU
 enabled: true
-# Regulatory basis: MiFID II Article 24(4); CNMV Circular 1/2022 section 3.2
-# Logic: if NONE of the required_phrases appear anywhere in the call, emit a risk event.
+# Regulatory basis: MiFID II Articles 24(4) and 25; Delegated Regulation (EU) 2017/565 Article 44
+# Logic: if the rule applies to the call (applies_when) and the agent says NONE of the
+# required_phrases, emit a risk event.
 
 rules:
   # ── Past performance disclaimer ───────────────────────────────────────────
   - rule_id: MD-001
     description: >
-      MiFID II Article 24(4)(b) requires that any reference to past performance
-      is accompanied by a warning that past performance is not a reliable indicator
+      Delegated Regulation (EU) 2017/565 Article 44(4)(d) requires that any reference to
+      past performance is accompanied by a warning that past performance is not a reliable indicator
       of future results. If the agent discusses historical returns without this warning,
       a MISSING_DISCLAIMER event is raised.
     severity: HIGH
     enabled: true
+    # Applies when past results come up
+    applies_when:
+      - "\\b(?:track record|past performance|histor(?:y|ic|ical|ically)|consistently|outperform\\w*|(?:has|have) (?:always|never))\\b"
+      - "\\b(?:returned|averaged|delivered|gained|grew|grown|rose|risen|earned|made|did|paid|up)\\b[^.?!]{0,30}(?:%|\\bper ?cent\\b)"
+      - "\\b(?:last|past|previous)\\b[^.?!]{0,20}\\b(?:years?|quarters?|months?|decade)\\b[^.?!]{0,60}(?:%|\\b(?:per ?cent|returns|returned|return (?:of|on)|performed|grew|gained|profits?)\\b)"
+      - "(?:%|\\b(?:per ?cent|returns|returned|return (?:of|on)|performed|grew|gained|profits?)\\b)[^.?!]{0,60}\\b(?:last|past|previous)\\b[^.?!]{0,20}\\b(?:years?|quarters?|months?|decade)\\b"
+      - "\\b(?:hist[oó]ric\\w*|rentabilidad(?:es)? pasadas?|rendimientos? pasados?|siempre ha|nunca ha)\\b"
+      - "\\bha(?:n)? (?:rendido|rentado|subido|crecido|ganado|dado)\\b"
+      - "\\búltimos? (?:\\w+ )?(?:años?|meses|trimestres?)\\b[^.?!]{0,60}(?:%|\\b(?:por ciento|rentabilidad|ganancias?|beneficios?)\\b)"
     required_phrases:
       - text: 'past performance is not'
         match_type: exact
@@ -48,9 +58,18 @@ rules:
   - rule_id: MD-002
     description: >
       Any investment product call must include a clear statement that the customer's
-      capital is at risk. Required under MiFID II Article 24 and FCA COBS 4.5.
+      capital is at risk. Required under MiFID II Article 24(4)(b) and
+      FCA COBS 4.5.
     severity: HIGH
     enabled: true
+    # Applies once investing or buying comes up. Broad on purpose: a needless check
+    # costs a review, a missed one hides a missing warning.
+    applies_when: &sales_talk
+      - "\\b(?:invest\\w*|products?|portfolio|shares|bonds?|equit(?:y|ies)|pensions?|allocation|subscri\\w+|dividends?|yields?|capital|risks?|risky)\\b"
+      - "\\b(?:returns|(?:rate of|annual|average|total) return|return (?:of|on))\\b"
+      - "\\b(?:fund|(?:investment|mutual|index|hedge|pension) funds)\\b"
+      - "\\b(?:buy|purchase|sign up|your money|per ?cent (?:a|per) (?:year|annum)|annually)\\b"
+      - "\\b(?:inversi[oó]n\\w*|invert\\w+|inviert\\w+|productos?|carteras?|acciones|bonos?|fondos? de|pensiones|rentabilidad\\w*|rendimientos?|intereses|riesgos?|contratar|comprar|su dinero|anual(?:es|mente)?)\\b"
     required_phrases:
       - text: 'capital may be at risk'
         match_type: exact
@@ -86,10 +105,11 @@ rules:
   - rule_id: MD-003
     description: >
       When discussing complex investment products with retail clients, agents must
-      recommend seeking independent financial advice. Required for complex instruments
-      under MiFID II Article 24(5).
+      recommend seeking independent financial advice. This is a firm conduct standard:
+      MiFID II does not itself require the recommendation.
     severity: HIGH
     enabled: true
+    applies_when: *sales_talk
     required_phrases:
       - text: 'independent financial advice'
         match_type: exact
@@ -125,6 +145,7 @@ rules:
       and is subject to a suitability assessment. MiFID II Article 25.
     severity: HIGH
     enabled: true
+    applies_when: *sales_talk
     required_phrases:
       - text: 'not suitable for all investors'
         match_type: exact

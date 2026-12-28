@@ -78,6 +78,10 @@ class RuleDefinition:
     enabled: bool
     phrases: list[PhrasePattern]
     fixtures: RuleFixtures = field(default_factory=RuleFixtures)
+    # Regexes for wording directly before a phrase that denies it ("this is not a ...")
+    denied_by: list[str] = field(default_factory=list)
+    # Regexes for wording later in the sentence that cancels the denial ("... except ours")
+    denial_exceptions: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -90,6 +94,8 @@ class DisclaimerRuleDefinition:
     enabled: bool
     required_phrases: list[PhrasePattern]   # ANY one of these satisfies the requirement
     fixtures: RuleFixtures = field(default_factory=RuleFixtures)
+    # The rule applies when ANY regex matches the call. None means it always applies.
+    applies_when: list[str] | None = None
 
 
 @dataclass

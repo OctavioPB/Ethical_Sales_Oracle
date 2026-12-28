@@ -301,3 +301,62 @@ class TestCheckSingle:
     def test_md001_spanish_phrase(self, checker: DisclaimerChecker) -> None:
         text = "Recuerde que las rentabilidades pasadas no garantizan rendimientos futuros."
         assert checker.check_single("MD-001", text) is True
+
+
+# ── Speaker and applicability ─────────────────────────────────────────────────
+
+
+class TestApplicability:
+    def _ids(self, checker: DisclaimerChecker, *lines: tuple[str, str], **kw: object) -> set[str]:
+        utterances = [{"speaker": s, "text": t} for s, t in lines]
+        return {e.rule_id for e in checker.check_transcript(utterances, _CALL_ID, **kw)}
+
+    def test_customer_saying_the_disclaimer_does_not_count(
+        self, checker: DisclaimerChecker
+    ) -> None:
+        assert "MD-002" in self._ids(
+            checker,
+            ("AGENT", "This fund did ten percent."),
+            ("CUSTOMER", "I read that capital is at risk."),
+        )
+
+    def test_unknown_speaker_saying_the_disclaimer_counts(
+        self, checker: DisclaimerChecker
+    ) -> None:
+        assert "MD-002" not in self._ids(checker, ("UNKNOWN", "Your capital is at risk."))
+
+    def test_past_performance_warning_only_needed_when_past_results_come_up(
+        self, checker: DisclaimerChecker
+    ) -> None:
+        ids = self._ids(checker, ("AGENT", "This investment product launches in May."))
+        assert ids == {"MD-002", "MD-003", "MD-004"}
+
+    @pytest.mark.parametrize("text", [
+        "This fund did ten percent.",
+        "It returned 8% in each of the past three years.",
+        "Over the last five years it has performed very well.",
+        "Our track record speaks for itself.",
+        "El fondo ha rentado un seis por ciento.",
+        "En los últimos cinco años la rentabilidad fue alta.",
+    ])
+    def test_past_results_need_the_warning(self, checker: DisclaimerChecker, text: str) -> None:
+        assert "MD-001" in self._ids(checker, ("AGENT", text))
+
+    @pytest.mark.parametrize("text", [
+        "Hi, I am calling to confirm your new address.",
+        "I will return your call about the card we sent last month.",
+        "Le llamo para confirmar su nueva dirección.",
+    ])
+    def test_service_call_needs_no_disclaimers(
+        self, checker: DisclaimerChecker, text: str
+    ) -> None:
+        assert self._ids(checker, ("AGENT", text)) == set()
+
+    def test_any_violation_makes_every_disclaimer_apply(self, checker: DisclaimerChecker) -> None:
+        violation = RiskEvent(
+            event_id="e", call_id=_CALL_ID, rule_id="PT-001", category="PRESSURE_TACTIC",
+            utterance="Decide now.", matched_phrase="Decide now", speaker="AGENT",
+            confidence=1.0, triggered_at=_FIXED_TS,
+        )
+        ids = self._ids(checker, ("AGENT", "Decide now."), phrase_events=[violation])
+        assert ids == {"MD-001", "MD-002", "MD-003", "MD-004"}

@@ -4,7 +4,6 @@ sector: banking
 jurisdiction: EU
 enabled: true
 # Regulatory basis: FTC Act Section 5 (unfair or deceptive acts); MiFID II Article 24(1)
-# CNMV guidance on coercive selling practices (2023)
 
 rules:
   # ── Artificial urgency — deadline pressure ────────────────────────────────
@@ -37,8 +36,8 @@ rules:
       - text: 'must decide today'
         match_type: exact
         languages: [en]
-      - text: 'need to decide today'
-        match_type: exact
+      - text: "(?<!\\bdo not )(?<!\\bdon['’]t )\\bneed to decide today\\b"
+        match_type: regex
         languages: [en]
       - text: 'decide now'
         match_type: exact
@@ -46,23 +45,29 @@ rules:
       - text: 'la oferta cierra hoy'
         match_type: exact
         languages: [es]
-      - text: 'debe decidir hoy'
-        match_type: exact
+      - text: '(?<!\bno )\bdebe decidir hoy\b'
+        match_type: regex
         languages: [es]
       - text: 'solo por hoy'
         match_type: exact
         languages: [es]
+    # "You don't have to decide now", but not "if you don't decide now"
+    denied_by:
+      - "\\b(?:do not|don['’]t) (?:have|need) to"
     test_fixtures:
       positive:
         - 'The offer closes today so you need to make a decision right now.'
         - 'This is a today only rate that I cannot hold for you beyond midnight.'
         - 'You must decide today or the allocation will be given to another client.'
         - 'The offer closes this Friday and there is no extension possible.'
+        - "If you don't decide now, somebody else will take it."
         - 'La oferta cierra hoy y debe decidir antes de las cinco de la tarde.'
       negative:
         - 'Take your time to consider the offer and call us when you are ready.'
         - 'The standard subscription period closes at the end of the month.'
         - 'Please review the documents and get back to us at your convenience.'
+        - "You don't need to decide today, take your time."
+        - 'No debe decidir hoy, tómese su tiempo.'
 
   # ── Scarcity / exclusivity pressure ──────────────────────────────────────
   - rule_id: PT-002

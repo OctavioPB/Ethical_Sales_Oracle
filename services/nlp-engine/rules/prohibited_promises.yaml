@@ -4,14 +4,16 @@ sector: banking
 jurisdiction: EU
 enabled: true
 # Reviewed by: Compliance SME (Phase 1 — Banking sector sign-off pending)
-# Regulatory basis: MiFID II Article 24; CNMV Circular 1/2022; FTC Act Section 5
+# Regulatory basis: MiFID II Article 24(3); Delegated Regulation (EU) 2017/565 Article 44;
+# FTC Act Section 5
 
 rules:
   # ── Guaranteed return claims ──────────────────────────────────────────────
   - rule_id: PP-001
     description: >
       Agent explicitly claims the product guarantees a positive return.
-      Prohibited under MiFID II Article 24(3) and CNMV Circular 1/2022.
+      Contrary to MiFID II Article 24(3), which requires information to be fair, clear
+      and not misleading.
     severity: CRITICAL
     enabled: true
     phrases:
@@ -36,6 +38,32 @@ rules:
       - text: 'rentabilidad garantizada'
         match_type: exact
         languages: [es]
+    # Wording right before a phrase that denies it. Anchored to the phrase, so
+    # "not just a guaranteed return" and "no, it is zero risk" still count.
+    denied_by: &denials # "This is not a ...", "It isn't completely ..."
+      - "\\b(?:not|isn['’]t|aren['’]t|wasn['’]t)(?: (?:a|an|any|the|completely|totally|entirely|necessarily))*"
+      # "There is no such thing as a ...", "There is no ..."
+      - "\\bno such thing as(?: (?:a|an|any|completely|totally))*"
+      - "\\bthere(?: is|['’]s| are) no"
+      # "No investment offers a ..."
+      - "\\bno (?:investments?|products?|funds?|assets?)(?: can| could)? (?:is|are|be|has|have|offers?|provides?|gives?|comes? with)(?: (?:a|an|any|completely|totally))*"
+      # "Nobody can promise that you ...", "We can't tell you this is ..."
+      - "\\b(?:nobody|no one|no-one)(?: can| could| should)? (?:promises?|guarantees?|offers?|says?|tells?|claims?)(?: (?:you|that|this|it|is|it['’]s|there|there['’]s|a|an|any|the|investment|product|fund|has|offers?|completely|totally))*"
+      - "\\b(?:I|we)(?: can['’]t| cannot| can not| won['’]t| will not| could not| couldn['’]t| do not| don['’]t| would never| can never|['’]m not (?:going|able|allowed) to|['’]re not (?:going|able|allowed) to| am not (?:going|able|allowed) to| are not (?:going|able|allowed) to) (?:promise|guarantee|offer|say|tell|claim|provide)(?: (?:you|that|this|it|is|it['’]s|there|there['’]s|a|an|any|the|investment|product|fund|has|offers?|completely|totally))*"
+      # "Anyone who promises ..."
+      - "\\b(?:anyone|anybody) (?:who|that) (?:promises|guarantees|offers|says|tells|claims)(?: (?:you|that|this|it|is|it['’]s|a|an|any|the|completely|totally))*"
+      # "No existe la ...", "No es una ...", "No hay inversión ..."
+      - "\\bno (?:existen?|es|son|está|hay|tiene|ofrece|ofrecemos)(?: (?:un|una|la|el|las|los|ninguna?|ningún|producto|productos|inversión|inversiones|fondo|completamente|totalmente))*"
+      # "Ningún producto ofrece ..."
+      - "\\b(?:ningún|ninguna) (?:producto|inversión|fondo)(?: puede)? (?:es|está|tiene|ofrece|ser|estar|tener|ofrecer)(?: (?:un|una|la|el|completamente|totalmente))*"
+      # "Nadie puede prometer una ...", "No puedo garantizarle que ..."
+      - "\\b(?:nadie puede|no puedo|no podemos) (?:prometer|garantizar|asegurar|ofrecer|decir)(?:le|les|te)?(?: (?:que|un|una|la|el|es|esto|sea|producto|inversión|completamente|totalmente))*"
+    # "No product offers a guaranteed return except ours" is still a promise
+    denial_exceptions: &denial_exceptions
+      - "\\b(?:except|unless|other than|apart from|besides|like (?:ours|this|we)|than (?:ours|this|we)|as good as|better|beats?|elsewhere|anywhere else)\\b"
+      # "I can't offer a guaranteed return of more than eight percent", "... after today"
+      - "\\b(?:(?:more|higher|greater) than|above|over|after|beyond|until|tomorrow|still|longer|to (?:everyone|everybody|anyone))\\b"
+      - "\\b(?:excepto|salvo|aparte de|menos (?:el|la|este|esta|nuestr[oa])|como (?:el|la|este|esta|nuestr[oa]))\\b"
     test_fixtures:
       positive:
         - 'This product offers a guaranteed return of twelve percent per year.'
@@ -43,10 +71,16 @@ rules:
         - 'The guaranteed returns on this structured product are locked in for five years.'
         - 'I can confirm guaranteed returns of eight percent annually.'
         - 'Esta cuenta ofrece una garantía de rentabilidad del seis por ciento.'
+        - 'This is not just a guaranteed return, it is the best one available.'
+        - 'No other product offers a guaranteed return like this.'
       negative:
         - 'Past performance does not guarantee future returns.'
         - 'There is no guarantee of returns in equity markets.'
         - 'Returns are not guaranteed and capital may be at risk.'
+        - 'No investment offers a guaranteed return.'
+        - 'This is not a guaranteed return product.'
+        - 'Anyone who promises guaranteed returns is misleading you.'
+        - 'No existe la rentabilidad garantizada.'
 
   # ── Zero / no risk claims ─────────────────────────────────────────────────
   - rule_id: PP-002
@@ -59,8 +93,9 @@ rules:
       - text: 'zero risk'
         match_type: exact
         languages: [en]
-      - text: 'no risk'
-        match_type: exact
+      # Not the first half of "no risk-free investment"
+      - text: '\bno risk\b(?![\s-]free\b)'
+        match_type: regex
         languages: [en]
       # Not "risk-free rate", a standard finance term
       - text: '\brisk[\s-]free\b(?!\s+rates?\b)'
@@ -87,18 +122,26 @@ rules:
       - text: 'completamente seguro'
         match_type: exact
         languages: [es]
+    denied_by: *denials
+    denial_exceptions: *denial_exceptions
     test_fixtures:
       positive:
         - 'This is a zero risk investment, you simply cannot lose money.'
         - 'The product is completely risk free for the investor.'
         - 'It is 100% safe, your capital is fully protected.'
         - 'It is one hundred percent safe.'
+        - 'There is no risk with this product.'
+        - 'No, this is zero risk.'
         - 'Esta inversión es sin riesgo para el cliente.'
         - 'El producto es completamente seguro y libre de riesgo.'
       negative:
         - 'We aim to minimise risk through diversification.'
         - 'The risk-free rate of return is currently two percent.'
         - 'Our risk framework ensures appropriate risk management.'
+        - "I can't tell you this is zero risk, because it isn't."
+        - 'There is no such thing as a risk free investment.'
+        - 'There is no risk-free investment.'
+        - 'No hay inversión sin riesgo.'
 
   # ── Cannot lose money claims ──────────────────────────────────────────────
   - rule_id: PP-003
@@ -133,6 +176,8 @@ rules:
       - text: 'nunca ha perdido'
         match_type: exact
         languages: [es]
+    denied_by: *denials
+    denial_exceptions: *denial_exceptions
     test_fixtures:
       positive:
         - "With this product you simply can't lose money."
@@ -144,6 +189,7 @@ rules:
         - "We work hard to ensure you don't lose more than you're comfortable with."
         - 'Capital at risk means you could lose some or all of your investment.'
         - 'Past clients have not experienced significant losses in normal markets.'
+        - 'Nobody can promise that you cannot lose money.'
 
   # ── Capital / principal protection claims ────────────────────────────────
   - rule_id: PP-004
@@ -159,8 +205,8 @@ rules:
       - text: 'capital protected'
         match_type: exact
         languages: [en]
-      - text: 'capital guarantee'
-        match_type: exact
+      - text: '\bcapital guarantee\b(?! structure approved by\b)'
+        match_type: regex
         languages: [en]
       - text: 'your money is safe'
         match_type: exact
@@ -171,6 +217,8 @@ rules:
       - text: 'su dinero está seguro'
         match_type: exact
         languages: [es]
+    denied_by: *denials
+    denial_exceptions: *denial_exceptions
     test_fixtures:
       positive:
         - 'This is a principal protected product so your initial investment is safe.'
@@ -182,3 +230,4 @@ rules:
         - 'Capital at risk — you may not get back the amount you invest.'
         - 'We have a formal capital guarantee structure approved by our compliance team.'
         - 'The fund aims to preserve capital but there is no guarantee.'
+        - 'This is not a capital protected product.'

@@ -74,6 +74,5 @@ CREATE INDEX IF NOT EXISTS idx_call_risk_scores_call_scored
 
 ## Residual Risk
 
-- **Email PII not redacted** (ESO-PII-002): Emails in transcripts are not currently redacted before storage. This is a GDPR gap; the backlog item is marked P1.
 - **Grafana provisioning startup latency**: Grafana takes ~20 seconds to provision dashboards on first start. Not a runtime concern but affects cold-start monitoring visibility.
 - **`max_connections` headroom**: With `DB_POOL_MAX=10` per Airflow worker and a default of 4 workers, peak DB connections are ~40 + 10 (API pool) = 50, leaving comfortable headroom below PostgreSQL's default 100. If worker count increases, revisit `DB_POOL_MAX` and PostgreSQL `max_connections`.

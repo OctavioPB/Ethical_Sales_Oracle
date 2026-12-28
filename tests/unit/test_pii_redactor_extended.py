@@ -5,7 +5,7 @@ Covers scenarios not addressed by test_pii_redactor.py:
   - Mixed-language PII (Spanish / French / German names)
   - Consecutive PII tokens in a single utterance
   - PII embedded within risk phrases
-  - Email addresses (known GDPR gap — documented below)
+  - Email addresses, national IDs and dates of birth
   - Idempotency of redaction
   - Formatted IBANs with spaces
   - Realistic multi-PII transcript fragments
@@ -16,9 +16,12 @@ Run with:
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
-from pii_redactor import PiiRedactor
+from birth_dates import find_birth_dates
+from pii_redactor import _PATTERNS, PiiRedactor
 
 
 @pytest.fixture(scope="module")
@@ -151,49 +154,135 @@ class TestPIIWithinRiskPhrases:
         assert was_redacted
 
 
-# ── Email addresses (GDPR gap) ────────────────────────────────────────────────
+# ── Email addresses (ESO-PII-002) ─────────────────────────────────────────────
 
 
-class TestEmailAddressGDPRGap:
-    """
-    Email addresses are PII under GDPR Article 4(1) but are NOT currently
-    redacted by PiiRedactor.  These tests document the gap.
+class TestEmailAddresses:
+    @pytest.mark.parametrize("text, expected", [
+        ("Send it to john.smith@example.com.", "Send it to [EMAIL]."),
+        ("I'll copy m.garcia@bancoseguro.es on this.", "I'll copy [EMAIL] on this."),
+        ("write to ana_lopez+bank@mail.example.co.uk please", "write to [EMAIL] please"),
+        ("my email is john dot smith at example dot com", "my email is [EMAIL]"),
+        ("it's john underscore smith at gmail.com thanks", "it's [EMAIL] thanks"),
+        ("my email is j dot smith 82 at outlook dot com", "my email is [EMAIL]"),
+        ("mi correo es ana punto lopez arroba ejemplo punto es", "mi correo es [EMAIL]"),
+    ])
+    def test_redacts_written_and_spoken_emails(
+        self, redactor: PiiRedactor, text: str, expected: str
+    ) -> None:
+        assert redactor.redact(text) == (expected, True)
 
-    GDPR compliance note: email redaction should be added before storing
-    transcripts that may contain agent or customer email addresses.
-    Tracked in backlog as ESO-PII-002.
-    """
+    @pytest.mark.parametrize("text", [
+        "you get guaranteed returns at example.com",
+        "we will look at the details dot by dot",
+        "send me an email and look at the offer today",
+    ])
+    def test_leaves_other_text_alone(self, redactor: PiiRedactor, text: str) -> None:
+        assert redactor.redact(text) == (text, False)
 
-    @pytest.mark.xfail(
-        reason="Email redaction not yet implemented (ESO-PII-002); "
-        "emails are GDPR PII and must be added to the redactor",
-        strict=True,
-    )
-    def test_email_is_redacted(self, redactor: PiiRedactor) -> None:
-        text = "Please send the confirmation to john.smith@example.com."
-        result, was_redacted = redactor.redact(text)
-        assert "john.smith@example.com" not in result
-        assert was_redacted
+    @pytest.mark.parametrize("unit", ["a", "a.", "a-", "dot at ", "email a ", "1 ", "DNI number "])
+    def test_patterns_stay_fast_on_long_input(self, unit: str) -> None:
+        text = unit * (20_000 // len(unit))
+        started = time.perf_counter()
+        for pattern, _ in _PATTERNS:
+            list(pattern.finditer(text))
+        find_birth_dates(text)
+        assert time.perf_counter() - started < 1
 
-    @pytest.mark.xfail(
-        reason="Email redaction not yet implemented (ESO-PII-002)",
-        strict=True,
-    )
-    def test_corporate_email_is_redacted(self, redactor: PiiRedactor) -> None:
-        text = "I'll copy my manager at m.garcia@bancoseguro.es on this."
-        result, was_redacted = redactor.redact(text)
-        assert "m.garcia@bancoseguro.es" not in result
-        assert was_redacted
 
-    def test_email_currently_passes_through_unchanged(self, redactor: PiiRedactor) -> None:
-        """
-        Confirms the current (incomplete) behaviour so CI detects if the gap
-        is accidentally fixed without the xfail tests being updated.
-        """
-        text = "Contact us at support@eso-internal.com."
-        result, _ = redactor.redact(text)
-        # Until ESO-PII-002 is implemented, email survives redaction
-        assert "support@eso-internal.com" in result
+# ── National IDs (ESO-PII-003) ────────────────────────────────────────────────
+
+
+class TestNationalIds:
+    @pytest.mark.parametrize("number", [
+        "12345678Z", "12345678-Z", "12.345.678-Z", "12345678z",  # Spanish NIF
+        "X1234567L", "X-1234567-L",                              # Spanish NIE
+        "123-45-6789", "123 45 6789",                            # US SSN
+        "AB123456C", "AB 12 34 56 C",        # UK National Insurance
+    ])
+    def test_redacts_the_whole_number(self, redactor: PiiRedactor, number: str) -> None:
+        result, _ = redactor.redact(f"it is {number} as I said")
+        assert result == "it is [NATIONAL_ID] as I said"
+
+    @pytest.mark.parametrize("text, expected", [
+        ("my passport number is 533401372", "my passport number is [NATIONAL_ID]"),
+        ("mi DNI es 12 34 56 78", "mi DNI es [NATIONAL_ID]"),
+        ("the DNI is 12345678 I think", "the DNI is [NATIONAL_ID] I think"),
+    ])
+    def test_redacts_numbers_introduced_as_an_id(
+        self, redactor: PiiRedactor, text: str, expected: str
+    ) -> None:
+        assert redactor.redact(text)[0] == expected
+
+    @pytest.mark.parametrize("text", [
+        "invest 10 000 000 I think",
+        "invest 10.000.000 euros",
+        "your national insurance contributions rise by 12 percent",
+    ])
+    def test_leaves_amounts_alone(self, redactor: PiiRedactor, text: str) -> None:
+        assert redactor.redact(text) == (text, False)
+
+
+# ── Dates of birth (ESO-PII-004) ──────────────────────────────────────────────
+
+
+class TestDatesOfBirth:
+    @pytest.mark.parametrize("date", [
+        "15th June 1978",
+        "the 15th of June 1978",
+        "June 15th, 1978",
+        "15/06/1978",
+        "15-6-78",
+        "1978-06-15",
+        "fifteenth of June nineteen seventy-eight",
+        "June the twenty-first, two thousand and one",
+        "June 15th",
+    ])
+    def test_redacts_after_a_birth_phrase(self, redactor: PiiRedactor, date: str) -> None:
+        result, _ = redactor.redact(f"my date of birth is {date}, thanks")
+        assert result in (
+            "my date of birth is [DOB], thanks",
+            "my date of birth is the [DOB], thanks",
+        )
+
+    @pytest.mark.parametrize("text, expected", [
+        ("I was born in 1978", "I was born in [DOB]"),
+        ("nací el 15 de junio de 1978", "nací el [DOB]"),
+        ("fecha de nacimiento quince de junio de mil novecientos setenta y ocho",
+         "fecha de nacimiento [DOB]"),
+        ("15 June 1978 is my date of birth", "[DOB] is my date of birth"),
+        ("born 15 June 1978 and the policy starts 1 March 2020",
+         "born [DOB] and the policy starts 1 March 2020"),
+        ("your date of birth stays private until 1 March 2090",
+         "your date of birth stays private until 1 March 2090"),
+    ])
+    def test_picks_the_right_date(
+        self, redactor: PiiRedactor, text: str, expected: str
+    ) -> None:
+        assert redactor.redact(text)[0] == expected
+
+    def test_dates_without_a_birth_phrase_are_kept(self, redactor: PiiRedactor) -> None:
+        text = "the policy started on 15 June 2020 and renews on 01/07/2024"
+        assert redactor.redact(text) == (text, False)
+
+    def test_redacts_the_reply_to_a_question(self, redactor: PiiRedactor) -> None:
+        texts = ["What is your date of birth?", "Sure, one moment.", "15th June 1978."]
+        assert [r for r, _ in redactor.redact_call(texts)] == [*texts[:2], "[DOB]."]
+
+    def test_a_question_does_not_affect_the_rest_of_the_call(self, redactor: PiiRedactor) -> None:
+        texts = ["What is your date of birth?", "Why?", "To check.", "Fine.",
+                 "The policy started on 15 June 2020."]
+        assert [r for r, _ in redactor.redact_call(texts)] == texts
+
+
+# ── Overlapping matches ───────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("iban", [
+    "ES91 2100 0418 4502 0005 1332", "GB29 NWBK 6016 1331 9268 19", "NO93 8601 1117 947",
+])
+def test_iban_in_groups_leaves_nothing_behind(redactor: PiiRedactor, iban: str) -> None:
+    assert redactor.redact(f"pay to {iban} today")[0] == "pay to [IBAN] today"
 
 
 # ── Idempotency ───────────────────────────────────────────────────────────────
@@ -276,6 +365,7 @@ class TestRealisticTranscriptFragments:
         result, was_redacted = redactor.redact(text)
         assert "Michael Torres" not in result
         assert "74839201" not in result
+        assert "1978" not in result
         assert "Good morning" in result
         assert was_redacted
 

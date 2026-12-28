@@ -7,18 +7,26 @@ from pathlib import Path
 
 _RISK_SCORER_DIR = Path(__file__).parent
 
+# Cleaning and redaction count too: they change the text that the rules and the LLM see
+_NLP_FILES = (
+    "cleaner.py",
+    "pii_redactor.py",
+    "birth_dates.py",
+    "phrase_matcher.py",
+    "disclaimer_checker.py",
+)
+
 
 def detector_version(
     nlp_engine_dir: Path, prompt_version: str, llm_model: str, spacy_model: str
 ) -> str:
     """
     e.g. "rules-3fa1c09b77de/spacy-en_core_web_lg/prompt-v1/claude-sonnet-4-6".
-    The hash changes when a rule, the matching code or the scoring weights change.
+    The hash changes when a rule, the redaction or matching code or the scoring weights change.
     """
     files = [
         *sorted((nlp_engine_dir / "rules").glob("*.yaml")),
-        nlp_engine_dir / "phrase_matcher.py",
-        nlp_engine_dir / "disclaimer_checker.py",
+        *(nlp_engine_dir / name for name in _NLP_FILES),
         _RISK_SCORER_DIR / "score_aggregator.py",
     ]
     digest = hashlib.sha256()

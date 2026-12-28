@@ -5,16 +5,22 @@ Detected and replaced:
   PERSON entities (spaCy NER)  → [NAME]
   Phone numbers (regex)        → [PHONE]
   IBANs (regex)                → [IBAN]
+  Email addresses (regex)      → [EMAIL]  (written, or spoken as "john at example dot com")
+  National IDs (regex)         → [NATIONAL_ID]  (Spanish NIF/NIE, US SSN, UK National
+                                 Insurance, or any number introduced as an ID or passport)
+  Dates of birth (birth_dates) → [DOB]
   Account / card numbers       → [ACCOUNT]  (8+ digits, or a card in groups of four)
 
 NOT redacted (intentionally preserved):
-  ORG / product names, regulatory terms, dates, currencies.
+  ORG / product names, regulatory terms, other dates, currencies.
 """
 
 from __future__ import annotations
 
 import re
+from typing import Iterable
 
+from birth_dates import REPLY_WINDOW, Span, find_birth_dates, mentions_birth_date
 from errors import ModelLoadError
 
 # ── Regex patterns ──────────────────────────────────────────────────────────
@@ -40,8 +46,53 @@ _PHONE_RE = re.compile(
     re.VERBOSE,
 )
 
-# IBAN: 2-letter country code + 2 check digits + up to 30 alphanum chars
-_IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7}(?:[A-Z0-9]?){0,16}\b")
+# IBAN: country code, 2 check digits and 11–30 characters, compact or in groups of four
+_IBAN_RE = re.compile(
+    r"\b[A-Z]{2}\d{2}(?:[A-Z0-9]{4}\d{7}[A-Z0-9]{0,16}"
+    r"|(?:[ \-][A-Z0-9]{4}){2,7}(?:[ \-][A-Z0-9]{1,3})?)\b"
+)
+
+# The lookbehinds and repeat limits below keep matching time linear on long input
+_EMAIL_RE = re.compile(r"(?<![\w.+%-])[\w.+%-]+@[\w-]+(?:\.[\w-]+)+")
+
+# Email read aloud. "at" is an ordinary word ("returns at example.com"), so it only counts
+# after a mention of email or before a webmail provider; "arroba" always counts.
+_SPOKEN_SEP = r"\s+(?:dot|punto|underscore|guion\s+bajo|guión\s+bajo|dash|hyphen|guion|guión)\s+"
+_SPOKEN_LOCAL = rf"(?<![\w.+-])[\w.+-]+(?:{_SPOKEN_SEP}[\w.+-]+){{0,5}}(?:\s+\d{{1,4}})?"
+_SPOKEN_DOT = r"(?:\s+(?:dot|punto)\s+|\.)"
+_SPOKEN_DOMAIN = rf"[\w-]+(?:{_SPOKEN_DOT}[a-z][\w-]*){{1,4}}"
+_WEBMAIL = (
+    rf"(?:g\s?mail|hotmail|outlook|yahoo|icloud|live|proton\s?mail){_SPOKEN_DOT}[a-z]{{2,}}"
+    rf"(?:{_SPOKEN_DOT}[a-z]{{2}}\b)?"
+)
+_SPOKEN_EMAIL_RES = (
+    re.compile(rf"{_SPOKEN_LOCAL}\s+arroba\s+{_SPOKEN_DOMAIN}", re.IGNORECASE),
+    re.compile(rf"{_SPOKEN_LOCAL}\s+at\s+{_WEBMAIL}", re.IGNORECASE),
+    re.compile(
+        rf"\be-?mail\b[^.?!]{{0,40}}?(?P<pii>{_SPOKEN_LOCAL}\s+at\s+{_SPOKEN_DOMAIN})",
+        re.IGNORECASE,
+    ),
+)
+
+# The only letters used in a Spanish NIF/NIE. Leaves out I, so "10 000 000 I think" is safe.
+_NIF_LETTER = "[TRWAGMYFPDXBNJZSQVHLCKE]"
+_NATIONAL_ID_RES = (
+    # Spanish NIF and NIE: 12345678Z, 12.345.678-Z, X1234567L
+    re.compile(rf"(?<![\w.])\d{{2}}[.\s]?\d{{3}}[.\s]?\d{{3}}[\s\-]?{_NIF_LETTER}\b"),
+    re.compile(rf"\b[XYZ][\s\-]?\d[.\s]?\d{{3}}[.\s]?\d{{3}}[\s\-]?{_NIF_LETTER}\b"),
+    re.compile(rf"(?<!\w)(?:\d{{8}}|[xyz]\d{{7}}){_NIF_LETTER}\b", re.IGNORECASE),
+    # US Social Security number
+    re.compile(r"(?<![\d\-])\d{3}([\s\-])\d{2}\1\d{4}(?![\d\-])"),
+    # UK National Insurance number
+    re.compile(r"\b[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b"),
+    # Any number introduced as an ID, in case the format is unknown or transcribed wrongly
+    re.compile(
+        r"\b(?:(?i:passport|pasaporte|dni|nie|nif|ssn|social\s+security|national\s+insurance"
+        r"|seguridad\s+social|national\s+id|identity\s+(?:card|document))|ID)\b"
+        r"(?:[\s,:]+(?i:number|n[uú]mero|no|card|is|es|it's|my|mi|el|the)\b\.?){0,4}[\s,:]+"
+        rf"(?P<pii>[A-Za-z]{{0,3}}[\s\-]?\d(?:[\s.\-]?\d){{5,11}}(?:[\s\-]?{_NIF_LETTER}\b)?)"
+    ),
+)
 
 # Account / card numbers: 8+ consecutive digits, or a card in groups of four
 _ACCOUNT_RE = re.compile(r"(?<!\d)(?:\d{8,}|\d{4}(?:[\s\-]\d{4}){3})(?!\d)")
@@ -50,6 +101,20 @@ _ACCOUNT_RE = re.compile(r"(?<!\d)(?:\d{8,}|\d{4}(?:[\s\-]\d{4}){3})(?!\d)")
 _COMPOUND_NAME_RE = re.compile(
     r"\b(?:Jean|Marie|Anne|Pierre|Paul|Louis|Charles|Marc|Yves|Claude)"
     r"-[A-ZÀ-Ý][a-zà-ÿ]+(?:\s+[A-ZÀ-Ý][a-zà-ÿ]+)?\b"
+)
+
+# en_core_web_lg takes these for people
+_NOT_A_NAME_RE = re.compile(r"MiFID(?:\s+(?:II|2))?", re.IGNORECASE)
+
+_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (_EMAIL_RE, "[EMAIL]"),
+    *((pattern, "[EMAIL]") for pattern in _SPOKEN_EMAIL_RES),
+    (_IBAN_RE, "[IBAN]"),
+    (_INTL_PHONE_RE, "[PHONE]"),
+    *((pattern, "[NATIONAL_ID]") for pattern in _NATIONAL_ID_RES),
+    (_ACCOUNT_RE, "[ACCOUNT]"),
+    (_PHONE_RE, "[PHONE]"),
+    (_COMPOUND_NAME_RE, "[NAME]"),
 )
 
 
@@ -73,38 +138,56 @@ class PiiRedactor:
             raise ModelLoadError("spaCy is not installed. Run: pip install spacy") from exc
 
     def redact(self, text: str) -> tuple[str, bool]:
+        """Returns (redacted_text, was_pii_found) for one utterance on its own."""
+        return self._redact(text, is_birth_date_reply=False)
+
+    def redact_call(self, texts: Iterable[str]) -> list[tuple[str, bool]]:
         """
-        Returns (redacted_text, was_pii_found).
-        Order matters: IBANs and account numbers go before domestic phones, whose
-        looser pattern would otherwise claim them.
+        Redacts the utterances of one call, in order. Prefer this to redact(): a date of
+        birth can often only be recognised from the question before it.
         """
+        results: list[tuple[str, bool]] = []
+        replies_left = 0
+        for text in texts:
+            results.append(self._redact(text, is_birth_date_reply=replies_left > 0))
+            replies_left = REPLY_WINDOW if mentions_birth_date(text) else replies_left - 1
+        return results
+
+    def _redact(self, text: str, is_birth_date_reply: bool) -> tuple[str, bool]:
         if not text or not text.strip():
             return text, False
 
-        redacted = text
-        was_redacted = False
-
-        # ── 1. spaCy NER: PERSON entities ───────────────────────────────────
-        doc = self._nlp(redacted)
-        # Collect in reverse char-offset order to preserve positions during replacement
-        person_spans = [
-            (ent.start_char, ent.end_char)
-            for ent in doc.ents
-            if ent.label_ == "PERSON"
+        # Most specific first: where two overlap, the first one names the replacement
+        found: list[tuple[Span, str]] = []
+        for pattern, token in _PATTERNS:
+            group = "pii" if "pii" in pattern.groupindex else 0
+            found += [(m.span(group), token) for m in pattern.finditer(text)]
+        found += [(span, "[DOB]") for span in find_birth_dates(text, is_birth_date_reply)]
+        found += [
+            ((ent.start_char, ent.end_char), "[NAME]")
+            for ent in self._nlp(text).ents
+            if ent.label_ == "PERSON" and not _NOT_A_NAME_RE.fullmatch(ent.text.strip())
         ]
-        for start, end in sorted(person_spans, reverse=True):
-            redacted = redacted[:start] + "[NAME]" + redacted[end:]
-            was_redacted = True
 
-        # ── 2. Patterns, most specific first ────────────────────────────────
-        for pattern, token in (
-            (_COMPOUND_NAME_RE, "[NAME]"),
-            (_IBAN_RE, "[IBAN]"),
-            (_INTL_PHONE_RE, "[PHONE]"),
-            (_ACCOUNT_RE, "[ACCOUNT]"),
-            (_PHONE_RE, "[PHONE]"),
-        ):
-            redacted, count = pattern.subn(token, redacted)
-            was_redacted = was_redacted or count > 0
+        redacted = text
+        for (start, end), token in sorted(_merge_overlaps(found), reverse=True):
+            redacted = redacted[:start] + token + redacted[end:]
+        return redacted, bool(found)
 
-        return redacted, was_redacted
+
+def _merge_overlaps(found: list[tuple[Span, str]]) -> list[tuple[Span, str]]:
+    """
+    Joins overlapping matches into one that covers them all, so that no part of either
+    is left readable.
+    """
+    merged: list[tuple[Span, str]] = []
+    for (start, end), token in found:
+        separate: list[tuple[Span, str]] = []
+        for other_span, other_token in merged:
+            if other_span[0] < end and start < other_span[1]:
+                start, end = min(start, other_span[0]), max(end, other_span[1])
+                token = other_token
+            else:
+                separate.append((other_span, other_token))
+        merged = [*separate, ((start, end), token)]
+    return merged

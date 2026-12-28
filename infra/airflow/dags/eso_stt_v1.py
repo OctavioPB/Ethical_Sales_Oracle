@@ -276,8 +276,8 @@ def eso_stt_v1() -> None:
 
         result: list[dict[str, Any]] = []
         pii_count = 0
-        for u in utterances:
-            redacted_text, was_redacted = redactor.redact(u["text"])
+        redactions = redactor.redact_call(u["text"] for u in utterances)
+        for u, (redacted_text, was_redacted) in zip(utterances, redactions):
             if was_redacted:
                 pii_count += 1
             result.append({**u, "text": redacted_text, "pii_redacted": was_redacted})

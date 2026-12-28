@@ -110,3 +110,19 @@ def test_llm_success_keeps_llm_score_and_audit(load_dag: Any, monkeypatch: pytes
     assert (score.score, score.llm_score) == (70, 70)
     assert (llm_result.prompt_hash, llm_result.latency_ms) == ("p", 5)
     audit.return_value.log.assert_called_once()
+
+
+def test_redaction_task_links_a_birth_date_to_the_question(
+    load_dag: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SPACY_MODEL", "en_core_web_sm")
+    _, tasks = load_dag("eso_stt_v1")
+    utterances = [
+        {"callId": "call-1", "speaker": "AGENT", "text": "What is your date of birth?"},
+        {"callId": "call-1", "speaker": "CUSTOMER", "text": "15th June 1978."},
+    ]
+    result = tasks["redact_pii"](utterances)
+    assert [(u["speaker"], u["text"], u["pii_redacted"]) for u in result] == [
+        ("AGENT", "What is your date of birth?", False),
+        ("CUSTOMER", "[DOB].", True),
+    ]

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from detector_version import detector_version
+from detector_version import _NLP_FILES, detector_version
 
 _NLP = Path(__file__).parents[2] / "services" / "nlp-engine"
 
@@ -17,7 +17,7 @@ def _version(nlp_dir: Path) -> str:
 @pytest.fixture
 def nlp_copy(tmp_path: Path) -> Path:
     shutil.copytree(_NLP / "rules", tmp_path / "rules")
-    for name in ("phrase_matcher.py", "disclaimer_checker.py"):
+    for name in _NLP_FILES:
         shutil.copy(_NLP / name, tmp_path / name)
     return tmp_path
 
@@ -28,7 +28,7 @@ def test_names_prompt_and_models() -> None:
     assert version.endswith("/spacy-en_core_web_lg/prompt-v1/model-x")
 
 
-@pytest.mark.parametrize("target", ["rules/pressure_tactics.yaml", "phrase_matcher.py"])
+@pytest.mark.parametrize("target", ["rules/pressure_tactics.yaml", "phrase_matcher.py", "birth_dates.py"])
 def test_changes_with_rules_and_code(nlp_copy: Path, target: str) -> None:
     before = _version(nlp_copy)
     with (nlp_copy / target).open("a", encoding="utf-8") as f:

@@ -59,7 +59,7 @@ jobs:
         run: pnpm --filter @eso/ingestion build
 
       - name: Run unit tests
-        run: pnpm --filter @eso/ingestion test --coverage
+        run: pnpm --filter @eso/ingestion exec jest --coverage
 
       - name: Upload coverage
         uses: actions/upload-artifact@v4
@@ -360,15 +360,13 @@ jobs:
         # Excludes Argo Rollouts (CRD), ExternalSecret (CRD), ClusterSecretStore (CRD)
         # which kubeconform doesn't know about without additional schema registries,
         # and Helm values, which are not a manifest.
-        run: >
+        run: |
           find infra/k8s -name '*.yaml' \
             ! -name 'rollout.yaml' \
             ! -name 'external-secrets.yaml' \
             ! -name 'helm-values.yaml' \
-          | xargs kubeconform
-            -strict
-            -kubernetes-version 1.29.0
-            -summary
+            -print0 \
+          | xargs -0 kubeconform -strict -kubernetes-version 1.29.0 -summary
 
   # ── CI Gate ────────────────────────────────────────────────────────
   # All jobs above must pass before a PR can be merged.

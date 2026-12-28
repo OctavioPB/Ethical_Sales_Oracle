@@ -75,6 +75,7 @@ def eso_llm_rescore_v1() -> None:
         model = os.environ.get("LLM_MODEL") or DEFAULT_MODEL
         prompt_version = os.environ.get("LLM_PROMPT_VERSION") or "v1"
         spacy_model = os.environ.get("SPACY_MODEL", "en_core_web_lg")
+        spanish_model = os.environ.get("SPACY_MODEL_ES", "es_core_news_lg")
 
         publisher = CallScorePublisher(
             brokers=os.environ.get("KAFKA_BROKERS", "kafka:29092").split(","),
@@ -95,7 +96,7 @@ def eso_llm_rescore_v1() -> None:
                 aggregator=ScoreAggregator(),
                 publisher=publisher,
                 version=detector_version(
-                    _SERVICES / "nlp-engine", prompt_version, model, spacy_model
+                    _SERVICES / "nlp-engine", prompt_version, model, spacy_model, spanish_model
                 ),
             )
         finally:

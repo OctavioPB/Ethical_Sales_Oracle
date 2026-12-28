@@ -41,6 +41,7 @@ x-airflow-common: &airflow-common
     STT_PROVIDER: whisper
     WHISPER_MODEL: large-v3
     SPACY_MODEL: en_core_web_lg
+    SPACY_MODEL_ES: es_core_news_lg
     PYTHONPATH: /opt/airflow
     # dbt (eso_analytics_v1)
     ESO_ANALYTICS_DB_HOST: postgres

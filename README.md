@@ -161,7 +161,9 @@ source .venv/bin/activate
 ```bash
 pip install -r requirements-dev.txt
 python -m spacy download en_core_web_sm   # for tests
+python -m spacy download es_core_news_sm
 python -m spacy download en_core_web_lg   # for production services
+python -m spacy download es_core_news_lg
 ```
 
 > The venv must be activated in every new terminal before running `pytest` or any Python service locally.

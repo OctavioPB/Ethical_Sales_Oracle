@@ -268,11 +268,14 @@ def eso_stt_v1() -> None:
     @task()
     def redact_pii(utterances: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """
-        Applies PII redaction via spaCy NER + regex.
+        Applies PII redaction via spaCy NER (English or Spanish) + regex.
         Logs only the call_id and redaction count — never the raw or redacted text.
         """
         spacy_model = os.environ.get("SPACY_MODEL", "en_core_web_lg")
-        redactor = PiiRedactor(spacy_model=spacy_model)
+        redactor = PiiRedactor(
+            spacy_model=spacy_model,
+            spanish_model=os.environ.get("SPACY_MODEL_ES", "es_core_news_lg"),
+        )
 
         result: list[dict[str, Any]] = []
         pii_count = 0
@@ -458,6 +461,7 @@ def eso_stt_v1() -> None:
                 prompt_version,
                 model,
                 os.environ.get("SPACY_MODEL", "en_core_web_lg"),
+                os.environ.get("SPACY_MODEL_ES", "es_core_news_lg"),
             ),
         )
 

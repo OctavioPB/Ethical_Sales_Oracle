@@ -3,6 +3,8 @@ pyyaml==6.0.2
 psycopg2-binary==2.9.9
 kafka-python==2.0.2
 anthropic==0.40.0
-# Download the model after install:
+# Download the models after install:
 #   python -m spacy download en_core_web_lg   (production)
+#   python -m spacy download es_core_news_lg  (production)
 #   python -m spacy download en_core_web_sm   (CI / tests)
+#   python -m spacy download es_core_news_sm  (CI / tests)

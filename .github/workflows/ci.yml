@@ -106,7 +106,9 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model (sm — fast, sufficient for unit tests)
-        run: python -m spacy download en_core_web_sm
+        run: |
+          python -m spacy download en_core_web_sm
+          python -m spacy download es_core_news_sm
 
       - name: Run Python unit tests
         run: pytest tests/unit/ -v --tb=short --cov=services/nlp-engine --cov-report=xml
@@ -117,6 +119,33 @@ jobs:
           name: coverage-nlp-engine
           path: coverage.xml
           retention-days: 7
+
+  # ── Redaction with the production language models ──────────────────────────
+  # The small models make different mistakes, so they cannot show whether redaction
+  # hides violations in production.
+  test-production-models:
+    name: Redaction — production language models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dev dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Download spaCy models (lg — as in production)
+        run: |
+          python -m spacy download en_core_web_lg
+          python -m spacy download es_core_news_lg
+
+      - name: Check that redaction hides no violation
+        env:
+          ESO_REQUIRE_PRODUCTION_MODELS: '1'
+        run: pytest tests/unit/test_production_models.py -v --tb=short
 
   # ── Compliance Regression (Sprint 3) ──────────────────────────────────────
   # Verifies that known mis-selling scripts always trigger risk events.
@@ -292,7 +321,9 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model
-        run: python -m spacy download en_core_web_sm
+        run: |
+          python -m spacy download en_core_web_sm
+          python -m spacy download es_core_news_sm
 
       - name: Run integration tests (in-memory DB, mocked Kafka)
         env:
@@ -390,6 +421,7 @@ jobs:
       - test-ingestion
       - typecheck
       - test-python
+      - test-production-models
       - test-integration
       - test-compliance-regression
       - test-scoring-regression
@@ -406,6 +438,7 @@ jobs:
                 "${{ needs.test-ingestion.result }}" != "success" ||
                 "${{ needs.typecheck.result }}" != "success" ||
                 "${{ needs.test-python.result }}" != "success" ||
+                "${{ needs.test-production-models.result }}" != "success" ||
                 "${{ needs.test-integration.result }}" != "success" ||
                 "${{ needs.test-compliance-regression.result }}" != "success" ||
                 "${{ needs.test-scoring-regression.result }}" != "success" ||

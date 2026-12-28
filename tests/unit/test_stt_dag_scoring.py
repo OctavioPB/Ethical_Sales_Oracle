@@ -116,6 +116,7 @@ def test_redaction_task_links_a_birth_date_to_the_question(
     load_dag: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("SPACY_MODEL", "en_core_web_sm")
+    monkeypatch.setenv("SPACY_MODEL_ES", "es_core_news_sm")
     _, tasks = load_dag("eso_stt_v1")
     utterances = [
         {"callId": "call-1", "speaker": "AGENT", "text": "What is your date of birth?"},

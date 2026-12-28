@@ -1,6 +1,7 @@
 # ESO dev dependencies — install inside a virtualenv, not globally.
 # Setup: python -m venv .venv && .venv\Scripts\activate && pip install -r requirements-dev.txt
 # After install: python -m spacy download en_core_web_sm
+#                python -m spacy download es_core_news_sm
 
 pytest>=8.2,<10
 pytest-mock>=3.14

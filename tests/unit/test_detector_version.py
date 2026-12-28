@@ -11,7 +11,7 @@ _NLP = Path(__file__).parents[2] / "services" / "nlp-engine"
 
 
 def _version(nlp_dir: Path) -> str:
-    return detector_version(nlp_dir, "v1", "model-x", "en_core_web_lg")
+    return detector_version(nlp_dir, "v1", "model-x", "en_core_web_lg", "es_core_news_lg")
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def nlp_copy(tmp_path: Path) -> Path:
 def test_names_prompt_and_models() -> None:
     version = _version(_NLP)
     assert version.startswith("rules-")
-    assert version.endswith("/spacy-en_core_web_lg/prompt-v1/model-x")
+    assert version.endswith("/spacy-en_core_web_lg+es_core_news_lg/prompt-v1/model-x")
 
 
 @pytest.mark.parametrize("target", ["rules/pressure_tactics.yaml", "phrase_matcher.py", "birth_dates.py"])

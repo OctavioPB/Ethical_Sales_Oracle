@@ -51,7 +51,7 @@ Dotted lines mark links that help but do not block. ADR-010 (post-call version) 
 
 ### 2. Close these prerequisites first
 
-Found while planning, by reading the code. Items 1–6 are fixed in code on the `fix/phase-0-foundations` branch (6 for new calls only; calls already stored still need a one-off redaction). Items 7 and 8 are open:
+Found while planning, by reading the code. Items 1–6 and 8 are fixed in code on the `fix/phase-0-foundations` branch (6 for new calls only; calls already stored still need a one-off redaction). Item 7 is open:
 
 | #   | Problem                                                                                                                                                                                                              | Fix                                                                                                                                                                                                        |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

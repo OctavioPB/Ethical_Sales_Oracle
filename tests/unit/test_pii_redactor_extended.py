@@ -21,12 +21,12 @@ import time
 import pytest
 
 from birth_dates import find_birth_dates
-from pii_redactor import _PATTERNS, PiiRedactor
+from pii_redactor import _ACCENTED_NAME_RE, _PATTERNS, PiiRedactor
 
 
 @pytest.fixture(scope="module")
 def redactor() -> PiiRedactor:
-    return PiiRedactor(spacy_model="en_core_web_sm")
+    return PiiRedactor(spacy_model="en_core_web_sm", spanish_model="es_core_news_sm")
 
 
 # ── Mixed-language PII ────────────────────────────────────────────────────────
@@ -180,11 +180,11 @@ class TestEmailAddresses:
     def test_leaves_other_text_alone(self, redactor: PiiRedactor, text: str) -> None:
         assert redactor.redact(text) == (text, False)
 
-    @pytest.mark.parametrize("unit", ["a", "a.", "a-", "dot at ", "email a ", "1 ", "DNI number "])
+    @pytest.mark.parametrize("unit", ["a", "A", "É", "Aa ", "a.", "a-", "dot at ", "email a ", "1 ", "DNI number "])
     def test_patterns_stay_fast_on_long_input(self, unit: str) -> None:
         text = unit * (20_000 // len(unit))
         started = time.perf_counter()
-        for pattern, _ in _PATTERNS:
+        for pattern in (*(p for p, _ in _PATTERNS), _ACCENTED_NAME_RE):
             list(pattern.finditer(text))
         find_birth_dates(text)
         assert time.perf_counter() - started < 1

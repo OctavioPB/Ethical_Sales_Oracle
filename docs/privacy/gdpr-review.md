@@ -39,7 +39,7 @@ The `PiiRedactor` class (`services/nlp-engine/pii_redactor.py`) redacts the foll
 
 | PII Type                                                      | Detection Method                                                     | Redaction Token | Status         |
 | ------------------------------------------------------------- | -------------------------------------------------------------------- | --------------- | -------------- |
-| Person names                                                  | spaCy NER (`PERSON` entity)                                          | `[NAME]`        | ✅ Implemented |
+| Person names                                                  | spaCy NER, English and Spanish models                                | `[NAME]`        | ✅ Implemented |
 | Phone numbers                                                 | Regex (international + domestic)                                     | `[PHONE]`       | ✅ Implemented |
 | IBANs                                                         | Regex (ISO 13616 format)                                             | `[IBAN]`        | ✅ Implemented |
 | Account / card numbers (8–19 digits)                          | Regex                                                                | `[ACCOUNT]`     | ✅ Implemented |
@@ -52,7 +52,7 @@ The `PiiRedactor` class (`services/nlp-engine/pii_redactor.py`) redacts the foll
 ESO-PII-002 (emails), 003 (national IDs) and 004 (dates of birth) are closed for new calls. What can still get through:
 
 - **Calls stored before this change** keep any email, ID or date of birth they contain. Redacting them needs a one-off job.
-- **Names:** detection uses an English model and misses some names, above all Spanish ones.
+- **Names:** detection uses an English or a Spanish model, chosen by the language spoken. Some names are still missed, above all names in other languages and names transcribed in lower case.
 - **Spelled-out details:** emails read letter by letter, and ID numbers read as words.
 - **Other national IDs** (for example French or German) are caught only when introduced as an ID or passport number.
 - **Dates of birth** given with no birth phrase in the same utterance or the 3 before it.

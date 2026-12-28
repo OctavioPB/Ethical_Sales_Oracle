@@ -21,6 +21,7 @@ x-airflow-common: &airflow-common
     STT_PROVIDER: whisper
     WHISPER_MODEL: large-v3
     SPACY_MODEL: en_core_web_lg
+    SPACY_MODEL_ES: es_core_news_lg
     # HF_TOKEN: <set via .env file — do not hardcode>
     # ── Python path: makes `from services.shared import ...` resolve ──
     PYTHONPATH: /opt/airflow

@@ -2,7 +2,7 @@
 PII Redaction using spaCy NER + regex.
 
 Detected and replaced:
-  PERSON entities (spaCy NER)  → [NAME]
+  Names (spaCy NER)            → [NAME]  (English or Spanish model, by language)
   Phone numbers (regex)        → [PHONE]
   IBANs (regex)                → [IBAN]
   Email addresses (regex)      → [EMAIL]  (written, or spoken as "john at example dot com")
@@ -18,10 +18,15 @@ NOT redacted (intentionally preserved):
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from pathlib import Path
+from typing import Any, Iterable
+
+import spacy
+import spacy.util
 
 from birth_dates import REPLY_WINDOW, Span, find_birth_dates, mentions_birth_date
 from errors import ModelLoadError
+from language import Language, languages_in, main_language
 
 # ── Regex patterns ──────────────────────────────────────────────────────────
 # Every number pattern is anchored on both sides: an unanchored match redacts
@@ -103,8 +108,19 @@ _COMPOUND_NAME_RE = re.compile(
     r"-[A-ZÀ-Ý][a-zà-ÿ]+(?:\s+[A-ZÀ-Ý][a-zà-ÿ]+)?\b"
 )
 
+# Foreign names in English speech, which both models often miss ("My name is Lucía
+# Fernández"): capitalised words in a row, at least one with an accent. Also catches some
+# places. English rule phrases have no accents, so this cannot hide a violation.
+_ACCENTED_NAME_RE = re.compile(
+    r"(?<![\w'-])(?:[A-Z][\w'-]*\s+){0,3}(?=[\w'-]*[À-ÖØ-öø-ÿ])[A-ZÀ-ÖØ-Þ][\w'-]+"
+    r"(?:\s+[A-ZÀ-ÖØ-Þ][\w'-]+){0,3}"
+)
+
 # en_core_web_lg takes these for people
 _NOT_A_NAME_RE = re.compile(r"MiFID(?:\s+(?:II|2))?", re.IGNORECASE)
+
+# The English and Spanish models name their person label differently
+_PERSON_LABELS = {"PERSON", "PER"}
 
 _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (_EMAIL_RE, "[EMAIL]"),
@@ -120,40 +136,54 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 
 class PiiRedactor:
     """
-    Loads a spaCy model once and reuses it across calls.
-    Use `en_core_web_lg` in production; `en_core_web_sm` is sufficient for tests.
+    Finds names with a model for the language spoken. On Spanish, the English model
+    replaces ordinary phrases such as "sin riesgo", which hides them from the rules.
+
+    Each model is loaded on first use and then reused. Use the large models in production;
+    the small ones (en_core_web_sm, es_core_news_sm) are for tests.
     """
 
-    def __init__(self, spacy_model: str = "en_core_web_lg") -> None:
-        try:
-            import spacy  # type: ignore[import]
+    def __init__(
+        self, spacy_model: str = "en_core_web_lg", spanish_model: str = "es_core_news_lg"
+    ) -> None:
+        self._model_names: dict[Language, str] = {"en": spacy_model, "es": spanish_model}
+        self._models: dict[Language, Any] = {}
+        # Check both now, so a missing model does not surface only at the first Spanish call
+        for name in self._model_names.values():
+            if not spacy.util.is_package(name) and not Path(name).exists():
+                raise ModelLoadError(
+                    f"spaCy model '{name}' not found. Run: python -m spacy download {name}"
+                )
 
-            self._nlp = spacy.load(spacy_model, exclude=["parser", "lemmatizer", "senter"])
-        except OSError as exc:
-            raise ModelLoadError(
-                f"spaCy model '{spacy_model}' not found. "
-                f"Run: python -m spacy download {spacy_model}"
-            ) from exc
-        except ImportError as exc:
-            raise ModelLoadError("spaCy is not installed. Run: pip install spacy") from exc
+    def _model(self, language: Language) -> Any:
+        if language not in self._models:
+            self._models[language] = spacy.load(
+                self._model_names[language], exclude=["parser", "lemmatizer", "senter"]
+            )
+        return self._models[language]
 
     def redact(self, text: str) -> tuple[str, bool]:
         """Returns (redacted_text, was_pii_found) for one utterance on its own."""
-        return self._redact(text, is_birth_date_reply=False)
+        return self._redact(text, main_language([text]), is_birth_date_reply=False)
 
     def redact_call(self, texts: Iterable[str]) -> list[tuple[str, bool]]:
         """
         Redacts the utterances of one call, in order. Prefer this to redact(): a date of
-        birth can often only be recognised from the question before it.
+        birth can often only be recognised from the question before it, and the language of
+        a short reply only from the rest of the call.
         """
+        texts = list(texts)
+        language = main_language(texts)
         results: list[tuple[str, bool]] = []
         replies_left = 0
         for text in texts:
-            results.append(self._redact(text, is_birth_date_reply=replies_left > 0))
+            results.append(self._redact(text, language, is_birth_date_reply=replies_left > 0))
             replies_left = REPLY_WINDOW if mentions_birth_date(text) else replies_left - 1
         return results
 
-    def _redact(self, text: str, is_birth_date_reply: bool) -> tuple[str, bool]:
+    def _redact(
+        self, text: str, call_language: Language, is_birth_date_reply: bool
+    ) -> tuple[str, bool]:
         if not text or not text.strip():
             return text, False
 
@@ -163,10 +193,14 @@ class PiiRedactor:
             group = "pii" if "pii" in pattern.groupindex else 0
             found += [(m.span(group), token) for m in pattern.finditer(text)]
         found += [(span, "[DOB]") for span in find_birth_dates(text, is_birth_date_reply)]
+        languages = languages_in(text, default=call_language)
+        if languages == ("en",):
+            found += [(m.span(), "[NAME]") for m in _ACCENTED_NAME_RE.finditer(text)]
         found += [
             ((ent.start_char, ent.end_char), "[NAME]")
-            for ent in self._nlp(text).ents
-            if ent.label_ == "PERSON" and not _NOT_A_NAME_RE.fullmatch(ent.text.strip())
+            for language in languages
+            for ent in self._model(language)(text).ents
+            if ent.label_ in _PERSON_LABELS and not _NOT_A_NAME_RE.fullmatch(ent.text.strip())
         ]
 
         redacted = text

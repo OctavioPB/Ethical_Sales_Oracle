@@ -46,7 +46,7 @@ def _strings(node: Any) -> Iterator[str]:
 
 
 def test_redaction_hides_no_violation(redactor: PiiRedactor) -> None:
-    matcher = RiskPhraseMatcher(rules_dir=_RULES_DIR)
+    matcher = RiskPhraseMatcher(rules_dir=_RULES_DIR, spacy_model=_MODELS[0])
     texts = {
         text
         for path in _RULES_DIR.glob("*.yaml")

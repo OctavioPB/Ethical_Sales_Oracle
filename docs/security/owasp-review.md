@@ -55,7 +55,7 @@
 - Compliance-sensitive endpoints (`/report`, `/detail`) require the `compliance` role; supervisors are explicitly excluded from report generation.
 - k6 load test endpoint (`POST /api/test/inject-score`) only mounted when `NODE_ENV=staging|test` — never in production — and requires the `supervisor` role.
 
-**Residual risk:** The hardcoded demo token is accepted as a supervisor whenever `NODE_ENV` is not `production`, including staging, and it is visible in the source. Staging therefore still relies on network-level restriction.
+**Residual risk:** The hardcoded demo token is visible in the source and accepted as a supervisor when `NODE_ENV` is `development` or `test`. Never expose a server running with either value; staging, production and an unset `NODE_ENV` refuse the token.
 
 ---
 

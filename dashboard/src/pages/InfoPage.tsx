@@ -745,7 +745,7 @@ function EngineeringView() {
           <TechRow
             layer="Auth"
             tech="Auth0 + RBAC"
-            role="Three roles: supervisor, compliance, agent. Roles encoded as a custom claim (https://eso.internal/role) in the JWT. API enforces role per endpoint. A demo bypass token (disabled in production) enables sandbox testing without an Auth0 tenant."
+            role="Three roles: supervisor, compliance, agent. Roles encoded as a custom claim (https://eso.internal/role) in the JWT. API enforces role per endpoint. A demo bypass token (development and test only) enables sandbox testing without an Auth0 tenant."
           />
           <TechRow
             layer="Observability"

@@ -252,7 +252,7 @@ See [ADR-003](docs/adr/ADR-003-dbt-reporting-layer.md) for scope and privacy rul
 
 ### 7. Inject a test score (optional)
 
-With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available. It requires a supervisor token; the local demo token works here:
+With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available. It requires a supervisor token. The demo token below works only with `NODE_ENV=test`; on staging, use a real one:
 
 ```powershell
 # Windows (PowerShell)
@@ -349,7 +349,7 @@ Roles are assigned in Auth0 via a custom claim at `https://eso.internal/role`.
 
 ### Demo mode
 
-Click **Try demo** on the login screen. This creates a pre-authenticated supervisor session using a hardcoded bypass token that is only active when `NODE_ENV !== production`. Nine synthetic banking compliance calls are pre-seeded — two critical, two high, three medium, two low — with full annotated transcripts, LLM rationale, and logged interventions.
+Click **Try demo** on the login screen. This creates a pre-authenticated supervisor session using a hardcoded bypass token that is only active when `NODE_ENV` is `development` or `test`; staging and production refuse it. Nine synthetic banking compliance calls are pre-seeded — two critical, two high, three medium, two low — with full annotated transcripts, LLM rationale, and logged interventions.
 
 ### Supervisor workflow
 

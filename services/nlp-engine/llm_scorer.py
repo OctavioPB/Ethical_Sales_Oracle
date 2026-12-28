@@ -95,11 +95,16 @@ class LLMScorer:
         utterances: list[dict[str, Any]],
         risk_events: list[RiskEvent],
     ) -> str:
-        agent_lines = [
-            f"[{i + 1}] {str(u.get('text', u.get('utterance', ''))).strip()}"
-            for i, u in enumerate(utterances)
+        agent_texts = [
+            (position, str(u.get("text", u.get("utterance", ""))).strip())
+            for position, u in enumerate(utterances, start=1)
             if str(u.get("speaker", "UNKNOWN")).upper() == "AGENT"
         ]
+        # v1 numbers lines by their position in the full call, leaving gaps where the
+        # customer spoke. Keep that: audits rebuild v1 prompts to verify their hash.
+        if self._prompt_version != "v1":
+            agent_texts = [(n, text) for n, (_, text) in enumerate(agent_texts, start=1)]
+        agent_lines = [f"[{n}] {text}" for n, text in agent_texts]
         transcript_block = "\n".join(agent_lines) if agent_lines else "(no agent utterances)"
 
         if risk_events:

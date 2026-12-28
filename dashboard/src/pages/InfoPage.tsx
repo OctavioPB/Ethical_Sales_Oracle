@@ -495,7 +495,6 @@ function PipelineDiagram() {
         fontSize={8}
         fontWeight={700}
         letterSpacing={2}
-        textTransform="uppercase"
         fill="rgba(0,51,102,0.4)"
       >
         CAPTURE

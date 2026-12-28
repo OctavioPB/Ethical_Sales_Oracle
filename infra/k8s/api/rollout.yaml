@@ -22,9 +22,9 @@ spec:
       labels:
         app: eso-api
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/path: "/metrics"
-        prometheus.io/port: "3001"
+        prometheus.io/scrape: 'true'
+        prometheus.io/path: '/metrics'
+        prometheus.io/port: '3001'
     spec:
       serviceAccountName: eso-api
       terminationGracePeriodSeconds: 30
@@ -68,11 +68,11 @@ spec:
             periodSeconds: 10
           resources:
             requests:
-              cpu: "250m"
-              memory: "256Mi"
+              cpu: '250m'
+              memory: '256Mi'
             limits:
-              cpu: "1000m"
-              memory: "512Mi"
+              cpu: '1000m'
+              memory: '512Mi'
   strategy:
     blueGreen:
       # Active service receives production traffic.

@@ -1,7 +1,7 @@
-import React from "react";
-import { Eyebrow } from "./Eyebrow";
-import { RiskBadge } from "./RiskBadge";
-import type { CallDetail } from "@/types";
+import { Eyebrow } from './Eyebrow';
+import { RiskBadge } from './RiskBadge';
+
+import type { CallDetail } from '@/types';
 
 interface RationalePanelProps {
   detail: CallDetail;
@@ -14,11 +14,11 @@ export function RationalePanel({ detail }: RationalePanelProps) {
     <section
       aria-labelledby="rationale-heading"
       style={{
-        backgroundColor: "var(--white)",
+        backgroundColor: 'var(--white)',
         borderRadius: 12,
-        border: "1px solid var(--primary-10)",
-        boxShadow: "0 1px 4px rgba(0,51,102,0.06)",
-        padding: "24px 24px 20px",
+        border: '1px solid var(--primary-10)',
+        boxShadow: '0 1px 4px rgba(0,51,102,0.06)',
+        padding: '24px 24px 20px',
         marginBottom: 16,
       }}
     >
@@ -26,35 +26,35 @@ export function RationalePanel({ detail }: RationalePanelProps) {
       <h3
         id="rationale-heading"
         style={{
-          fontFamily: "var(--fd)",
+          fontFamily: 'var(--fd)',
           fontSize: 18,
           fontWeight: 300,
-          color: "var(--dark)",
+          color: 'var(--dark)',
           marginBottom: 16,
         }}
       >
-        Risk <em style={{ fontStyle: "italic" }}>rationale</em>
+        Risk <em style={{ fontStyle: 'italic' }}>rationale</em>
       </h3>
 
       {/* Score summary */}
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
+          display: 'flex',
+          alignItems: 'center',
           gap: 16,
           marginBottom: 16,
-          padding: "12px 16px",
-          backgroundColor: "var(--light)",
+          padding: '12px 16px',
+          backgroundColor: 'var(--light)',
           borderRadius: 8,
         }}
       >
         <div
           aria-label={`Risk score: ${call.score}`}
           style={{
-            fontFamily: "var(--fd)",
+            fontFamily: 'var(--fd)',
             fontSize: 40,
             fontWeight: 300,
-            color: "var(--primary)",
+            color: 'var(--primary)',
             lineHeight: 1,
           }}
         >
@@ -64,9 +64,9 @@ export function RationalePanel({ detail }: RationalePanelProps) {
           <RiskBadge level={call.riskLevel} />
           <div
             style={{
-              fontFamily: "var(--fb)",
+              fontFamily: 'var(--fb)',
               fontSize: 10,
-              color: "var(--mid)",
+              color: 'var(--mid)',
               marginTop: 6,
               lineHeight: 1.5,
             }}
@@ -81,15 +81,15 @@ export function RationalePanel({ detail }: RationalePanelProps) {
       {rationale ? (
         <blockquote
           style={{
-            fontFamily: "var(--fb)",
+            fontFamily: 'var(--fb)',
             fontSize: 13,
-            color: "var(--dark)",
+            color: 'var(--dark)',
             lineHeight: 1.7,
             margin: 0,
-            padding: "12px 16px",
-            borderLeft: "3px solid var(--primary-30)",
-            backgroundColor: "var(--light)",
-            borderRadius: "0 8px 8px 0",
+            padding: '12px 16px',
+            borderLeft: '3px solid var(--primary-30)',
+            backgroundColor: 'var(--light)',
+            borderRadius: '0 8px 8px 0',
           }}
         >
           {rationale}
@@ -97,10 +97,10 @@ export function RationalePanel({ detail }: RationalePanelProps) {
       ) : (
         <p
           style={{
-            fontFamily: "var(--fb)",
+            fontFamily: 'var(--fb)',
             fontSize: 13,
-            color: "var(--mid)",
-            fontStyle: "italic",
+            color: 'var(--mid)',
+            fontStyle: 'italic',
           }}
         >
           Rationale not available for this call.
@@ -112,12 +112,12 @@ export function RationalePanel({ detail }: RationalePanelProps) {
         <div
           style={{
             marginTop: 14,
-            fontFamily: "var(--fb)",
+            fontFamily: 'var(--fb)',
             fontSize: 10,
-            color: "var(--mid)",
-            display: "flex",
+            color: 'var(--mid)',
+            display: 'flex',
             gap: 12,
-            flexWrap: "wrap",
+            flexWrap: 'wrap',
           }}
         >
           {model && <span>Model: {model}</span>}

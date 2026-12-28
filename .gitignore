@@ -8,9 +8,15 @@ dist/
 .DS_Store
 Thumbs.db
 coverage/
+test-results/
+playwright-report/
 .airflow/
 __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+.venv-dbt/
+analytics/target/
+analytics/logs/
+analytics/.user.yml
 /planning

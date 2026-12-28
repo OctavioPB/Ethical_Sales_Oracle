@@ -1,11 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { Readable } from 'node:stream';
-
-import { chunkAudio } from './audio-chunker.js';
 import { loadConfig } from './config.js';
-import { logger } from './logger.js';
 import { AudioChunkProducer } from './kafka-producer.js';
-import { CallSession } from './types.js';
+import { logger } from './logger.js';
 
 async function main(): Promise<void> {
   const config = loadConfig();

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM"],
+    "typeRoots": ["./services/ingestion/node_modules/@types", "./node_modules/@types"]
+  },
+  "include": [
+    "playwright.config.ts",
+    "tests/e2e/**/*.ts",
+    "api/src/**/*.test.ts",
+    "services/*/tests/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

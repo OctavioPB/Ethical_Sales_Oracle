@@ -7,11 +7,11 @@
 
 ## Severity Levels
 
-| Severity | Definition | Response Time |
-|---|---|---|
-| P1 — Critical | Score pipeline down; calls not being audited; data breach | 15 minutes |
-| P2 — High | p95 latency > 8s sustained; Kafka lag > 300; false-positive spike | 30 minutes |
-| P3 — Warning | Single component degraded; no user-visible impact yet | Next business day |
+| Severity      | Definition                                                        | Response Time     |
+| ------------- | ----------------------------------------------------------------- | ----------------- |
+| P1 — Critical | Score pipeline down; calls not being audited; data breach         | 15 minutes        |
+| P2 — High     | p95 latency > 8s sustained; Kafka lag > 300; false-positive spike | 30 minutes        |
+| P3 — Warning  | Single component degraded; no user-visible impact yet             | Next business day |
 
 PagerDuty fires for P1 (critical route) and P2 (warning route) alerts automatically from Alertmanager.
 
@@ -71,6 +71,7 @@ docker restart eso-nlp-engine
 ### Escalation
 
 If the pipeline is not restored within 30 minutes, escalate to:
+
 1. NLP team lead (P1 on-call rotation)
 2. Compliance team — notify that call coverage is degraded (regulatory obligation)
 3. If data loss suspected (calls processed but not scored), open a formal incident
@@ -86,6 +87,7 @@ If the pipeline is not restored within 30 minutes, escalate to:
 ### Immediate Actions (0–15 minutes)
 
 1. **Contain** — Rotate compromised credentials immediately:
+
    ```bash
    # Rotate Auth0 client secret via Auth0 dashboard (Management API)
    # Rotate Anthropic API key at console.anthropic.com
@@ -93,12 +95,13 @@ If the pipeline is not restored within 30 minutes, escalate to:
    ```
 
 2. **Isolate** — If the breach vector is the API:
+
    ```bash
    # Take the API offline temporarily (redirect to maintenance page)
    docker stop eso-api
    ```
 
-3. **Preserve** — Do not delete logs.  Snapshot the PostgreSQL `pg_stat_activity` and application logs before restarting services.
+3. **Preserve** — Do not delete logs. Snapshot the PostgreSQL `pg_stat_activity` and application logs before restarting services.
 
 ### Investigation (15–60 minutes)
 
@@ -116,9 +119,9 @@ psql $DATABASE_URL -c "
 
 # Check llm_prompt_audits for unexpected calls
 psql $DATABASE_URL -c "
-  SELECT call_id, model, created_at FROM llm_prompt_audits
-  WHERE created_at > NOW() - INTERVAL '24 hours'
-  ORDER BY created_at DESC LIMIT 50;
+  SELECT call_id, model, logged_at FROM llm_prompt_audits
+  WHERE logged_at > NOW() - INTERVAL '24 hours'
+  ORDER BY logged_at DESC LIMIT 50;
 "
 ```
 
@@ -142,7 +145,7 @@ Per GDPR Article 33, a personal data breach must be reported to the supervisory 
 
 **Alert:** Monitoring: intervention rate `interventions_total` increases sharply without corresponding increase in call volume; or compliance team reports manual review backlog spike.
 
-**Symptom:** The NLP engine is flagging calls as high/critical risk at an elevated rate.  Supervisors report most flagged calls are legitimate (no actual mis-selling).
+**Symptom:** The NLP engine is flagging calls as high/critical risk at an elevated rate. Supervisors report most flagged calls are legitimate (no actual mis-selling).
 
 ### Diagnosis
 
@@ -154,7 +157,7 @@ git log --oneline services/nlp-engine/rules/ | head -20
 psql $DATABASE_URL -c "
   SELECT category, count(*) as hits
   FROM risk_events
-  WHERE detected_at > NOW() - INTERVAL '1 hour'
+  WHERE triggered_at > NOW() - INTERVAL '1 hour'
   GROUP BY category
   ORDER BY hits DESC;
 "
@@ -178,6 +181,7 @@ psql $DATABASE_URL -c "
 ### Common Causes and Fixes
 
 **Cause: New risk phrase rule is too broad**
+
 ```bash
 # Identify the new rule
 git diff HEAD~1 services/nlp-engine/rules/
@@ -187,6 +191,7 @@ docker restart eso-nlp-engine
 ```
 
 **Cause: LLM model change producing different scores**
+
 ```bash
 # Check the model in use
 grep LLM_MODEL .env
@@ -196,22 +201,23 @@ grep LLM_MODEL .env
 ```
 
 **Cause: New call type / product with unfamiliar vocabulary**
+
 - Escalate to NLP team to review and potentially add approved phrases to the allowlist
 - Do NOT adjust score thresholds without compliance sign-off
 
 ### Communication
 
-Notify supervisors and compliance team of the known false-positive spike.  Provide an estimated resolution time.  Document the root cause in the post-incident report.
+Notify supervisors and compliance team of the known false-positive spike. Provide an estimated resolution time. Document the root cause in the post-incident report.
 
 ---
 
 ## Contact Directory
 
-| Role | Contact | Availability |
-|---|---|---|
-| On-call engineer | PagerDuty rotation | 24/7 |
-| NLP team lead | (internal directory) | Business hours; P1 on-call |
-| Compliance team | (internal directory) | Business hours |
-| DPO | (internal directory) | Business hours; P1 escalation |
-| Auth0 support | support.auth0.com | Enterprise SLA |
-| Anthropic support | console.anthropic.com | Enterprise SLA |
+| Role              | Contact               | Availability                  |
+| ----------------- | --------------------- | ----------------------------- |
+| On-call engineer  | PagerDuty rotation    | 24/7                          |
+| NLP team lead     | (internal directory)  | Business hours; P1 on-call    |
+| Compliance team   | (internal directory)  | Business hours                |
+| DPO               | (internal directory)  | Business hours; P1 escalation |
+| Auth0 support     | support.auth0.com     | Enterprise SLA                |
+| Anthropic support | console.anthropic.com | Enterprise SLA                |

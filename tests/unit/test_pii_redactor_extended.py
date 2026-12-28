@@ -51,6 +51,10 @@ class TestMixedLanguagePII:
         assert "Klaus Müller" not in result
         assert was_redacted
 
+    def test_french_hyphenated_name_mid_sentence(self, redactor: PiiRedactor) -> None:
+        result, _ = redactor.redact("I spoke to Jean-Pierre Dupont yesterday.")
+        assert result == "I spoke to [NAME] yesterday."
+
     def test_french_hyphenated_name(self, redactor: PiiRedactor) -> None:
         text = "Jean-Pierre Dupont called to dispute the charge."
         result, was_redacted = redactor.redact(text)

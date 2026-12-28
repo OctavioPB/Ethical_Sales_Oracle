@@ -17,7 +17,7 @@ class TestNoiseMarkerRemoval:
         assert cleaner.clean("[SILENCE] and then I said") == "and then I said"
 
     def test_removes_inaudible_marker(self, cleaner: TranscriptCleaner) -> None:
-        assert cleaner.clean("the rate is [INAUDIBLE] percent") == "the rate is  percent".strip()
+        assert cleaner.clean("the rate is [INAUDIBLE] percent") == "the rate is percent"
 
     def test_removes_blank_audio_marker(self, cleaner: TranscriptCleaner) -> None:
         assert "[BLANK_AUDIO]" not in cleaner.clean("[BLANK_AUDIO] Hello there")

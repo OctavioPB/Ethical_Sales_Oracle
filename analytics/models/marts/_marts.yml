@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: fct_rule_precision
+    description: >
+      How often each rule fires and how often supervisors dispute it. One row per rule and
+      month of the call. Counts can be summed across months; recompute the ratios from them.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [rule_id, call_month]
+    columns:
+      - name: event_count
+        description: Rule matches, including repeats within a call.
+      - name: fired_call_count
+        description: Calls in which the rule matched at least once.
+      - name: flagged_call_count
+        description: Of those, calls with a false-positive flag that names this rule.
+      - name: unattributed_flagged_call_count
+        description: >
+          Of those, calls flagged without naming any rule, so this rule may or may not be at fault.
+          Excludes calls already in flagged_call_count.
+      - name: estimated_precision
+        description: >
+          Share of calls not flagged against this rule. Optimistic, because an unflagged call
+          has not necessarily been reviewed.
+        data_tests: [not_null, ratio]
+      - name: estimated_precision_conservative
+        description: Same, but every unattributed flag counts against the rule.
+        data_tests: [not_null, ratio]
+
+  - name: fct_desk_risk_daily
+    description: Call volume and risk levels. One row per UTC call date, region and desk.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [call_date, region, desk_id]
+    columns:
+      - name: call_count
+        description: All calls, scored or not.
+      - name: scored_call_count
+        description: Calls with a risk score. A gap to call_count means the pipeline missed calls.
+      - name: avg_score
+        description: Mean of the latest score per call; null when no call was scored.

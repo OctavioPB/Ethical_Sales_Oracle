@@ -1,8 +1,8 @@
 import { Kafka, Producer, ProducerRecord } from 'kafkajs';
 
+import { resolveTopicName } from './audio-chunker.js';
 import { KafkaPublishError } from './errors.js';
 import { AudioChunk, ChunkerResult } from './types.js';
-import { resolveTopicName } from './audio-chunker.js';
 
 export interface KafkaProducerConfig {
   brokers: string[];

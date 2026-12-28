@@ -231,8 +231,8 @@ class TestValidationErrors:
             category: PROHIBITED_PROMISE
             enabled: true
             rules:
-            {rule_block}
-            {rule_block}
+{rule_block}
+{rule_block}
         """)
         with pytest.raises(RuleLoadError, match="Duplicate rule_id"):
             load_all_rules(tmp_rules_dir)

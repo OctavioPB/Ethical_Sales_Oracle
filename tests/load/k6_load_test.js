@@ -16,19 +16,19 @@
  *   k6 run tests/load/k6_load_test.js
  */
 
-import http from "k6/http";
-import { sleep, check, group } from "k6";
-import { Counter, Rate, Trend, Gauge } from "k6/metrics";
-import { randomItem } from "https://jslib.k6.io/k6-utils/1.4.0/index.js";
+import http from 'k6/http';
+import { sleep, check, group } from 'k6';
+import { Counter, Rate, Trend, Gauge } from 'k6/metrics';
+import { randomItem } from 'https://jslib.k6.io/k6-utils/1.4.0/index.js';
 
 // ── Custom metrics ────────────────────────────────────────────────────────────
 
-const scoreRoundTripLatency = new Trend("score_round_trip_latency_ms", true);
-const dashboardPollDuration  = new Trend("dashboard_poll_duration_ms", true);
-const interventionLatency    = new Trend("intervention_latency_ms", true);
-const errorRate              = new Rate("error_rate");
-const callsProcessed         = new Counter("calls_processed_total");
-const activeStreams           = new Gauge("active_streams");
+const scoreRoundTripLatency = new Trend('score_round_trip_latency_ms', true);
+const dashboardPollDuration = new Trend('dashboard_poll_duration_ms', true);
+const interventionLatency = new Trend('intervention_latency_ms', true);
+const errorRate = new Rate('error_rate');
+const callsProcessed = new Counter('calls_processed_total');
+const activeStreams = new Gauge('active_streams');
 
 // ── Test options ──────────────────────────────────────────────────────────────
 
@@ -36,49 +36,49 @@ export const options = {
   scenarios: {
     // 450 VUs simulating supervisors watching the live dashboard
     dashboard_load: {
-      executor: "constant-vus",
+      executor: 'constant-vus',
       vus: 450,
-      duration: "30m",
-      exec: "dashboardScenario",
-      tags: { scenario: "dashboard" },
+      duration: '30m',
+      exec: 'dashboardScenario',
+      tags: { scenario: 'dashboard' },
     },
     // 50 VUs injecting new scores and measuring end-to-end latency
     score_injection: {
-      executor: "constant-vus",
+      executor: 'constant-vus',
       vus: 50,
-      duration: "30m",
-      exec: "scoreInjectionScenario",
-      tags: { scenario: "injection" },
+      duration: '30m',
+      exec: 'scoreInjectionScenario',
+      tags: { scenario: 'injection' },
     },
   },
 
   thresholds: {
     // Primary SLA from PLAN.md: p95 latency ≤ 8 s
-    "score_round_trip_latency_ms": ["p(95)<8000"],
+    score_round_trip_latency_ms: ['p(95)<8000'],
     // Dashboard poll must be fast — cached data, p95 < 500 ms
-    "dashboard_poll_duration_ms":  ["p(95)<500"],
+    dashboard_poll_duration_ms: ['p(95)<500'],
     // Overall error rate < 1 %
-    "error_rate":                  ["rate<0.01"],
+    error_rate: ['rate<0.01'],
     // Standard k6 HTTP thresholds
-    "http_req_duration":           ["p(95)<8000"],
-    "http_req_failed":             ["rate<0.01"],
+    http_req_duration: ['p(95)<8000'],
+    http_req_failed: ['rate<0.01'],
   },
 };
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
-const BASE        = __ENV.K6_API_BASE        || "http://localhost:3001";
-const SUP_TOKEN   = __ENV.K6_SUPERVISOR_TOKEN || "";
-const COMP_TOKEN  = __ENV.K6_COMPLIANCE_TOKEN || "";
+const BASE = __ENV.K6_API_BASE || 'http://localhost:3001';
+const SUP_TOKEN = __ENV.K6_SUPERVISOR_TOKEN || '';
+const COMP_TOKEN = __ENV.K6_COMPLIANCE_TOKEN || '';
 
-const supHeaders  = { Authorization: `Bearer ${SUP_TOKEN}`,  "Content-Type": "application/json" };
-const compHeaders = { Authorization: `Bearer ${COMP_TOKEN}`, "Content-Type": "application/json" };
+const supHeaders = { Authorization: `Bearer ${SUP_TOKEN}`, 'Content-Type': 'application/json' };
+const compHeaders = { Authorization: `Bearer ${COMP_TOKEN}`, 'Content-Type': 'application/json' };
 
 // Pre-seeded call IDs in the staging DB — replace with real UUIDs
 const SEED_CALL_IDS = [
-  "00000000-0000-0000-0000-000000000001",
-  "00000000-0000-0000-0000-000000000002",
-  "00000000-0000-0000-0000-000000000003",
+  '00000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000002',
+  '00000000-0000-0000-0000-000000000003',
 ];
 
 // ── Scenario: dashboard supervisor polling ───────────────────────────────────
@@ -86,7 +86,7 @@ const SEED_CALL_IDS = [
 export function dashboardScenario() {
   activeStreams.add(1);
 
-  group("GET /api/calls (active calls list)", () => {
+  group('GET /api/calls (active calls list)', () => {
     const start = Date.now();
     const res = http.get(`${BASE}/api/calls?limit=50`, { headers: supHeaders });
     const elapsed = Date.now() - start;
@@ -94,8 +94,8 @@ export function dashboardScenario() {
     dashboardPollDuration.add(elapsed);
 
     const ok = check(res, {
-      "status 200": (r) => r.status === 200,
-      "has data array": (r) => {
+      'status 200': (r) => r.status === 200,
+      'has data array': (r) => {
         try {
           return Array.isArray(JSON.parse(r.body).data);
         } catch {
@@ -109,14 +109,14 @@ export function dashboardScenario() {
   // Every 5th iteration also loads a call detail (as a supervisor would drill in)
   if (Math.random() < 0.2) {
     const callId = randomItem(SEED_CALL_IDS);
-    group("GET /api/calls/:id/detail", () => {
+    group('GET /api/calls/:id/detail', () => {
       const res = http.get(`${BASE}/api/calls/${callId}/detail`, { headers: supHeaders });
-      const ok = check(res, { "detail 200 or 404": (r) => r.status === 200 || r.status === 404 });
+      const ok = check(res, { 'detail 200 or 404': (r) => r.status === 200 || r.status === 404 });
       errorRate.add(!ok);
     });
   }
 
-  sleep(Math.random() * 2 + 1);  // 1–3 s think time between polls
+  sleep(Math.random() * 2 + 1); // 1–3 s think time between polls
   activeStreams.add(-1);
 }
 
@@ -133,17 +133,19 @@ export function scoreInjectionScenario() {
     deterministicScore: Math.floor(Math.random() * 70),
     llmScore: Math.floor(Math.random() * 100),
     eventCount: Math.floor(Math.random() * 5),
-    schemaVersion: "1.0.0",
-    agentId: `AGT-${Math.floor(Math.random() * 100).toString().padStart(3, "0")}`,
-    deskId: randomItem(["desk_001", "desk_002", "desk_003"]),
-    region: randomItem(["eu", "us", "uk"]),
+    schemaVersion: '1.0.0',
+    agentId: `AGT-${Math.floor(Math.random() * 100)
+      .toString()
+      .padStart(3, '0')}`,
+    deskId: randomItem(['desk_001', 'desk_002', 'desk_003']),
+    region: randomItem(['eu', 'us', 'uk']),
   });
 
   const injectStart = Date.now();
 
-  group("POST /api/test/inject-score", () => {
+  group('POST /api/test/inject-score', () => {
     const injectRes = http.post(`${BASE}/api/test/inject-score`, payload, { headers: supHeaders });
-    const injected = check(injectRes, { "inject 201": (r) => r.status === 201 });
+    const injected = check(injectRes, { 'inject 201': (r) => r.status === 201 });
     errorRate.add(!injected);
     if (!injected) return;
   });
@@ -174,13 +176,13 @@ export function scoreInjectionScenario() {
 
 export function interventionScenario() {
   const callId = randomItem(SEED_CALL_IDS);
-  const body = JSON.stringify({ action: "NOTE", note: "Load test intervention note." });
+  const body = JSON.stringify({ action: 'NOTE', note: 'Load test intervention note.' });
 
   const start = Date.now();
   const res = http.post(`${BASE}/api/calls/${callId}/interventions`, body, { headers: supHeaders });
   interventionLatency.add(Date.now() - start);
 
-  check(res, { "intervention 201": (r) => r.status === 201 });
+  check(res, { 'intervention 201': (r) => r.status === 201 });
   errorRate.add(res.status !== 201);
   sleep(2);
 }

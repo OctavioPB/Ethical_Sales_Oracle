@@ -1,4 +1,5 @@
-import type { Pool } from "pg";
+import type { Pool } from 'pg';
+
 import type {
   CallScore,
   RiskEvent,
@@ -7,23 +8,49 @@ import type {
   CallDetail,
   CallReport,
   RiskLevel,
-} from "../types.js";
+} from '../types.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function toRiskLevel(score: number): RiskLevel {
-  if (score <= 30) return "LOW";
-  if (score <= 60) return "MEDIUM";
-  if (score <= 85) return "HIGH";
-  return "CRITICAL";
+  if (score <= 30) return 'LOW';
+  if (score <= 60) return 'MEDIUM';
+  if (score <= 85) return 'HIGH';
+  return 'CRITICAL';
+}
+
+// ── Row types ───────────────────────────────────────────────────────────────
+
+interface UtteranceRow {
+  id: number;
+  speaker: 'AGENT' | 'CUSTOMER';
+  utterance: string;
+  started_at: Date;
+  ended_at: Date;
+}
+
+interface RiskEventRow {
+  event_id: string;
+  rule_id: string;
+  category: string;
+  matched_phrase: string;
+  speaker: string;
+  confidence: string; // pg returns NUMERIC as a string
+  triggered_at: Date;
+}
+
+interface InterventionRow {
+  id: string;
+  call_id: string;
+  supervisor_id: string;
+  action: InterventionEvent['action'];
+  note: string | null;
+  triggered_at: Date;
 }
 
 // ── Queries ─────────────────────────────────────────────────────────────────
 
-export async function queryCallDetail(
-  pool: Pool,
-  callId: string,
-): Promise<CallDetail | null> {
+export async function queryCallDetail(pool: Pool, callId: string): Promise<CallDetail | null> {
   // 1 — base call + latest score + rationale
   const scoreRes = await pool.query(
     `SELECT
@@ -69,14 +96,14 @@ export async function queryCallDetail(
     llmScore: row.llm_score,
     eventCount: row.event_count,
     scoredAt: row.scored_at.toISOString(),
-    schemaVersion: "1.0.0",
+    schemaVersion: '1.0.0',
     agentId: row.agent_id,
     deskId: row.desk_id,
     region: row.region,
   };
 
   // 2 — utterances
-  const uttRes = await pool.query(
+  const uttRes = await pool.query<UtteranceRow>(
     `SELECT id, speaker, utterance, started_at, ended_at
      FROM utterances
      WHERE call_id = $1
@@ -85,7 +112,7 @@ export async function queryCallDetail(
   );
 
   // 3 — risk events
-  const evtRes = await pool.query(
+  const evtRes = await pool.query<RiskEventRow>(
     `SELECT id::text AS event_id, rule_id, category, utterance,
             matched_phrase, speaker, confidence, triggered_at
      FROM risk_events
@@ -95,31 +122,31 @@ export async function queryCallDetail(
   );
 
   const riskEvents: RiskEvent[] = evtRes.rows.map((r) => ({
-    eventId: r.event_id as string,
-    ruleId: r.rule_id as string,
-    category: r.category as string,
-    matchedPhrase: r.matched_phrase as string,
-    speaker: r.speaker as string,
-    confidence: parseFloat(r.confidence as string),
-    triggeredAt: (r.triggered_at as Date).toISOString(),
+    eventId: r.event_id,
+    ruleId: r.rule_id,
+    category: r.category,
+    matchedPhrase: r.matched_phrase,
+    speaker: r.speaker,
+    confidence: parseFloat(r.confidence),
+    triggeredAt: r.triggered_at.toISOString(),
   }));
 
   // 4 — annotate utterances: attach risk events whose utterance text matches
   const annotated: AnnotatedUtterance[] = uttRes.rows.map((u) => ({
-    id: u.id as number,
-    speaker: u.speaker as "AGENT" | "CUSTOMER",
-    utterance: u.utterance as string,
-    startedAt: (u.started_at as Date).toISOString(),
-    endedAt: (u.ended_at as Date).toISOString(),
-    riskEvents: riskEvents.filter((e) => e.speaker === u.speaker &&
-      Math.abs(
-        new Date(e.triggeredAt).getTime() -
-        (u.started_at as Date).getTime(),
-      ) < 30_000),
+    id: u.id,
+    speaker: u.speaker,
+    utterance: u.utterance,
+    startedAt: u.started_at.toISOString(),
+    endedAt: u.ended_at.toISOString(),
+    riskEvents: riskEvents.filter(
+      (e) =>
+        e.speaker === u.speaker &&
+        Math.abs(new Date(e.triggeredAt).getTime() - u.started_at.getTime()) < 30_000,
+    ),
   }));
 
   // 5 — interventions
-  const intRes = await pool.query(
+  const intRes = await pool.query<InterventionRow>(
     `SELECT id::text, call_id::text, supervisor_id, action, note, triggered_at
      FROM interventions
      WHERE call_id = $1
@@ -128,12 +155,12 @@ export async function queryCallDetail(
   );
 
   const interventions: InterventionEvent[] = intRes.rows.map((r) => ({
-    id: r.id as string,
-    callId: r.call_id as string,
-    supervisorId: r.supervisor_id as string,
-    action: r.action as InterventionEvent["action"],
-    note: r.note as string | undefined,
-    triggeredAt: (r.triggered_at as Date).toISOString(),
+    id: r.id,
+    callId: r.call_id,
+    supervisorId: r.supervisor_id,
+    action: r.action,
+    note: r.note ?? undefined,
+    triggeredAt: r.triggered_at.toISOString(),
   }));
 
   return {
@@ -147,10 +174,7 @@ export async function queryCallDetail(
   };
 }
 
-export async function queryCallReport(
-  pool: Pool,
-  callId: string,
-): Promise<CallReport | null> {
+export async function queryCallReport(pool: Pool, callId: string): Promise<CallReport | null> {
   const detail = await queryCallDetail(pool, callId);
   if (!detail) return null;
 
@@ -159,9 +183,9 @@ export async function queryCallReport(
     generatedAt: new Date().toISOString(),
     score: detail.call.score,
     riskLevel: detail.call.riskLevel,
-    agentId: detail.call.agentId ?? "",
-    deskId: detail.call.deskId ?? "",
-    region: detail.call.region ?? "",
+    agentId: detail.call.agentId ?? '',
+    deskId: detail.call.deskId ?? '',
+    region: detail.call.region ?? '',
     scoredAt: detail.call.scoredAt,
     flaggedPhrases: detail.riskEvents.map((e) => ({
       ruleId: e.ruleId,
@@ -187,7 +211,7 @@ export async function insertIntervention(
   pool: Pool,
   callId: string,
   supervisorId: string,
-  action: InterventionEvent["action"],
+  action: InterventionEvent['action'],
   note?: string,
 ): Promise<InterventionEvent> {
   const res = await pool.query(
@@ -210,7 +234,7 @@ export async function insertIntervention(
     id: r.id,
     callId: r.call_id,
     supervisorId: r.supervisor_id,
-    action: r.action as InterventionEvent["action"],
+    action: r.action as InterventionEvent['action'],
     note: r.note ?? undefined,
     triggeredAt: r.triggered_at.toISOString(),
   };

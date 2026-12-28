@@ -1,0 +1,14 @@
+# Connects as eso_analytics (infra/docker/postgres/init/03_analytics_role.sql),
+# which cannot read transcript text. Do not point this at the eso superuser.
+eso_analytics:
+  target: default
+  outputs:
+    default:
+      type: postgres
+      host: "{{ env_var('ESO_ANALYTICS_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('ESO_ANALYTICS_DB_PORT', '5432') | int }}"
+      dbname: "{{ env_var('ESO_ANALYTICS_DB_NAME', 'eso') }}"
+      user: "{{ env_var('ESO_ANALYTICS_DB_USER', 'eso_analytics') }}"
+      password: "{{ env_var('ESO_ANALYTICS_DB_PASSWORD') }}"
+      schema: analytics
+      threads: 4

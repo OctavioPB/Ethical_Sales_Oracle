@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_calls
+    description: One row per call, with region and desk normalised to lower case.
+    columns:
+      - name: call_id
+        data_tests: [unique, not_null]
+      - name: call_date
+        description: UTC date the call started.
+        data_tests: [not_null]
+
+  - name: stg_risk_events
+    description: One row per rule match, without the transcript text.
+    columns:
+      - name: risk_event_id
+        data_tests: [unique, not_null]
+      - name: call_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_calls')
+                field: call_id
+      - name: rule_id
+        data_tests: [not_null]
+
+  - name: stg_call_risk_scores
+    description: Latest risk score per call.
+    columns:
+      - name: call_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_calls')
+                field: call_id
+
+  - name: stg_false_positive_flags
+    description: One row per supervisor flag. rule_ids is empty when no rule was named.
+    columns:
+      - name: flag_id
+        data_tests: [unique, not_null]
+      - name: call_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_calls')
+                field: call_id

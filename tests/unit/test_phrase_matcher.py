@@ -53,7 +53,7 @@ class TestThreePhrasesThreeEvents:
         self, matcher: RiskPhraseMatcher
     ) -> None:
         utterance = "This is risk free and the offer closes today."
-        events = matcher.match("test", utterance, call_id="tc", speaker="AGENT")
+        events = matcher.match(utterance, call_id="tc", speaker="AGENT")
         rule_ids = {e.rule_id for e in events}
         assert len(rule_ids) >= 2  # PP-002 and PT-001
 
@@ -106,6 +106,8 @@ class TestEmbeddedPositiveFixtures:
         "This is a zero risk investment, you simply cannot lose money.",
         "The product is completely risk free for the investor.",
         "It is 100% safe, your capital is fully protected.",
+        "It is one hundred percent safe.",
+        "This is a risk-free investment.",
     ])
     def test_pp002_zero_risk(
         self, matcher: RiskPhraseMatcher, utterance: str
@@ -182,6 +184,7 @@ class TestEmbeddedNegativeFixtures:
         ("There is no guarantee of returns in equity markets.", "PP-001"),
         ("We aim to minimise risk through diversification.", "PP-002"),
         ("The risk-free rate of return is currently two percent.", "PP-002"),
+        ("Have you ever lost a penny on an investment?", "PP-003"),
         ("We work hard to ensure you don't lose more than you're comfortable with.", "PP-003"),
         ("Capital at risk means you could lose some or all of your investment.", "PP-003"),
         ("Take your time to consider the offer and call us when you are ready.", "PT-001"),

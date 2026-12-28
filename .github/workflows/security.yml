@@ -2,12 +2,12 @@ name: Security Audit
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [master, main, develop]
   schedule:
     # Run daily at 06:00 UTC to catch newly published CVEs
-    - cron: "0 6 * * *"
+    - cron: '0 6 * * *'
 
 concurrency:
   group: security-${{ github.ref }}
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # full history for pre-commit mode
+          fetch-depth: 0 # full history for pre-commit mode
 
       - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
@@ -44,8 +44,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -76,8 +76,8 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: '3.11'
+          cache: 'pip'
 
       - name: Install safety
         run: pip install safety==3.2.4
@@ -123,17 +123,17 @@ jobs:
       - name: Scan API image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: "eso-api:scan"
-          format: "sarif"
-          output: "trivy-results.sarif"
-          severity: "HIGH,CRITICAL"
-          exit-code: "1"
+          image-ref: 'eso-api:scan'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
 
       - name: Upload Trivy results to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
-          sarif_file: "trivy-results.sarif"
+          sarif_file: 'trivy-results.sarif'
 
   # ── Security gate ───────────────────────────────────────────────────────────
   security-gate:

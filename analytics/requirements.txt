@@ -1,0 +1,4 @@
+# dbt runs in its own virtualenv, never alongside Airflow or the services:
+# its dependency pins conflict with Airflow's.
+dbt-core==1.12.8
+dbt-postgres==1.11.0

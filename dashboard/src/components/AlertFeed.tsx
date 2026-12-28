@@ -1,35 +1,37 @@
-import React, { useEffect, useRef } from "react";
-import type { RiskAlert } from "@/types";
-import { Eyebrow } from "./Eyebrow";
+import { useEffect, useRef } from 'react';
+
+import { Eyebrow } from './Eyebrow';
+
+import type { RiskAlert } from '@/types';
 
 const CATEGORY_LABELS: Record<string, string> = {
-  PROHIBITED_PROMISE: "Prohibited promise",
-  PRESSURE_TACTIC: "Pressure tactic",
-  MISSING_DISCLAIMER: "Missing disclaimer",
-  OFF_SCRIPT_CLAIM: "Off-script claim",
+  PROHIBITED_PROMISE: 'Prohibited promise',
+  PRESSURE_TACTIC: 'Pressure tactic',
+  MISSING_DISCLAIMER: 'Missing disclaimer',
+  OFF_SCRIPT_CLAIM: 'Off-script claim',
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  PROHIBITED_PROMISE: "var(--risk-high-dot)",
-  PRESSURE_TACTIC: "var(--risk-med-dot)",
-  MISSING_DISCLAIMER: "var(--risk-low-dot)",
-  OFF_SCRIPT_CLAIM: "var(--risk-med-dot)",
+  PROHIBITED_PROMISE: 'var(--risk-high-dot)',
+  PRESSURE_TACTIC: 'var(--risk-med-dot)',
+  MISSING_DISCLAIMER: 'var(--risk-low-dot)',
+  OFF_SCRIPT_CLAIM: 'var(--risk-med-dot)',
 };
 
 function formatTime(iso: string): string {
   try {
     return new Date(iso).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
     });
   } catch {
-    return "—";
+    return '—';
   }
 }
 
 function AlertItem({ alert }: { alert: RiskAlert }) {
-  const accentColor = CATEGORY_COLORS[alert.category] ?? "var(--mid)";
+  const accentColor = CATEGORY_COLORS[alert.category] ?? 'var(--mid)';
   const categoryLabel = CATEGORY_LABELS[alert.category] ?? alert.category;
   const shortCallId = alert.callId.slice(-8).toUpperCase();
 
@@ -37,24 +39,24 @@ function AlertItem({ alert }: { alert: RiskAlert }) {
     <li
       aria-label={`${categoryLabel} alert on call ${shortCallId} at ${formatTime(alert.triggeredAt)}`}
       style={{
-        padding: "14px 16px",
-        borderBottom: "1px solid var(--primary-10)",
+        padding: '14px 16px',
+        borderBottom: '1px solid var(--primary-10)',
         borderLeft: `3px solid ${accentColor}`,
-        backgroundColor: "var(--white)",
-        display: "flex",
-        flexDirection: "column",
+        backgroundColor: 'var(--white)',
+        display: 'flex',
+        flexDirection: 'column',
         gap: 4,
       }}
     >
       {/* Rule + time */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <span
           style={{
-            fontFamily: "var(--fb)",
+            fontFamily: 'var(--fb)',
             fontSize: 9,
             fontWeight: 700,
-            letterSpacing: "2px",
-            textTransform: "uppercase",
+            letterSpacing: '2px',
+            textTransform: 'uppercase',
             color: accentColor,
           }}
         >
@@ -62,9 +64,9 @@ function AlertItem({ alert }: { alert: RiskAlert }) {
         </span>
         <span
           style={{
-            fontFamily: "var(--fb)",
+            fontFamily: 'var(--fb)',
             fontSize: 10,
-            color: "var(--mid)",
+            color: 'var(--mid)',
           }}
         >
           {formatTime(alert.triggeredAt)}
@@ -75,12 +77,12 @@ function AlertItem({ alert }: { alert: RiskAlert }) {
       {alert.matchedPhrase && (
         <blockquote
           style={{
-            fontFamily: "var(--fb)",
+            fontFamily: 'var(--fb)',
             fontSize: 12,
-            fontStyle: "italic",
-            color: "var(--dark)",
+            fontStyle: 'italic',
+            color: 'var(--dark)',
             margin: 0,
-            borderLeft: "none",
+            borderLeft: 'none',
           }}
           aria-label={`Matched phrase: ${alert.matchedPhrase}`}
         >
@@ -91,20 +93,18 @@ function AlertItem({ alert }: { alert: RiskAlert }) {
       {/* Call + rule metadata */}
       <div
         style={{
-          fontFamily: "var(--fb)",
+          fontFamily: 'var(--fb)',
           fontSize: 10,
-          color: "var(--mid)",
-          display: "flex",
+          color: 'var(--mid)',
+          display: 'flex',
           gap: 12,
         }}
       >
         <span>
-          Call <span style={{ fontFamily: "Courier New" }}>…{shortCallId}</span>
+          Call <span style={{ fontFamily: 'Courier New' }}>…{shortCallId}</span>
         </span>
         <span aria-label={`Rule ${alert.ruleId}`}>{alert.ruleId}</span>
-        <span>
-          {(alert.confidence * 100).toFixed(0)}% conf.
-        </span>
+        <span>{(alert.confidence * 100).toFixed(0)}% conf.</span>
       </div>
     </li>
   );
@@ -130,19 +130,22 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
   const visible = alerts.slice(0, maxItems);
 
   return (
-    <section aria-labelledby="alert-feed-heading" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+    <section
+      aria-labelledby="alert-feed-heading"
+      style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
+    >
       <div style={{ marginBottom: 16 }}>
         <Eyebrow>Alert registry</Eyebrow>
         <h2
           id="alert-feed-heading"
           style={{
-            fontFamily: "var(--fd)",
+            fontFamily: 'var(--fd)',
             fontSize: 22,
             fontWeight: 300,
-            color: "var(--dark)",
+            color: 'var(--dark)',
           }}
         >
-          Live <em style={{ fontStyle: "italic" }}>alerts</em>
+          Live <em style={{ fontStyle: 'italic' }}>alerts</em>
         </h2>
       </div>
 
@@ -150,7 +153,7 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
         <p
           role="status"
           aria-live="polite"
-          style={{ fontFamily: "var(--fb)", fontSize: 13, color: "var(--mid)", padding: "24px 0" }}
+          style={{ fontFamily: 'var(--fb)', fontSize: 13, color: 'var(--mid)', padding: '24px 0' }}
         >
           No alerts yet. Monitoring active calls.
         </p>
@@ -158,10 +161,10 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
         <div
           style={{
             flex: 1,
-            overflow: "hidden",
+            overflow: 'hidden',
             borderRadius: 12,
-            border: "1px solid var(--primary-10)",
-            boxShadow: "0 1px 4px rgba(0,51,102,0.06)",
+            border: '1px solid var(--primary-10)',
+            boxShadow: '0 1px 4px rgba(0,51,102,0.06)',
           }}
         >
           <ul
@@ -171,8 +174,8 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
             aria-label="Live risk alert feed"
             aria-relevant="additions"
             style={{
-              listStyle: "none",
-              overflow: "auto",
+              listStyle: 'none',
+              overflow: 'auto',
               maxHeight: 520,
               margin: 0,
               padding: 0,

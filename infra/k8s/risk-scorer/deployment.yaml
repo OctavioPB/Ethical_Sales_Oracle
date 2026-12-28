@@ -35,15 +35,15 @@ spec:
                   name: eso-db-credentials
                   key: DATABASE_URL
             - name: RISK_SCORE_THRESHOLD_HIGH
-              value: "61"
+              value: '61'
             - name: RISK_SCORE_THRESHOLD_CRITICAL
-              value: "86"
+              value: '86'
             - name: DB_POOL_MAX
-              value: "5"
+              value: '5'
           resources:
             requests:
-              cpu: "250m"
-              memory: "256Mi"
+              cpu: '250m'
+              memory: '256Mi'
             limits:
-              cpu: "1000m"
-              memory: "512Mi"
+              cpu: '1000m'
+              memory: '512Mi'

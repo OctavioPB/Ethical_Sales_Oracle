@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 interface EyebrowProps {
   children: React.ReactNode;
@@ -7,18 +7,18 @@ interface EyebrowProps {
 
 /** Gold section label with leading horizontal rule — from BRAND.md signature elements. */
 export function Eyebrow({ children, light = false }: EyebrowProps) {
-  const color = light ? "var(--gold-light)" : "var(--gold)";
+  const color = light ? 'var(--gold-light)' : 'var(--gold)';
   return (
     <div
       style={{
-        display: "inline-flex",
-        alignItems: "center",
+        display: 'inline-flex',
+        alignItems: 'center',
         gap: 8,
         fontSize: 9,
-        fontFamily: "var(--fb)",
+        fontFamily: 'var(--fb)',
         fontWeight: 500,
-        letterSpacing: "4px",
-        textTransform: "uppercase",
+        letterSpacing: '4px',
+        textTransform: 'uppercase',
         color,
         marginBottom: 10,
       }}

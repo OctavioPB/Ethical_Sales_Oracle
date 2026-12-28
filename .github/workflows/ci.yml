@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [master, main, develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,8 +24,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -49,8 +49,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -59,7 +59,7 @@ jobs:
         run: pnpm --filter @eso/ingestion build
 
       - name: Run unit tests
-        run: pnpm --filter @eso/ingestion test --coverage
+        run: pnpm --filter @eso/ingestion exec jest --coverage
 
       - name: Upload coverage
         uses: actions/upload-artifact@v4
@@ -81,8 +81,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -99,8 +99,8 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: '3.11'
+          cache: 'pip'
 
       - name: Install Python dev dependencies
         run: pip install -r requirements-dev.txt
@@ -128,8 +128,8 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: '3.11'
+          cache: 'pip'
 
       - name: Install Python dev dependencies
         run: pip install -r requirements-dev.txt
@@ -157,8 +157,8 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: '3.11'
+          cache: 'pip'
 
       - name: Install Python dev dependencies
         run: pip install -r requirements-dev.txt
@@ -182,8 +182,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -210,8 +210,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -250,16 +250,22 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Report skipped E2E tests
+        if: env.ESO_TEST_SUPERVISOR_TOKEN == '' || env.ESO_SEED_CALL_ID == ''
+        run: echo "::warning::E2E tests skipped because the staging secrets are not set"
+
       - name: Install Playwright browsers
+        if: env.ESO_TEST_SUPERVISOR_TOKEN != '' && env.ESO_SEED_CALL_ID != ''
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run E2E tests
+        if: env.ESO_TEST_SUPERVISOR_TOKEN != '' && env.ESO_SEED_CALL_ID != ''
         run: pnpm test:e2e
 
       - name: Upload Playwright report
@@ -279,8 +285,8 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: '3.11'
+          cache: 'pip'
 
       - name: Install Python dev dependencies
         run: pip install -r requirements-dev.txt
@@ -292,6 +298,51 @@ jobs:
         env:
           SPACY_MODEL: en_core_web_sm
         run: pytest tests/integration/ -v --tb=short
+
+  # ── Analytics — dbt build + tests ──────────────────────────────────
+  # Runs against real TimescaleDB as the restricted eso_analytics role.
+  test-analytics:
+    name: Analytics — dbt build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_USER: eso
+          POSTGRES_PASSWORD: eso_dev_secret
+          POSTGRES_DB: eso
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eso -d eso"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: analytics/requirements.txt
+
+      - name: Install dbt
+        run: pip install -r analytics/requirements.txt
+
+      - name: Create schema, demo data and analytics role
+        env:
+          DATABASE_URL: postgresql://eso:eso_dev_secret@localhost:5432/eso
+        run: |
+          for f in infra/docker/postgres/init/*.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+          done
+
+      - name: dbt build
+        working-directory: analytics
+        env:
+          ESO_ANALYTICS_DB_PASSWORD: eso_analytics_dev_secret
+        run: dbt build --profiles-dir .
 
   # ── Kubernetes manifest validation (Sprint 8) ─────────────────────
   validate-k8s:
@@ -307,15 +358,15 @@ jobs:
 
       - name: Validate manifests (Kubernetes 1.29, strict mode)
         # Excludes Argo Rollouts (CRD), ExternalSecret (CRD), ClusterSecretStore (CRD)
-        # which kubeconform doesn't know about without additional schema registries.
-        run: >
+        # which kubeconform doesn't know about without additional schema registries,
+        # and Helm values, which are not a manifest.
+        run: |
           find infra/k8s -name '*.yaml' \
             ! -name 'rollout.yaml' \
             ! -name 'external-secrets.yaml' \
-          | xargs kubeconform
-            -strict
-            -kubernetes-version 1.29.0
-            -summary
+            ! -name 'helm-values.yaml' \
+            -print0 \
+          | xargs -0 kubeconform -strict -kubernetes-version 1.29.0 -summary
 
   # ── CI Gate ────────────────────────────────────────────────────────
   # All jobs above must pass before a PR can be merged.
@@ -333,6 +384,7 @@ jobs:
       - test-dashboard
       - test-api
       - test-e2e
+      - test-analytics
       - validate-k8s
     if: always()
     steps:
@@ -348,6 +400,7 @@ jobs:
                 "${{ needs.test-dashboard.result }}" != "success" ||
                 "${{ needs.test-api.result }}" != "success" ||
                 "${{ needs.test-e2e.result }}" != "success" ||
+                "${{ needs.test-analytics.result }}" != "success" ||
                 "${{ needs.validate-k8s.result }}" != "success" ]]; then
             echo "One or more CI jobs failed."
             exit 1

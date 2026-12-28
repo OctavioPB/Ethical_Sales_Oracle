@@ -393,7 +393,11 @@ def eso_stt_v1() -> None:
             for d in risk_event_dicts
         ]
 
-        scorer = LLMScorer(api_key=api_key, model=model)
+        scorer = LLMScorer(
+            api_key=api_key,
+            model=model,
+            prompt_version=os.environ.get("LLM_PROMPT_VERSION") or "v1",  # promotion: ADR-002
+        )
         llm_result = scorer.score(utterances=utterances, risk_events=events, call_id=call_id)
 
         # Audit: persist hashes only — never the prompt or response text

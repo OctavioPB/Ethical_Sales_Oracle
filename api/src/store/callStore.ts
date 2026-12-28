@@ -1,4 +1,4 @@
-import type { CallScore, RiskAlert } from "../types.js";
+import type { CallScore, RiskAlert } from '../types.js';
 
 // In-memory store for active call scores and recent alerts.
 // Bounded to prevent unbounded memory growth under long uptime.
@@ -24,7 +24,10 @@ export function getCall(callId: string): CallScore | undefined {
   return calls.get(callId);
 }
 
-export function getActiveCalls(limit: number, offset: number): { data: CallScore[]; total: number } {
+export function getActiveCalls(
+  limit: number,
+  offset: number,
+): { data: CallScore[]; total: number } {
   const sorted = [...calls.values()].sort(
     (a, b) => new Date(b.scoredAt).getTime() - new Date(a.scoredAt).getTime(),
   );

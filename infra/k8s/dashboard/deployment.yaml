@@ -27,6 +27,8 @@ spec:
           # Static React build served by nginx
           image: ghcr.io/your-org/eso-dashboard:latest
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
           ports:
             - name: http
               containerPort: 80

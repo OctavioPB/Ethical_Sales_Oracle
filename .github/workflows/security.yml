@@ -19,12 +19,12 @@ jobs:
     name: Secrets Scan — Gitleaks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0 # full history for pre-commit mode
 
       - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
@@ -35,13 +35,13 @@ jobs:
     name: Dependency Audit — pnpm (Node)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: pnpm/action-setup@v3
+      - uses: pnpm/action-setup@a3252b78c470c02df07e9d59298aecedc3ccdd6d # v3
         with:
           version: 9
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
           cache: 'pnpm'
@@ -59,7 +59,7 @@ jobs:
         if: always()
         run: pnpm audit --json > audit-report.json || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: node-audit-report
@@ -71,9 +71,9 @@ jobs:
     name: Dependency Audit — pip (Python)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -93,20 +93,29 @@ jobs:
     permissions:
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Run Semgrep
-        uses: semgrep/semgrep-action@v1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          # OWASP Top 10, injection, XSS, command injection, path traversal
-          config: >-
-            p/owasp-top-ten
-            p/javascript
-            p/typescript
-            p/python
-            p/express-security
-        env:
-          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+          python-version: '3.11'
+
+      - name: Install Semgrep
+        run: pip install semgrep==1.190.0
+
+      # OWASP Top 10, injection, XSS, command injection, path traversal.
+      # --error fails on findings; a missing ruleset also fails the job.
+      # Excluded: pnpm minimumReleaseAge and trustPolicy. Both reject versions already
+      # in pnpm-lock.yaml, so enabling them would break installs.
+      - name: Run Semgrep
+        run: |
+          semgrep scan --error --metrics=off \
+            --config p/owasp-top-ten \
+            --config p/javascript \
+            --config p/typescript \
+            --config p/python \
+            --config p/expressjs \
+            --exclude-rule package_managers.pnpm.pnpm-missing-minimum-release-age.pnpm-minimum-release-age \
+            --exclude-rule package_managers.pnpm.pnpm-trust-policy.pnpm-trust-policy
 
   # ── Docker image scan (Trivy) ───────────────────────────────────────────────
   container-scan:
@@ -116,7 +125,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Build API image for scanning
         run: docker build -f api/Dockerfile -t eso-api:scan .
@@ -146,7 +155,7 @@ jobs:
           exit-code: '1'
 
       - name: Upload Trivy results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'

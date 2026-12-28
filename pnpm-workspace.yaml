@@ -4,3 +4,4 @@ packages:
   - 'api'
 allowBuilds:
   esbuild: true
+blockExoticSubdeps: true

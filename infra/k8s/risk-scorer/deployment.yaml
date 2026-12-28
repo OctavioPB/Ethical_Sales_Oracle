@@ -21,6 +21,8 @@ spec:
         - name: risk-scorer
           image: ghcr.io/your-org/eso-risk-scorer:latest
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
           env:
             - name: KAFKA_BROKERS
               valueFrom:

@@ -1,7 +1,7 @@
 # OWASP Top 10 Review — Ethical Sales Oracle
 
 **Review date:** 2026-05-16  
-**Method:** Manual review + Semgrep SAST (`p/owasp-top-ten`, `p/express-security`)  
+**Method:** Manual review + Semgrep SAST (`p/owasp-top-ten`, `p/expressjs`)  
 **Scope:** API (`api/`), dashboard (`dashboard/`), Python services (`services/`)
 
 ---
@@ -41,7 +41,7 @@
 - Python DB queries use `%s` psycopg2 parameterisation throughout.
 - Zod validation on all POST body inputs before they reach business logic (e.g., intervention `action` is an explicit enum; `note` max 500 chars).
 - No shell command execution from user input in any route handler.
-- Semgrep `p/express-security` and `p/owasp-top-ten` run on every PR via `.github/workflows/security.yml`.
+- Semgrep `p/expressjs` and `p/owasp-top-ten` run on every PR via `.github/workflows/security.yml`.
 
 **Residual risk:** None identified.
 

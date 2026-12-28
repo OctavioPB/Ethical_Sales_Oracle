@@ -35,6 +35,8 @@ spec:
         - name: api
           image: ghcr.io/your-org/eso-api:latest
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
           ports:
             - name: http
               containerPort: 3001

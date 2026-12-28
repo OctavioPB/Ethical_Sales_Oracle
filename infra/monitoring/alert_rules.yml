@@ -17,12 +17,12 @@ groups:
           severity: critical
           team: platform
         annotations:
-          summary: "Kafka consumer lag exceeds 5-minute threshold"
+          summary: 'Kafka consumer lag exceeds 5-minute threshold'
           description: >
             Consumer group {{ $labels.consumergroup }} on topic {{ $labels.topic }}
             has {{ $value }} messages of lag (threshold: 300).
             Calls may not be scored within the 8s SLA.
-          runbook_url: "https://github.com/eso/runbook#kafka-consumer-lag"
+          runbook_url: 'https://github.com/eso/runbook#kafka-consumer-lag'
 
       # ── API error rate > 1% ─────────────────────────────────────────────────
       - alert: APIErrorRateHigh
@@ -36,11 +36,11 @@ groups:
           severity: warning
           team: platform
         annotations:
-          summary: "ESO API error rate exceeds 1%"
+          summary: 'ESO API error rate exceeds 1%'
           description: >
             The ESO API is returning {{ $value | humanizePercentage }} 5xx errors
             over the last 5 minutes. Threshold: 1%.
-          runbook_url: "https://github.com/eso/runbook#api-error-rate"
+          runbook_url: 'https://github.com/eso/runbook#api-error-rate'
 
       # ── Score pipeline p95 latency > 8 s ───────────────────────────────────
       - alert: ScorePipelineLatencyHigh
@@ -53,11 +53,11 @@ groups:
           severity: warning
           team: platform
         annotations:
-          summary: "Score pipeline p95 latency exceeds 8s SLA"
+          summary: 'Score pipeline p95 latency exceeds 8s SLA'
           description: >
             p95 end-to-end score latency is {{ $value }}s.
             The contractual SLA is 8s. Investigate STT, NLP, or DB bottlenecks.
-          runbook_url: "https://github.com/eso/runbook#score-latency"
+          runbook_url: 'https://github.com/eso/runbook#score-latency'
 
       # ── No active calls for > 10 min during business hours ─────────────────
       - alert: NoActiveCallsDuringBusinessHours
@@ -70,11 +70,11 @@ groups:
           severity: warning
           team: platform
         annotations:
-          summary: "Zero active calls during business hours"
+          summary: 'Zero active calls during business hours'
           description: >
             The live call store has been empty for 10 minutes during business hours.
             This may indicate a Kafka ingestion failure or deployment issue.
-          runbook_url: "https://github.com/eso/runbook#no-active-calls"
+          runbook_url: 'https://github.com/eso/runbook#no-active-calls'
 
   - name: eso-infrastructure
     rules:
@@ -90,7 +90,7 @@ groups:
           severity: warning
           team: platform
         annotations:
-          summary: "PostgreSQL connection pool > 80% utilised"
+          summary: 'PostgreSQL connection pool > 80% utilised'
           description: >
             {{ $value | humanizePercentage }} of max_connections are in use.
             Review DB_POOL_MAX and connection lifecycle in services.
@@ -104,8 +104,8 @@ groups:
           severity: critical
           team: platform
         annotations:
-          summary: "ESO Airflow DAG failed: {{ $labels.dag_id }}"
+          summary: 'ESO Airflow DAG failed: {{ $labels.dag_id }}'
           description: >
             DAG {{ $labels.dag_id }} has a failed run.
             Check the Airflow UI for task logs.
-          runbook_url: "https://github.com/eso/runbook#airflow-dag-failure"
+          runbook_url: 'https://github.com/eso/runbook#airflow-dag-failure'

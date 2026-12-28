@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import type { CallDetail } from "@/types";
+import { useEffect, useState } from 'react';
+
+import type { CallDetail } from '@/types';
 
 const API_URL = import.meta.env.VITE_API_URL as string | undefined;
 
@@ -10,10 +11,7 @@ interface UseCallDetailResult {
   refetch: () => void;
 }
 
-export function useCallDetail(
-  callId: string | null,
-  token: string | null,
-): UseCallDetailResult {
+export function useCallDetail(callId: string | null, token: string | null): UseCallDetailResult {
   const [detail, setDetail] = useState<CallDetail | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +24,7 @@ export function useCallDetail(
     setIsLoading(true);
     setError(null);
 
-    const base = API_URL ?? "";
+    const base = API_URL ?? '';
     fetch(`${base}/api/calls/${encodeURIComponent(callId)}/detail`, {
       headers: { Authorization: `Bearer ${token}` },
     })

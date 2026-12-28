@@ -352,11 +352,13 @@ jobs:
 
       - name: Validate manifests (Kubernetes 1.29, strict mode)
         # Excludes Argo Rollouts (CRD), ExternalSecret (CRD), ClusterSecretStore (CRD)
-        # which kubeconform doesn't know about without additional schema registries.
+        # which kubeconform doesn't know about without additional schema registries,
+        # and Helm values, which are not a manifest.
         run: >
           find infra/k8s -name '*.yaml' \
             ! -name 'rollout.yaml' \
             ! -name 'external-secrets.yaml' \
+            ! -name 'helm-values.yaml' \
           | xargs kubeconform
             -strict
             -kubernetes-version 1.29.0

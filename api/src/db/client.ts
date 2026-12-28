@@ -1,4 +1,4 @@
-import pg from "pg";
+import pg from 'pg';
 
 const { Pool } = pg;
 
@@ -13,9 +13,9 @@ export function getPool(): pg.Pool {
       connectionTimeoutMillis: 5_000,
     });
 
-    _pool.on("error", (err) => {
+    _pool.on('error', (err) => {
       process.stderr.write(
-        JSON.stringify({ level: "error", event: "pg_pool_error", error: err.message }) + "\n",
+        JSON.stringify({ level: 'error', event: 'pg_pool_error', error: err.message }) + '\n',
       );
     });
   }

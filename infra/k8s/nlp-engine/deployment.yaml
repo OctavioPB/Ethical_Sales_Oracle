@@ -52,18 +52,18 @@ spec:
             - name: SPACY_MODEL
               value: en_core_web_lg
             - name: DB_POOL_MAX
-              value: "10"
+              value: '10'
           resources:
             requests:
-              cpu: "500m"
-              memory: "1Gi"
+              cpu: '500m'
+              memory: '1Gi'
             limits:
-              cpu: "2000m"
-              memory: "3Gi"
+              cpu: '2000m'
+              memory: '3Gi'
           livenessProbe:
             exec:
               # Kafka consumer heartbeat: verify the process is responsive
-              command: ["python", "-c", "import sys; sys.exit(0)"]
+              command: ['python', '-c', 'import sys; sys.exit(0)']
             initialDelaySeconds: 30
             periodSeconds: 30
             failureThreshold: 3

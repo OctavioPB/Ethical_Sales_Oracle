@@ -1,6 +1,6 @@
 global:
   resolve_timeout: 5m
-  pagerduty_url: "https://events.pagerduty.com/v2/enqueue"
+  pagerduty_url: 'https://events.pagerduty.com/v2/enqueue'
 
 # Route tree — critical alerts wake on-call; warnings go to the same team, lower priority.
 route:
@@ -23,17 +23,17 @@ route:
 receivers:
   - name: pagerduty-critical
     pagerduty_configs:
-      - service_key: "${ESO_PD_CRITICAL_KEY}"
+      - service_key: '${ESO_PD_CRITICAL_KEY}'
         severity: critical
         description: "{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}"
         details:
           description: "{{ range .Alerts }}{{ .Annotations.description }}\n{{ end }}"
           runbook: "{{ range .Alerts }}{{ .Annotations.runbook_url }}\n{{ end }}"
-          environment: "{{ .GroupLabels.environment }}"
+          environment: '{{ .GroupLabels.environment }}'
 
   - name: pagerduty-warning
     pagerduty_configs:
-      - service_key: "${ESO_PD_WARNING_KEY}"
+      - service_key: '${ESO_PD_WARNING_KEY}'
         severity: warning
         description: "{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}"
 

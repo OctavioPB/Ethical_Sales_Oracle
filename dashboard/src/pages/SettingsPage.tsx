@@ -174,7 +174,7 @@ function Toggle({
   );
 }
 
-function RadioGroup<T extends string>({
+function RadioGroup<T extends string | number>({
   id,
   options,
   value,

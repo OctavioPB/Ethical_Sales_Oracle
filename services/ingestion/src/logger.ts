@@ -23,7 +23,8 @@ function log(level: LogLevel, message: string, context: Record<string, unknown> 
 }
 
 export const logger = {
-  info: (message: string, context?: Record<string, unknown>) => log('info', message, context),
-  warn: (message: string, context?: Record<string, unknown>) => log('warn', message, context),
-  error: (message: string, context?: Record<string, unknown>) => log('error', message, context),
+  info: (message: string, context?: Record<string, unknown>): void => log('info', message, context),
+  warn: (message: string, context?: Record<string, unknown>): void => log('warn', message, context),
+  error: (message: string, context?: Record<string, unknown>): void =>
+    log('error', message, context),
 };

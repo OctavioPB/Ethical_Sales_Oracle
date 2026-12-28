@@ -6,7 +6,7 @@
 #     -n eso-production -f infra/k8s/kafka/helm-values.yaml
 
 image:
-  tag: "3.7.0"
+  tag: '3.7.0'
 
 # ── Cluster topology ──────────────────────────────────────────────────────────
 
@@ -19,10 +19,22 @@ controller:
   persistence:
     enabled: true
     size: 100Gi
-    storageClass: gp3  # AWS EBS gp3; adjust for your cloud provider
+    storageClass: gp3 # AWS EBS gp3; adjust for your cloud provider
+  # Spread brokers across availability zones
+  podAntiAffinityPreset: hard
+  resources:
+    requests:
+      cpu: '500m'
+      memory: '2Gi'
+    limits:
+      cpu: '2000m'
+      memory: '4Gi'
+  jvmOptions:
+    maxHeapSize: '2G'
+    minHeapSize: '1G'
 
 broker:
-  replicaCount: 0  # KRaft combines controller + broker roles in controller nodes
+  replicaCount: 0 # KRaft combines controller + broker roles in controller nodes
 
 # ── Topic defaults ─────────────────────────────────────────────────────────────
 
@@ -75,25 +87,6 @@ metrics:
   jmx:
     enabled: true
 
-# ── Anti-affinity (spread brokers across availability zones) ─────────────────
-
-controller:
-  podAntiAffinityPreset: hard
-
-# ── Resource requests ─────────────────────────────────────────────────────────
-
-controller:
-  resources:
-    requests:
-      cpu: "500m"
-      memory: "2Gi"
-    limits:
-      cpu: "2000m"
-      memory: "4Gi"
-  jvmOptions:
-    maxHeapSize: "2G"
-    minHeapSize: "1G"
-
 # ── Provisioning — topics created on first install ────────────────────────────
 
 provisioning:
@@ -103,12 +96,12 @@ provisioning:
       partitions: 6
       replicationFactor: 3
       config:
-        retention.ms: "2592000000"  # 30 days
+        retention.ms: '2592000000' # 30 days
     - name: eso.audio.us.desk_001
       partitions: 6
       replicationFactor: 3
       config:
-        retention.ms: "2592000000"
+        retention.ms: '2592000000'
     - name: eso.events.risk
       partitions: 6
       replicationFactor: 3

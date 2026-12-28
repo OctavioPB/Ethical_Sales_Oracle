@@ -7,7 +7,7 @@
  * Dashboard (calls/alerts) share a single WebSocket connection.
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 import { AuthProvider, useAuth, extractRole } from '@/auth/AuthContext';
 import { Nav } from '@/components/Nav';

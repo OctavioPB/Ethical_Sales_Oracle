@@ -88,7 +88,9 @@ class TestConstruction:
     def test_loads_template_successfully(self) -> None:
         mock_client = MagicMock()
         scorer = _make_scorer(mock_client)
-        assert "{{TRANSCRIPT}}" not in scorer._template  # placeholders are in the raw file
+        # Placeholders stay in the template; _build_prompt substitutes them per call
+        assert "{{TRANSCRIPT}}" in scorer._template
+        assert "{{RISK_EVENTS}}" in scorer._template
         # After stripping comment lines the template should still be non-empty
         assert len(scorer._template) > 100
 

@@ -51,11 +51,11 @@
 
 **Status: ✅ Acceptable**
 
-- Threat model: internal tool accessible only to authenticated employees.  Internet-facing attack surface is Auth0 (hardened SaaS) + the API (behind corporate VPN in production).
+- Threat model: internal tool accessible only to authenticated employees. Internet-facing attack surface is Auth0 (hardened SaaS) + the API (behind corporate VPN in production).
 - Compliance-sensitive endpoints (`/report`, `/detail`) require the `compliance` role; supervisors are explicitly excluded from report generation.
 - k6 load test endpoint (`POST /api/test/inject-score`) only mounted when `NODE_ENV=staging|test` — never in production.
 
-**Residual risk:** The test inject endpoint bypasses auth for performance reasons.  Network-level restriction in staging (not code-level) is the only safeguard.  Acceptable given staging network isolation.
+**Residual risk:** The test inject endpoint bypasses auth for performance reasons. Network-level restriction in staging (not code-level) is the only safeguard. Acceptable given staging network isolation.
 
 ---
 
@@ -143,15 +143,15 @@
 
 ## Summary
 
-| OWASP Category | Status | Priority Gaps |
-|---|---|---|
-| A01 Broken Access Control | ✅ Mitigated | — |
-| A02 Cryptographic Failures | ✅ Mitigated | — |
-| A03 Injection | ✅ Mitigated | — |
-| A04 Insecure Design | ✅ Acceptable | Test inject endpoint (staging-only) |
-| A05 Security Misconfiguration | ✅ Mitigated | — |
-| A06 Vulnerable Components | ✅ Monitored | Pin `safety` version |
-| A07 Auth Failures | ✅ Mitigated | — |
-| A08 Data Integrity | ✅ Mitigated | Schema Registry auth (dev) |
-| A09 Security Logging | ✅ Implemented | SIEM integration (P3) |
-| A10 SSRF | ✅ Not applicable | — |
+| OWASP Category                | Status            | Priority Gaps                       |
+| ----------------------------- | ----------------- | ----------------------------------- |
+| A01 Broken Access Control     | ✅ Mitigated      | —                                   |
+| A02 Cryptographic Failures    | ✅ Mitigated      | —                                   |
+| A03 Injection                 | ✅ Mitigated      | —                                   |
+| A04 Insecure Design           | ✅ Acceptable     | Test inject endpoint (staging-only) |
+| A05 Security Misconfiguration | ✅ Mitigated      | —                                   |
+| A06 Vulnerable Components     | ✅ Monitored      | Pin `safety` version                |
+| A07 Auth Failures             | ✅ Mitigated      | —                                   |
+| A08 Data Integrity            | ✅ Mitigated      | Schema Registry auth (dev)          |
+| A09 Security Logging          | ✅ Implemented    | SIEM integration (P3)               |
+| A10 SSRF                      | ✅ Not applicable | —                                   |

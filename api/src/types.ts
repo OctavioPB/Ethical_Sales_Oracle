@@ -1,4 +1,4 @@
-export type RiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 export interface CallScore {
   callId: string;
@@ -7,7 +7,7 @@ export interface CallScore {
   deterministicScore: number;
   llmScore: number;
   eventCount: number;
-  scoredAt: string;          // ISO 8601
+  scoredAt: string; // ISO 8601
   schemaVersion: string;
   agentId?: string;
   deskId?: string;
@@ -22,7 +22,7 @@ export interface RiskAlert {
   matchedPhrase: string;
   speaker: string;
   confidence: number;
-  triggeredAt: string;       // ISO 8601
+  triggeredAt: string; // ISO 8601
   utterance?: string;
 }
 
@@ -30,7 +30,7 @@ export interface AuthenticatedRequest extends Express.Request {
   auth: {
     sub: string;
     email: string;
-    role: "agent" | "supervisor" | "compliance";
+    role: 'agent' | 'supervisor' | 'compliance';
   };
 }
 
@@ -48,7 +48,7 @@ export interface RiskEvent {
 
 export interface AnnotatedUtterance {
   id: number;
-  speaker: "AGENT" | "CUSTOMER";
+  speaker: 'AGENT' | 'CUSTOMER';
   utterance: string;
   startedAt: string;
   endedAt: string;
@@ -59,7 +59,7 @@ export interface InterventionEvent {
   id: string;
   callId: string;
   supervisorId: string;
-  action: "ALERT_AGENT" | "PAUSE_CALL" | "NOTE";
+  action: 'ALERT_AGENT' | 'PAUSE_CALL' | 'NOTE';
   note?: string;
   triggeredAt: string;
 }

@@ -1,5 +1,3 @@
-import React from "react";
-
 interface KpiCardProps {
   value: string | number;
   label: string;
@@ -11,16 +9,16 @@ interface KpiCardProps {
  * Dashboard KPI stat card — left gold accent bar variant from BRAND.md.
  * White bg, 12px border-radius, left 3px gold bar.
  */
-export function KpiCard({ value, label, sub, accentColor = "var(--gold)" }: KpiCardProps) {
+export function KpiCard({ value, label, sub, accentColor = 'var(--gold)' }: KpiCardProps) {
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "stretch",
-        backgroundColor: "var(--white)",
+        display: 'flex',
+        alignItems: 'stretch',
+        backgroundColor: 'var(--white)',
         borderRadius: 12,
-        boxShadow: "0 1px 4px rgba(0,51,102,0.08)",
-        overflow: "hidden",
+        boxShadow: '0 1px 4px rgba(0,51,102,0.08)',
+        overflow: 'hidden',
         minWidth: 140,
       }}
     >
@@ -33,13 +31,13 @@ export function KpiCard({ value, label, sub, accentColor = "var(--gold)" }: KpiC
           backgroundColor: accentColor,
         }}
       />
-      <div style={{ padding: "20px 24px", flex: 1 }}>
+      <div style={{ padding: '20px 24px', flex: 1 }}>
         <div
           style={{
-            fontFamily: "var(--fd)",
+            fontFamily: 'var(--fd)',
             fontSize: 32,
             fontWeight: 300,
-            color: "var(--dark)",
+            color: 'var(--dark)',
             lineHeight: 1,
             marginBottom: 6,
           }}
@@ -48,12 +46,12 @@ export function KpiCard({ value, label, sub, accentColor = "var(--gold)" }: KpiC
         </div>
         <div
           style={{
-            fontFamily: "var(--fb)",
+            fontFamily: 'var(--fb)',
             fontSize: 10,
             fontWeight: 500,
-            letterSpacing: "3px",
-            textTransform: "uppercase",
-            color: "var(--mid)",
+            letterSpacing: '3px',
+            textTransform: 'uppercase',
+            color: 'var(--mid)',
           }}
         >
           {label}
@@ -61,9 +59,9 @@ export function KpiCard({ value, label, sub, accentColor = "var(--gold)" }: KpiC
         {sub && (
           <div
             style={{
-              fontFamily: "var(--fb)",
+              fontFamily: 'var(--fb)',
               fontSize: 11,
-              color: "var(--mid)",
+              color: 'var(--mid)',
               marginTop: 4,
             }}
           >

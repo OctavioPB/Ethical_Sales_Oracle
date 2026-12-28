@@ -53,7 +53,7 @@ class TestThreePhrasesThreeEvents:
         self, matcher: RiskPhraseMatcher
     ) -> None:
         utterance = "This is risk free and the offer closes today."
-        events = matcher.match("test", utterance, call_id="tc", speaker="AGENT")
+        events = matcher.match(utterance, call_id="tc", speaker="AGENT")
         rule_ids = {e.rule_id for e in events}
         assert len(rule_ids) >= 2  # PP-002 and PT-001
 

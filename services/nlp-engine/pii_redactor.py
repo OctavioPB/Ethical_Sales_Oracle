@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 
-from .errors import ModelLoadError
+from errors import ModelLoadError
 
 # ── Regex patterns ──────────────────────────────────────────────────────────
 # Phone: international (+44 / +1) and domestic formats, various separators

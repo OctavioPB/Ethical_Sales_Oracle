@@ -2,3 +2,5 @@ dist/
 node_modules/
 pnpm-lock.yaml
 *.avsc
+# Versioned LLM prompts: reformatting changes the text sent to the model and its audit hash
+services/nlp-engine/prompts/

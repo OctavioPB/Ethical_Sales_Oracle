@@ -2,9 +2,9 @@ name: Security Audit
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [master, main, develop]
   schedule:
     # Run daily at 06:00 UTC to catch newly published CVEs
     - cron: '0 6 * * *'

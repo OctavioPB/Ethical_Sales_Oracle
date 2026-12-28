@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [master, main, develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -256,10 +256,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Report skipped E2E tests
+        if: env.ESO_TEST_SUPERVISOR_TOKEN == '' || env.ESO_SEED_CALL_ID == ''
+        run: echo "::warning::E2E tests skipped because the staging secrets are not set"
+
       - name: Install Playwright browsers
+        if: env.ESO_TEST_SUPERVISOR_TOKEN != '' && env.ESO_SEED_CALL_ID != ''
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run E2E tests
+        if: env.ESO_TEST_SUPERVISOR_TOKEN != '' && env.ESO_SEED_CALL_ID != ''
         run: pnpm test:e2e
 
       - name: Upload Playwright report

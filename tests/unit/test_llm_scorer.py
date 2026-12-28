@@ -115,7 +115,13 @@ class TestBuildPrompt:
     def scorer(self) -> LLMScorer:
         return _make_scorer(MagicMock())
 
-    def test_agent_lines_numbered_sequentially(self, scorer: LLMScorer) -> None:
+    @pytest.mark.parametrize("version,second_line", [
+        ("v1", "[3] I understand."),  # frozen: audited hashes depend on it
+        ("v2", "[2] I understand."),
+    ])
+    def test_agent_line_numbering(self, version: str, second_line: str) -> None:
+        with patch("llm_scorer.anthropic.Anthropic"):
+            scorer = LLMScorer(api_key=_FAKE_API_KEY, model=_FAKE_MODEL, prompt_version=version)
         utterances = [
             {"text": "Hello.", "speaker": "AGENT"},
             {"text": "I want a refund.", "speaker": "CUSTOMER"},
@@ -123,7 +129,7 @@ class TestBuildPrompt:
         ]
         prompt = scorer._build_prompt(utterances, [])
         assert "[1] Hello." in prompt
-        assert "[2] I understand." in prompt
+        assert second_line in prompt
 
     def test_customer_lines_excluded(self, scorer: LLMScorer) -> None:
         utterances = [

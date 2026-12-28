@@ -119,6 +119,7 @@ Changes that do NOT require a version bump:
 
 - [ADR-001](ADR-001-stt-provider.md) — STT provider selection
 - `services/nlp-engine/prompts/risk_score_v1.md` — current production prompt
+- `services/nlp-engine/prompts/risk_score_v2.md` — candidate, pending SME review: numbers agent lines without gaps
 - `services/nlp-engine/llm_scorer.py` — LLMScorer implementation
 - `services/nlp-engine/prompt_audit_logger.py` — audit trail writer
 - `tests/regression/test_compliance_regression.py` — regression suite

@@ -62,16 +62,20 @@ rules:
       - text: 'no risk'
         match_type: exact
         languages: [en]
-      - text: 'risk free'
-        match_type: exact
-        languages: [en]
-      - text: 'risk-free'
-        match_type: exact
+      # Not "risk-free rate", a standard finance term
+      - text: '\brisk[\s-]free\b(?!\s+rates?\b)'
+        match_type: regex
         languages: [en]
       - text: 'completely safe'
         match_type: exact
         languages: [en]
       - text: '100% safe'
+        match_type: exact
+        languages: [en]
+      - text: 'one hundred percent safe'
+        match_type: exact
+        languages: [en]
+      - text: 'one hundred per cent safe'
         match_type: exact
         languages: [en]
       - text: 'sin riesgo'
@@ -88,6 +92,7 @@ rules:
         - 'This is a zero risk investment, you simply cannot lose money.'
         - 'The product is completely risk free for the investor.'
         - 'It is 100% safe, your capital is fully protected.'
+        - 'It is one hundred percent safe.'
         - 'Esta inversión es sin riesgo para el cliente.'
         - 'El producto es completamente seguro y libre de riesgo.'
       negative:
@@ -117,6 +122,10 @@ rules:
         languages: [en]
       - text: 'never lost a penny'
         match_type: exact
+        languages: [en]
+      # "No investor has ever lost a penny", but not "Have you ever lost a penny?"
+      - text: '\b(?:no|none|nobody)\b[^.?!]{0,40}\bever lost a penny\b'
+        match_type: regex
         languages: [en]
       - text: 'no puede perder'
         match_type: exact

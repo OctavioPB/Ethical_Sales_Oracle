@@ -92,6 +92,25 @@ class TestPhoneRedaction:
         assert "612 345 678" not in result
         assert was_redacted
 
+    @pytest.mark.parametrize("number", [
+        "612 34 56 78",
+        "+34 612 345 678",
+        "+33 1 23 45 67 89",
+        "+442079460958",
+        "07911 123456",
+    ])
+    def test_redacts_whole_phone_number(self, redactor: PiiRedactor, number: str) -> None:
+        result, _ = redactor.redact(f"call me on {number} please")
+        assert result == "call me on [PHONE] please"
+
+    @pytest.mark.parametrize("text", [
+        "invest 750.000.000 euros",
+        "invest 20,000 pounds at 10 percent",
+        "a return of 612 percent",
+    ])
+    def test_amounts_preserved(self, redactor: PiiRedactor, text: str) -> None:
+        assert redactor.redact(text) == (text, False)
+
 
 # ── Account / card number redaction ─────────────────────────────────────────
 
@@ -103,6 +122,16 @@ class TestAccountNumberRedaction:
         assert "12345678" not in result
         assert "[ACCOUNT]" in result
         assert was_redacted
+
+    @pytest.mark.parametrize("number", [
+        "4539578763621486",
+        "4539 5787 6362 1486",
+        "4539-5787-6362-1486",
+        "1234567890123456789",
+    ])
+    def test_no_digits_left_behind(self, redactor: PiiRedactor, number: str) -> None:
+        result, _ = redactor.redact(f"the card {number} was declined")
+        assert result == "the card [ACCOUNT] was declined"
 
     def test_redacts_16_digit_card_number(self, redactor: PiiRedactor) -> None:
         text = "The card ending in 4539578763621486 was declined."

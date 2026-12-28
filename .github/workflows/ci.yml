@@ -106,7 +106,9 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model (sm — fast, sufficient for unit tests)
-        run: python -m spacy download en_core_web_sm
+        run: |
+          python -m spacy download en_core_web_sm
+          python -m spacy download es_core_news_sm
 
       - name: Run Python unit tests
         run: pytest tests/unit/ -v --tb=short --cov=services/nlp-engine --cov-report=xml
@@ -117,6 +119,33 @@ jobs:
           name: coverage-nlp-engine
           path: coverage.xml
           retention-days: 7
+
+  # ── Redaction with the production language models ──────────────────────────
+  # The small models make different mistakes, so they cannot show whether redaction
+  # hides violations in production.
+  test-production-models:
+    name: Redaction — production language models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dev dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Download spaCy models (lg — as in production)
+        run: |
+          python -m spacy download en_core_web_lg
+          python -m spacy download es_core_news_lg
+
+      - name: Check that redaction hides no violation
+        env:
+          ESO_REQUIRE_PRODUCTION_MODELS: '1'
+        run: pytest tests/unit/test_production_models.py -v --tb=short
 
   # ── Compliance Regression (Sprint 3) ──────────────────────────────────────
   # Verifies that known mis-selling scripts always trigger risk events.
@@ -292,7 +321,9 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model
-        run: python -m spacy download en_core_web_sm
+        run: |
+          python -m spacy download en_core_web_sm
+          python -m spacy download es_core_news_sm
 
       - name: Run integration tests (in-memory DB, mocked Kafka)
         env:
@@ -338,11 +369,44 @@ jobs:
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
           done
 
+      - name: Apply migrations again (they must be repeatable)
+        env:
+          DATABASE_URL: postgresql://eso:eso_dev_secret@localhost:5432/eso
+        run: bash infra/docker/postgres/migrate.sh
+
+      - name: Test retention and re-score SQL
+        env:
+          ESO_TEST_DATABASE_URL: postgresql://eso:eso_dev_secret@localhost:5432/eso
+        run: |
+          pip install "pytest>=8.2,<10" "psycopg2-binary>=2.9"
+          pytest tests/database
+
       - name: dbt build
         working-directory: analytics
         env:
           ESO_ANALYTICS_DB_PASSWORD: eso_analytics_dev_secret
         run: dbt build --profiles-dir .
+
+  # ── Airflow image ──────────────────────────────────────────────────
+  # Unit tests replace Airflow with a stub, so only this job shows whether the DAGs load
+  # in the real image.
+  test-airflow-image:
+    name: Airflow image — DAGs load
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build image
+        run: docker build -f infra/airflow/Dockerfile -t eso-airflow:ci .
+
+      - name: Load every DAG and the lazily imported libraries
+        run: |
+          docker run --rm --entrypoint bash \
+            -e PYTHONPATH=/opt/airflow -e AIRFLOW__CORE__LOAD_EXAMPLES=false \
+            -v "$PWD/infra/airflow/dags:/opt/airflow/dags:ro" \
+            -v "$PWD/services:/opt/airflow/services:ro" \
+            -v "$PWD/infra/airflow/check_image.py:/tmp/check_image.py:ro" \
+            eso-airflow:ci -c "airflow db migrate > /dev/null && python /tmp/check_image.py"
 
   # ── Kubernetes manifest validation (Sprint 8) ─────────────────────
   validate-k8s:
@@ -378,6 +442,7 @@ jobs:
       - test-ingestion
       - typecheck
       - test-python
+      - test-production-models
       - test-integration
       - test-compliance-regression
       - test-scoring-regression
@@ -385,6 +450,7 @@ jobs:
       - test-api
       - test-e2e
       - test-analytics
+      - test-airflow-image
       - validate-k8s
     if: always()
     steps:
@@ -394,6 +460,7 @@ jobs:
                 "${{ needs.test-ingestion.result }}" != "success" ||
                 "${{ needs.typecheck.result }}" != "success" ||
                 "${{ needs.test-python.result }}" != "success" ||
+                "${{ needs.test-production-models.result }}" != "success" ||
                 "${{ needs.test-integration.result }}" != "success" ||
                 "${{ needs.test-compliance-regression.result }}" != "success" ||
                 "${{ needs.test-scoring-regression.result }}" != "success" ||
@@ -401,6 +468,7 @@ jobs:
                 "${{ needs.test-api.result }}" != "success" ||
                 "${{ needs.test-e2e.result }}" != "success" ||
                 "${{ needs.test-analytics.result }}" != "success" ||
+                "${{ needs.test-airflow-image.result }}" != "success" ||
                 "${{ needs.validate-k8s.result }}" != "success" ]]; then
             echo "One or more CI jobs failed."
             exit 1

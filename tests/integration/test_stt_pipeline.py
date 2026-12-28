@@ -136,7 +136,7 @@ def cleaner() -> TranscriptCleaner:
 @pytest.fixture(scope="module")
 def redactor() -> PiiRedactor:
     model = os.environ.get("SPACY_MODEL", "en_core_web_sm")
-    return PiiRedactor(spacy_model=model)
+    return PiiRedactor(spacy_model=model, spanish_model="es_core_news_sm")
 
 
 @pytest.fixture(scope="module")

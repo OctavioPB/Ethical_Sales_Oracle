@@ -96,13 +96,17 @@ class UtteranceRepository:
                 ]
 
     def ensure_call_exists(self, call_id: str, region: str, desk_id: str, agent_id: str) -> None:
-        """Inserts a call record if one does not already exist (idempotent)."""
+        """
+        Inserts a call record if one does not already exist (idempotent).
+        The pipeline runs once the call is over, so the insert time stands in for the
+        end time. The retention job needs an end time to expire the call.
+        """
         with self._conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    INSERT INTO calls (call_id, region, desk_id, agent_id, started_at)
-                    VALUES (%s, %s, %s, %s, NOW())
+                    INSERT INTO calls (call_id, region, desk_id, agent_id, started_at, ended_at)
+                    VALUES (%s, %s, %s, %s, NOW(), NOW())
                     ON CONFLICT (call_id) DO NOTHING
                     """,
                     (call_id, region, desk_id, agent_id),

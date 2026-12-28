@@ -53,6 +53,8 @@ spec:
                   key: LLM_MODEL
             - name: SPACY_MODEL
               value: en_core_web_lg
+            - name: SPACY_MODEL_ES
+              value: es_core_news_lg
             - name: DB_POOL_MAX
               value: '10'
           resources:

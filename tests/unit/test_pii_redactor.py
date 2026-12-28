@@ -14,7 +14,7 @@ from pii_redactor import PiiRedactor
 
 @pytest.fixture(scope="module")
 def redactor() -> PiiRedactor:
-    return PiiRedactor(spacy_model="en_core_web_sm")
+    return PiiRedactor(spacy_model="en_core_web_sm", spanish_model="es_core_news_sm")
 
 
 # ── PERSON name redaction ────────────────────────────────────────────────────

@@ -14,6 +14,7 @@ Category weights (deterministic contribution per event):
 
 Deterministic score is capped at 100. The LLM score (0–100) is then taken as an
 alternative rather than additive signal — final = max(deterministic, llm_score).
+Without an LLM score, the deterministic score is final and llm_score is None.
 """
 
 from __future__ import annotations
@@ -37,9 +38,10 @@ class ScoreAggregator:
     def aggregate(
         self,
         risk_events: list[RiskEvent],
-        llm_result: LLMScoreResult,
+        llm_result: LLMScoreResult | None,
         call_id: str,
         scored_at: datetime | None = None,
+        detector_version: str | None = None,
     ) -> CallRiskScore:
         """
         Returns a CallRiskScore whose `score` is max(deterministic, llm_result.score).
@@ -49,13 +51,15 @@ class ScoreAggregator:
             100,
             sum(_CATEGORY_WEIGHTS.get(e.category, _DEFAULT_WEIGHT) for e in risk_events),
         )
-        final = max(deterministic, llm_result.score)
+        llm_score = llm_result.score if llm_result else None
+        final = deterministic if llm_score is None else max(deterministic, llm_score)
 
         return CallRiskScore(
             call_id=call_id,
             score=final,
             deterministic_score=deterministic,
-            llm_score=llm_result.score,
+            llm_score=llm_score,
             event_count=len(risk_events),
             scored_at=scored_at or datetime.now(timezone.utc),
+            detector_version=detector_version,
         )

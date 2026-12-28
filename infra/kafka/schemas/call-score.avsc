@@ -8,7 +8,7 @@
     { "name": "callId",       "type": "string" },
     { "name": "score",        "type": "int",    "doc": "0–100 composite risk score." },
     { "name": "phraseScore",  "type": "int",    "doc": "Sub-score from deterministic phrase matching." },
-    { "name": "llmScore",     "type": "int",    "doc": "Sub-score from LLM holistic assessment." },
+    { "name": "llmScore",     "type": ["null", "int"], "default": null, "doc": "Sub-score from LLM holistic assessment. Null if the LLM was unavailable." },
     { "name": "riskEventIds", "type": { "type": "array", "items": "string" }, "default": [] },
     { "name": "promptHash",   "type": "string" },
     { "name": "responseHash", "type": "string" },

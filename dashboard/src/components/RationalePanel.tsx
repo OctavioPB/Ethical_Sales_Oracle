@@ -72,7 +72,7 @@ export function RationalePanel({ detail }: RationalePanelProps) {
             }}
           >
             <div>Deterministic: {call.deterministicScore}</div>
-            <div>LLM score: {call.llmScore}</div>
+            <div>LLM score: {call.llmScore ?? 'Unavailable'}</div>
           </div>
         </div>
       </div>
@@ -103,7 +103,9 @@ export function RationalePanel({ detail }: RationalePanelProps) {
             fontStyle: 'italic',
           }}
         >
-          Rationale not available for this call.
+          {call.llmScore === null
+            ? 'LLM analysis was unavailable. This score is based on the detection rules only.'
+            : 'Rationale not available for this call.'}
         </p>
       )}
 

@@ -349,7 +349,7 @@ Roles are assigned in Auth0 via a custom claim at `https://eso.internal/role`.
 
 ### Demo mode
 
-Click **Try demo** on the login screen. This creates a pre-authenticated supervisor session using a hardcoded bypass token that is only active when `NODE_ENV` is `development` or `test`; staging and production refuse it. Nine synthetic banking compliance calls are pre-seeded — two critical, two high, three medium, two low — with full annotated transcripts, LLM rationale, and logged interventions.
+Click **Try demo** on the login screen. The button appears only on the Vite dev server (Docker Compose or `pnpm --filter @eso/dashboard dev`), not in built versions of the dashboard. This creates a pre-authenticated supervisor session using a hardcoded bypass token that is only active when `NODE_ENV` is `development` or `test`; staging and production refuse it. Nine synthetic banking compliance calls are pre-seeded — two critical, two high, three medium, two low — with full annotated transcripts, LLM rationale, and logged interventions.
 
 ### Supervisor workflow
 

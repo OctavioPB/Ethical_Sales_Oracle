@@ -118,53 +118,58 @@ function LoginScreen() {
           Sign in with Auth0
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0 4px' }}>
-          <div style={{ flex: 1, height: 1, backgroundColor: 'var(--primary-10)' }} />
-          <span
-            style={{
-              fontFamily: 'var(--fb)',
-              fontSize: 10,
-              color: 'var(--mid)',
-              letterSpacing: '2px',
-              textTransform: 'uppercase',
-            }}
-          >
-            or
-          </span>
-          <div style={{ flex: 1, height: 1, backgroundColor: 'var(--primary-10)' }} />
-        </div>
+        {/* Dev server only: staging and production APIs refuse the demo token */}
+        {import.meta.env.DEV && (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0 4px' }}>
+              <div style={{ flex: 1, height: 1, backgroundColor: 'var(--primary-10)' }} />
+              <span
+                style={{
+                  fontFamily: 'var(--fb)',
+                  fontSize: 10,
+                  color: 'var(--mid)',
+                  letterSpacing: '2px',
+                  textTransform: 'uppercase',
+                }}
+              >
+                or
+              </span>
+              <div style={{ flex: 1, height: 1, backgroundColor: 'var(--primary-10)' }} />
+            </div>
 
-        <button
-          onClick={loginAsDemo}
-          style={{
-            backgroundColor: 'transparent',
-            color: 'var(--primary)',
-            border: '1.5px solid var(--primary-30)',
-            borderRadius: 8,
-            padding: '11px 32px',
-            fontFamily: 'var(--fb)',
-            fontSize: 11,
-            fontWeight: 600,
-            letterSpacing: '2px',
-            textTransform: 'uppercase',
-            cursor: 'pointer',
-            width: '100%',
-          }}
-        >
-          Try demo
-        </button>
-        <p
-          style={{
-            fontFamily: 'var(--fb)',
-            fontSize: 11,
-            color: 'var(--mid)',
-            marginTop: 10,
-            lineHeight: 1.5,
-            textAlign: 'center',
-          }}
-        >
-          Pre-seeded calls · supervisor access · no Auth0 required
-        </p>
+            <button
+              onClick={loginAsDemo}
+              style={{
+                backgroundColor: 'transparent',
+                color: 'var(--primary)',
+                border: '1.5px solid var(--primary-30)',
+                borderRadius: 8,
+                padding: '11px 32px',
+                fontFamily: 'var(--fb)',
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: '2px',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+                width: '100%',
+              }}
+            >
+              Try demo
+            </button>
+            <p
+              style={{
+                fontFamily: 'var(--fb)',
+                fontSize: 11,
+                color: 'var(--mid)',
+                marginTop: 10,
+                lineHeight: 1.5,
+                textAlign: 'center',
+              }}
+            >
+              Pre-seeded calls · supervisor access · no Auth0 required
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

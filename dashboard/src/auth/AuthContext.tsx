@@ -38,6 +38,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const loginAsDemo = useCallback(() => {
+    // Dev server only — also keeps the demo token out of built bundles
+    if (!import.meta.env.DEV) return;
     _setSession(
       {
         sub: 'demo|supervisor',

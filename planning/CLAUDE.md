@@ -211,7 +211,8 @@ Fixture transcripts in `tests/fixtures/` are fully synthetic — never use real 
 
 ## Regulatory References
 
-- Spain: [CNMV Circular 1/2022](https://www.cnmv.es) — MiFID II implementation
-- EU: MiFID II Article 24 — product suitability obligations
+- Spain: [Ley 6/2023](https://www.boe.es/buscar/act.php?id=BOE-A-2023-7053) — MiFID II implementation (Article 177 call recording, Article 204 suitability)
+- EU: MiFID II Article 24 — fair, clear and not misleading information; Article 25 — suitability; Article 16(7) — call recording
+- UK: FCA SYSC 10A — call recording
 - US: [FTC Act Section 5](https://www.ftc.gov) — unfair or deceptive acts
 - Pharma (EU): EMA guidelines on promotional communications

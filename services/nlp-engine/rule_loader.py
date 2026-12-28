@@ -7,6 +7,8 @@ Validation enforced at load time:
   - Each rule has >= 3 positive and >= 2 negative test fixtures
   - match_type is "exact" or "regex"
   - severity is "HIGH" or "CRITICAL"
+  - denied_by, denial_exceptions and applies_when are lists of valid regexes
+  - applies_when, when present, is not empty
 """
 
 from __future__ import annotations
@@ -158,6 +160,8 @@ def _parse_rule(raw: dict[str, Any], fname: str, seen_ids: set[str]) -> RuleDefi
         enabled=bool(raw.get("enabled", True)),
         phrases=phrases,
         fixtures=fixtures,
+        denied_by=_parse_regex_list(raw, "denied_by", fname, rule_id),
+        denial_exceptions=_parse_regex_list(raw, "denial_exceptions", fname, rule_id),
     )
 
 
@@ -170,6 +174,15 @@ def _parse_disclaimer_rule(
     if severity not in _VALID_SEVERITIES:
         raise RuleLoadError(f"Invalid severity '{severity}'", file=fname, rule_id=rule_id)
     required = [_parse_phrase(p, fname, rule_id) for p in raw.get("required_phrases", [])]
+    applies_when: list[str] | None = None
+    if "applies_when" in raw:
+        applies_when = _parse_regex_list(raw, "applies_when", fname, rule_id)
+        if not applies_when:
+            # An empty list would switch the rule off without anyone noticing
+            raise RuleLoadError(
+                "applies_when must not be empty; remove it to always apply the rule",
+                file=fname, rule_id=rule_id,
+            )
     fixtures = _parse_fixtures(raw.get("test_fixtures", {}), fname, rule_id)
     return DisclaimerRuleDefinition(
         rule_id=rule_id,
@@ -178,6 +191,7 @@ def _parse_disclaimer_rule(
         enabled=bool(raw.get("enabled", True)),
         required_phrases=required,
         fixtures=fixtures,
+        applies_when=applies_when,
     )
 
 
@@ -196,6 +210,22 @@ def _parse_phrase(raw: Any, fname: str, rule_id: str) -> PhrasePattern:
         match_type=match_type,
         languages=list(raw.get("languages", ["en", "es"])),
     )
+
+
+def _parse_regex_list(raw: dict[str, Any], key: str, fname: str, rule_id: str) -> list[str]:
+    value = raw.get(key, [])
+    if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() for v in value):
+        raise RuleLoadError(
+            f"{key} must be a list of non-empty strings", file=fname, rule_id=rule_id
+        )
+    for pattern in value:
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            raise RuleLoadError(
+                f"Invalid regex in {key}: '{pattern}' ({exc})", file=fname, rule_id=rule_id
+            ) from exc
+    return list(value)
 
 
 def _parse_fixtures(raw: dict[str, Any], fname: str, rule_id: str) -> RuleFixtures:

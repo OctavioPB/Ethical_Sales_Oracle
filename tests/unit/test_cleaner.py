@@ -100,7 +100,7 @@ class TestRegulatoryTermsPreserved:
         [
             "The MiFID II suitability assessment is required.",
             "Under FTC Act Section 5 this constitutes an unfair practice.",
-            "The guaranteed return claim violates CNMV Circular 1/2022.",
+            "Calls are recorded under Article 177 of Ley 6/2023.",
             "EMA promotional guidelines apply to all pharma communications.",
         ],
     )

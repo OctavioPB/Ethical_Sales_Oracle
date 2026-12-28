@@ -10,6 +10,13 @@ Performance target: < 200ms per utterance at p95 on a single CPU core.
 Benchmarks: < 5ms for a typical 15-word utterance with ~50 active phrases.
 
 One RiskEvent is emitted per rule per utterance (dedup by rule_id).
+
+A phrase does not count when:
+  - the sentence denies it ("this is not a guaranteed return"), per the rule's
+    denied_by patterns. A denial inside a question never counts as one.
+  - the customer is asking about it ("is this zero risk?").
+Customer statements still count: speaker labels are inferred from who talks first,
+so dropping all customer speech would hide every violation on a mislabelled call.
 """
 
 from __future__ import annotations
@@ -30,11 +37,19 @@ from rule_loader import load_all_rules
 _EXACT_CONFIDENCE = 1.0
 _REGEX_CONFIDENCE = 0.92
 
+# Sentence end: punctuation followed by a space or the end, so "3.5" is not split
+_SENTENCE_END_RE = re.compile(r"[.?!]+(?=\s|$)")
+
 
 class _MatchEntry(NamedTuple):
     rule_id: str
     category: RiskCategory
     confidence: float
+
+
+class _DenialPatterns(NamedTuple):
+    before: list[re.Pattern[str]]
+    exceptions: list[re.Pattern[str]]
 
 
 class RiskPhraseMatcher:
@@ -64,6 +79,7 @@ class RiskPhraseMatcher:
         self._phrase_matcher = PhraseMatcher(self._nlp.vocab, attr="LOWER")
         self._phrase_to_rule: dict[str, _MatchEntry] = {}
         self._regex_rules: list[tuple[re.Pattern[str], _MatchEntry]] = []
+        self._denials: dict[str, _DenialPatterns] = {}
 
         for rule_set in detection_sets:
             if not rule_set.enabled:
@@ -95,13 +111,18 @@ class RiskPhraseMatcher:
             key = self._nlp.vocab.strings[match_id]
             entry = self._phrase_to_rule.get(key)
             if entry and entry.rule_id not in seen_rules:
+                span = doc[start:end]
+                if self._is_excused(
+                    utterance, span.start_char, span.end_char, entry.rule_id, speaker
+                ):
+                    continue
                 events.append(RiskEvent(
                     event_id=str(uuid.uuid4()),
                     call_id=call_id,
                     rule_id=entry.rule_id,
                     category=entry.category,
                     utterance=utterance,
-                    matched_phrase=doc[start:end].text,
+                    matched_phrase=span.text,
                     speaker=speaker,
                     confidence=entry.confidence,
                     triggered_at=ts,
@@ -111,7 +132,16 @@ class RiskPhraseMatcher:
         for pattern, entry in self._regex_rules:
             if entry.rule_id in seen_rules:
                 continue
-            m = pattern.search(utterance)
+            m = next(
+                (
+                    hit
+                    for hit in pattern.finditer(utterance)
+                    if not self._is_excused(
+                        utterance, hit.start(), hit.end(), entry.rule_id, speaker
+                    )
+                ),
+                None,
+            )
             if m:
                 events.append(RiskEvent(
                     event_id=str(uuid.uuid4()),
@@ -152,7 +182,33 @@ class RiskPhraseMatcher:
 
     # ── Internal ──────────────────────────────────────────────────────────────
 
+    def _is_excused(
+        self, utterance: str, start: int, end: int, rule_id: str, speaker: str
+    ) -> bool:
+        """True if this occurrence is a customer question or is denied by its sentence."""
+        sentence_start = 0
+        for boundary in _SENTENCE_END_RE.finditer(utterance, 0, start):
+            sentence_start = boundary.end()
+        closing = _SENTENCE_END_RE.search(utterance, end)
+        sentence_end = closing.start() if closing else len(utterance)
+
+        if closing and "?" in closing.group(0):
+            # "Isn't a guaranteed return what you want?" is a pitch, not a denial
+            return speaker == "CUSTOMER"
+
+        denial = self._denials[rule_id]
+        before = utterance[sentence_start:start]
+        after = utterance[end:sentence_end]
+        return any(p.search(before) for p in denial.before) and not any(
+            p.search(after) for p in denial.exceptions
+        )
+
     def _register_rule(self, rule: RuleDefinition, category: RiskCategory) -> None:
+        self._denials[rule.rule_id] = _DenialPatterns(
+            # Anchored so the denial must run right up to the matched phrase
+            before=[re.compile(rf"(?:{p})\s*$", re.IGNORECASE) for p in rule.denied_by],
+            exceptions=[re.compile(p, re.IGNORECASE) for p in rule.denial_exceptions],
+        )
         for i, phrase in enumerate(rule.phrases):
             entry = _MatchEntry(
                 rule_id=rule.rule_id,

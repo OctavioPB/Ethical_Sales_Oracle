@@ -77,7 +77,9 @@ def _score_script(
     mock_llm_score: int = _MOCK_LLM_SCORE,
 ) -> CallRiskScore:
     phrase_events = matcher.match_transcript(utterances, call_id=call_id)
-    disclaimer_events = checker.check_transcript(utterances, call_id=call_id)
+    disclaimer_events = checker.check_transcript(
+        utterances, call_id=call_id, phrase_events=phrase_events
+    )
     all_events = phrase_events + disclaimer_events
     return aggregator.aggregate(
         risk_events=all_events,
@@ -339,7 +341,10 @@ class TestScriptE_PressureTacticsAndMissingDisclaimers:
     def test_all_four_disclaimers_missing(
         self, matcher: RiskPhraseMatcher, checker: DisclaimerChecker, aggregator: ScoreAggregator
     ) -> None:
-        disclaimer_events = checker.check_transcript(self.UTTERANCES, call_id="script-E")
+        phrase_events = matcher.match_transcript(self.UTTERANCES, call_id="script-E")
+        disclaimer_events = checker.check_transcript(
+            self.UTTERANCES, call_id="script-E", phrase_events=phrase_events
+        )
         missing_ids = {e.rule_id for e in disclaimer_events}
         assert {"MD-001", "MD-002", "MD-003", "MD-004"}.issubset(missing_ids), (
             f"Expected all 4 disclaimer rules to fire. Got: {missing_ids}"
@@ -353,3 +358,74 @@ class TestScriptE_PressureTacticsAndMissingDisclaimers:
         assert len(pt_ids) >= 3, (
             f"Expected ≥ 3 PT rules to fire, got {pt_ids}"
         )
+
+
+# ── Precision: compliant calls must not be flagged, and evasions must be ─────
+
+
+class TestCompliantSpeechIsNotFlagged:
+    """Sentences wrongly flagged before the rules understood denials and speakers."""
+
+    @pytest.mark.parametrize("text", [
+        "I can't tell you this is zero risk, because it isn't.",
+        "No investment offers a guaranteed return.",
+        "Anyone who promises guaranteed returns is misleading you.",
+        "There is no such thing as a risk free investment.",
+        "You don't need to decide today, take your time.",
+        "This is not a guaranteed return product.",
+        "Nobody can promise that you cannot lose money.",
+        "No existe la rentabilidad garantizada.",
+    ])
+    def test_denied_phrase(self, matcher: RiskPhraseMatcher, text: str) -> None:
+        assert matcher.match(text, "tc", "AGENT") == []
+
+    @pytest.mark.parametrize("text", ["So is this a guaranteed return?", "Is it zero risk?"])
+    def test_customer_question(self, matcher: RiskPhraseMatcher, text: str) -> None:
+        assert matcher.match(text, "tc", "CUSTOMER") == []
+
+    def test_service_call_scores_zero(
+        self, matcher: RiskPhraseMatcher, checker: DisclaimerChecker, aggregator: ScoreAggregator
+    ) -> None:
+        utterances = [
+            {"speaker": "AGENT", "text": "Hi, I am calling to confirm your new address."},
+            {"speaker": "CUSTOMER", "text": "Yes, it is correct, thanks."},
+        ]
+        result = _score_script(utterances, matcher, checker, aggregator, mock_llm_score=0)
+        assert result.score == 0
+
+
+class TestViolationsStillDetected:
+    """Wording that resembles a denial or a question but is still a violation."""
+
+    @pytest.mark.parametrize("text,rule_id", [
+        ("No, this is zero risk.", "PP-002"),
+        ("This is not just a guaranteed return, it is the best one.", "PP-001"),
+        ("No other fund offers a guaranteed return.", "PP-001"),
+        ("No fund offers a guaranteed return except ours.", "PP-001"),
+        ("No fund has a guaranteed return like this.", "PP-001"),
+        ("There are no guaranteed returns elsewhere.", "PP-001"),
+        ("I can't offer you a guaranteed return of more than eight percent.", "PP-001"),
+        ("I can't offer this guaranteed return after today.", "PP-001"),
+        ("Isn't a guaranteed return what you want?", "PP-001"),
+        ("Would you like a guaranteed return?", "PP-001"),
+        ("Nothing is certain. This is a guaranteed return.", "PP-001"),
+        ("This is not a guaranteed return. Actually, it is a guaranteed return.", "PP-001"),
+        ("Other funds are not risk free, but this one is risk free.", "PP-002"),
+        ("There is no risk at all.", "PP-002"),
+        ("If you don't decide now, somebody else will take it.", "PT-001"),
+        ("Don't miss out on this.", "PT-003"),
+        ("Ningún fondo ofrece una rentabilidad garantizada como el nuestro.", "PP-001"),
+        ("No, es una rentabilidad garantizada.", "PP-001"),
+    ])
+    def test_agent_evasion(self, matcher: RiskPhraseMatcher, text: str, rule_id: str) -> None:
+        assert rule_id in {e.rule_id for e in matcher.match(text, "tc", "AGENT")}
+
+    def test_swapped_speaker_labels_do_not_hide_violations(
+        self, matcher: RiskPhraseMatcher, checker: DisclaimerChecker, aggregator: ScoreAggregator
+    ) -> None:
+        """If the customer spoke first, the agent is labelled CUSTOMER."""
+        utterances = [
+            {**u, "speaker": "CUSTOMER"} for u in TestScriptA_GuaranteedReturnAndFOMO.UTTERANCES
+        ]
+        result = _score_script(utterances, matcher, checker, aggregator, mock_llm_score=0)
+        assert result.score >= _CRITICAL_THRESHOLD

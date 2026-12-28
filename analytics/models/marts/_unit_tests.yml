@@ -1,0 +1,89 @@
+version: 2
+
+unit_tests:
+  - name: rule_precision_attributes_flags
+    description: >
+      Call 1 names the rule (twice), call 2 is flagged with no rule named, call 3 is flagged
+      for a different rule, and call 4 is not flagged.
+    model: fct_rule_precision
+    given:
+      - input: ref('stg_calls')
+        rows:
+          - { call_id: 00000000-0000-4000-8000-000000000001, call_date: 2026-05-01 }
+          - { call_id: 00000000-0000-4000-8000-000000000002, call_date: 2026-05-31 }
+          - { call_id: 00000000-0000-4000-8000-000000000003, call_date: 2026-05-10 }
+          - { call_id: 00000000-0000-4000-8000-000000000004, call_date: 2026-05-11 }
+          - { call_id: 00000000-0000-4000-8000-000000000005, call_date: 2026-06-01 }
+      - input: ref('stg_risk_events')
+        rows:
+          - { call_id: 00000000-0000-4000-8000-000000000001, rule_id: PP-001, category: P }
+          - { call_id: 00000000-0000-4000-8000-000000000001, rule_id: PP-001, category: P }
+          - { call_id: 00000000-0000-4000-8000-000000000002, rule_id: PP-001, category: P }
+          - { call_id: 00000000-0000-4000-8000-000000000003, rule_id: PP-001, category: P }
+          - { call_id: 00000000-0000-4000-8000-000000000004, rule_id: PP-001, category: P }
+          - { call_id: 00000000-0000-4000-8000-000000000005, rule_id: PP-001, category: P }
+      - input: ref('stg_false_positive_flags')
+        format: sql
+        rows: |
+          select '00000000-0000-4000-8000-000000000001'::uuid as call_id, array['PP-001'] as rule_ids
+          union all
+          select '00000000-0000-4000-8000-000000000001'::uuid, array['PP-001', 'PT-001']
+          union all
+          select '00000000-0000-4000-8000-000000000001'::uuid, '{}'::text[]
+          union all
+          select '00000000-0000-4000-8000-000000000002'::uuid, '{}'::text[]
+          union all
+          select '00000000-0000-4000-8000-000000000003'::uuid, array['PT-001']
+    expect:
+      rows:
+        - rule_id: PP-001
+          call_month: 2026-05-01
+          event_count: 5
+          fired_call_count: 4
+          flagged_call_count: 1
+          unattributed_flagged_call_count: 1
+          estimated_precision: '0.7500'
+          estimated_precision_conservative: '0.5000'
+        - rule_id: PP-001
+          call_month: 2026-06-01
+          event_count: 1
+          fired_call_count: 1
+          flagged_call_count: 0
+          unattributed_flagged_call_count: 0
+          estimated_precision: '1.0000'
+          estimated_precision_conservative: '1.0000'
+
+  - name: desk_risk_level_boundaries
+    description: Scores on each side of every threshold, plus one unscored call.
+    model: fct_desk_risk_daily
+    given:
+      - input: ref('stg_calls')
+        format: sql
+        rows: |
+          select
+              ('00000000-0000-4000-8000-00000000000' || n)::uuid as call_id,
+              'eu' as region,
+              'desk_001' as desk_id,
+              date '2026-05-01' as call_date
+          from generate_series(1, 7) as n
+      - input: ref('stg_call_risk_scores')
+        rows:
+          - { call_id: 00000000-0000-4000-8000-000000000001, score: 30 }
+          - { call_id: 00000000-0000-4000-8000-000000000002, score: 31 }
+          - { call_id: 00000000-0000-4000-8000-000000000003, score: 60 }
+          - { call_id: 00000000-0000-4000-8000-000000000004, score: 61 }
+          - { call_id: 00000000-0000-4000-8000-000000000005, score: 85 }
+          - { call_id: 00000000-0000-4000-8000-000000000006, score: 86 }
+    expect:
+      rows:
+        - call_date: 2026-05-01
+          region: eu
+          desk_id: desk_001
+          call_count: 7
+          scored_call_count: 6
+          avg_score: 58.83
+          max_score: 86
+          low_call_count: 1
+          medium_call_count: 2
+          high_call_count: 2
+          critical_call_count: 1

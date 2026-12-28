@@ -233,7 +233,24 @@ docker compose \
 
 Adds Prometheus (`:9090`), Alertmanager (`:9093`), and Grafana (`:3000`, default password: `eso_grafana_dev`).
 
-### 6. Inject a test score (optional)
+### 6. Reporting models — dbt (optional)
+
+The dbt project in `analytics/` builds `fct_rule_precision` and `fct_desk_risk_daily` in the `analytics` schema. The `eso_analytics_v1` DAG runs it daily once unpaused in Airflow. To run it by hand:
+
+```bash
+# Only if your database volume predates the analytics role:
+docker compose exec postgres psql -U eso -d eso -f /docker-entrypoint-initdb.d/03_analytics_role.sql
+
+python -m venv .venv-dbt                       # separate from .venv
+source .venv-dbt/bin/activate                  # Windows: .venv-dbt\Scripts\activate
+pip install -r analytics/requirements.txt
+export ESO_ANALYTICS_DB_PASSWORD=eso_analytics_dev_secret   # PowerShell: $env:ESO_ANALYTICS_DB_PASSWORD = "..."
+cd analytics && dbt build
+```
+
+See [ADR-003](docs/adr/ADR-003-dbt-reporting-layer.md) for scope and privacy rules.
+
+### 7. Inject a test score (optional)
 
 With `NODE_ENV=staging` or `NODE_ENV=test`, a score injection endpoint is available:
 
@@ -475,10 +492,12 @@ ethical-sales-oracle/
 │   │                               pressure_tactics)
 │   ├── risk-scorer/                Score aggregator + Kafka publisher
 │   └── shared/                     DB pool, logging utilities
+├── analytics/                      dbt project — reporting models (schema: analytics)
 ├── infra/
-│   ├── airflow/dags/               eso_stt_v1.py, eso_data_retention_v1.py
+│   ├── airflow/dags/               eso_stt_v1.py, eso_data_retention_v1.py, eso_analytics_v1.py
 │   ├── docker/                     Legacy infra-only compose + monitoring compose
-│   │   └── postgres/init/          01_create_schemas.sql, 02_demo_seed.sql
+│   │   └── postgres/init/          01_create_schemas.sql, 02_demo_seed.sql,
+│   │                               03_analytics_role.sql
 │   ├── k8s/                        Kubernetes manifests (api, dashboard, nlp-engine,
 │   │                               risk-scorer, ingestion, kafka, secrets)
 │   ├── monitoring/                 Prometheus, Alertmanager, Grafana dashboards

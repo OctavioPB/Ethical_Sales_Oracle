@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: eso
+    description: Application tables written by the pipeline and the API. Read-only for dbt.
+    schema: public
+    tables:
+      - name: calls
+      - name: risk_events
+        description: utterance and matched_phrase hold transcript text; dbt has no grant on them.
+      - name: call_risk_scores
+      - name: false_positive_flags
+        description: reason is supervisor free text; dbt has no grant on it.

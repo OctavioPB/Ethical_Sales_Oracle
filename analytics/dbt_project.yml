@@ -1,0 +1,24 @@
+name: eso_analytics
+version: '1.0.0'
+config-version: 2
+profile: eso_analytics
+
+model-paths: ['models']
+test-paths: ['tests']
+clean-targets: ['target', 'logs']
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Lower bound of each risk level. Keep in step with RISK_SCORE_THRESHOLD_* in .env.
+  risk_threshold_medium: 31
+  risk_threshold_high: 61
+  risk_threshold_critical: 86
+
+models:
+  eso_analytics:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

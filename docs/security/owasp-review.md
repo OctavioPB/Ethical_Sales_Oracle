@@ -1,7 +1,7 @@
 # OWASP Top 10 Review — Ethical Sales Oracle
 
 **Review date:** 2026-05-16  
-**Method:** Manual review + Semgrep SAST (`p/owasp-top-ten`, `p/express-security`)  
+**Method:** Manual review + Semgrep SAST (`p/owasp-top-ten`, `p/expressjs`)  
 **Scope:** API (`api/`), dashboard (`dashboard/`), Python services (`services/`)
 
 ---
@@ -41,7 +41,7 @@
 - Python DB queries use `%s` psycopg2 parameterisation throughout.
 - Zod validation on all POST body inputs before they reach business logic (e.g., intervention `action` is an explicit enum; `note` max 500 chars).
 - No shell command execution from user input in any route handler.
-- Semgrep `p/express-security` and `p/owasp-top-ten` run on every PR via `.github/workflows/security.yml`.
+- Semgrep `p/expressjs` and `p/owasp-top-ten` run on every PR via `.github/workflows/security.yml`.
 
 **Residual risk:** None identified.
 
@@ -79,12 +79,12 @@
 **Status: ✅ Monitored**
 
 - `pnpm audit --audit-level=high` blocks CI on high/critical Node.js CVEs.
-- `safety check` blocks CI on Python CVEs.
+- `pip-audit` blocks CI on Python CVEs.
 - Daily scheduled security workflow (`0 6 * * *`) catches newly published CVEs between PRs.
 - Trivy scans Docker images for OS-level CVEs.
 - Pinned image tags in `docker-compose.monitoring.yml` (`prom/prometheus:v2.53.0`, etc.) prevent silent upgrades.
 
-**Residual risk:** `safety==3.2.4` is pinned; should be updated periodically.
+**Residual risk:** `pip-audit` is pinned; should be updated periodically.
 
 ---
 
@@ -150,7 +150,7 @@
 | A03 Injection                 | ✅ Mitigated      | —                                   |
 | A04 Insecure Design           | ✅ Acceptable     | Test inject endpoint (staging-only) |
 | A05 Security Misconfiguration | ✅ Mitigated      | —                                   |
-| A06 Vulnerable Components     | ✅ Monitored      | Pin `safety` version                |
+| A06 Vulnerable Components     | ✅ Monitored      | Pin `pip-audit` version             |
 | A07 Auth Failures             | ✅ Mitigated      | —                                   |
 | A08 Data Integrity            | ✅ Mitigated      | Schema Registry auth (dev)          |
 | A09 Security Logging          | ✅ Implemented    | SIEM integration (P3)               |

@@ -26,6 +26,8 @@ spec:
         - name: nlp-engine
           image: ghcr.io/your-org/eso-nlp-engine:latest
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
           env:
             - name: KAFKA_BROKERS
               valueFrom:

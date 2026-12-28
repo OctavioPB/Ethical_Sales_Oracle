@@ -13,7 +13,7 @@ import { upsertCall } from '../store/callStore.js';
 import type { CallScore, RiskLevel } from '../types.js';
 
 const bodySchema = z.object({
-  callId: z.string().uuid(),
+  callId: z.guid(),
   score: z.number().int().min(0).max(100),
   deterministicScore: z.number().int().min(0).max(100),
   llmScore: z.number().int().min(0).max(100),

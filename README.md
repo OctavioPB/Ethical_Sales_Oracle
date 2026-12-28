@@ -409,13 +409,13 @@ k6 run tests/load/k6_load_test.js \
 
 The security CI workflow runs on every push and on a daily schedule:
 
-| Check                | Tool                                              | Fails on                                                        |
-| -------------------- | ------------------------------------------------- | --------------------------------------------------------------- |
-| Secrets scan         | Gitleaks                                          | Any committed credential matching ESO-specific or default rules |
-| Node.js dependencies | `pnpm audit`                                      | High or critical CVEs                                           |
-| Python dependencies  | `safety check`                                    | Any known CVE                                                   |
-| SAST                 | Semgrep (`p/owasp-top-ten`, `p/express-security`) | OWASP Top 10 findings                                           |
-| Container scan       | Trivy                                             | High or critical OS/package CVEs in the Docker image            |
+| Check                | Tool                                       | Fails on                                                        |
+| -------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| Secrets scan         | Gitleaks                                   | Any committed credential matching ESO-specific or default rules |
+| Node.js dependencies | `pnpm audit`                               | High or critical CVEs                                           |
+| Python dependencies  | `pip-audit`                                | Any known CVE                                                   |
+| SAST                 | Semgrep (`p/owasp-top-ten`, `p/expressjs`) | OWASP Top 10 findings                                           |
+| Container scan       | Trivy                                      | High or critical OS/package CVEs in the Docker image            |
 
 See [`docs/security/owasp-review.md`](docs/security/owasp-review.md) and [`docs/security/rbac-matrix.md`](docs/security/rbac-matrix.md) for the full security posture.
 

@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 
 import { ChunkerError } from './errors.js';
 import { AudioChunk, CallSession, ChunkConfig } from './types.js';
@@ -54,7 +54,7 @@ export function chunkAudio(
     const publishedAt = Date.now();
 
     chunks.push({
-      eventId: uuidv4(),
+      eventId: randomUUID(),
       callId,
       region,
       deskId,

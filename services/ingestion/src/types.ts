@@ -4,7 +4,7 @@ export const RegionSchema = z.enum(['EU', 'US', 'UK', 'APAC']);
 export type Region = z.infer<typeof RegionSchema>;
 
 export const CallSessionSchema = z.object({
-  callId: z.string().uuid(),
+  callId: z.guid(),
   region: RegionSchema,
   deskId: z.string().min(1),
   agentId: z.string().min(1),

@@ -25,7 +25,7 @@ Check: `https://grafana.your-domain.com/d/eso-sla-v1`
 - Total calls ingested: \_\_\_
 - Total calls scored: \_\_\_
 - Coverage: \_\_\_ %
-- High/Critical calls: **_ (_** %)
+- High/Critical calls: **\_ (_** %)
 
 ### 3. Incidents
 
@@ -90,7 +90,7 @@ If any metric is trending toward a threshold, add a remediation item.
 ### 5. Security Posture
 
 - Daily Gitleaks scans: all passed? Y / N
-- Any new CVEs from pnpm/safety scans: \_\_\_
+- Any new CVEs from pnpm/pip-audit scans: \_\_\_
 - Any suspicious access patterns in API logs: \_\_\_
 
 ### 6. Action Items

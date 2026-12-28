@@ -5,6 +5,7 @@
     "ecmaVersion": 2022,
     "sourceType": "module",
     "project": [
+      "./tsconfig.eslint.json",
       "./services/*/tsconfig.json",
       "./api/tsconfig.json",
       "./dashboard/tsconfig.json",
@@ -54,7 +55,8 @@
     {
       "files": ["*.test.ts", "*.test.tsx"],
       "rules": {
-        "no-console": "off"
+        "no-console": "off",
+        "@typescript-eslint/explicit-function-return-type": "off"
       }
     }
   ],

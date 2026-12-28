@@ -30,12 +30,12 @@ If you see a blank screen or "Insufficient role" message, contact IT to confirm 
 
 The main view is a **risk heatmap** — one tile per active call. Colour indicates current risk level:
 
-| Colour | Score | What it means |
-|---|---|---|
-| Green | 0–30 | No action needed |
-| Yellow | 31–60 | Worth monitoring; review post-call |
-| Orange | 61–85 | You will receive a real-time alert |
-| Red | 86–100 | Immediate attention; consider intervening |
+| Colour | Score  | What it means                             |
+| ------ | ------ | ----------------------------------------- |
+| Green  | 0–30   | No action needed                          |
+| Yellow | 31–60  | Worth monitoring; review post-call        |
+| Orange | 61–85  | You will receive a real-time alert        |
+| Red    | 86–100 | Immediate attention; consider intervening |
 
 The **Alert Feed** on the right shows the most recent high and critical events across all calls, newest at the top.
 
@@ -61,11 +61,11 @@ You will see:
 
 From the Call Detail view, use the **Intervention** buttons in the right sidebar:
 
-| Button | What happens |
-|---|---|
-| **Alert agent** | Sends a silent in-ear notification to the agent's headset system |
-| **Pause call** | Flags the call for the agent to request a brief hold |
-| **Note** | Adds a free-text annotation to the call record (visible to compliance) |
+| Button          | What happens                                                           |
+| --------------- | ---------------------------------------------------------------------- |
+| **Alert agent** | Sends a silent in-ear notification to the agent's headset system       |
+| **Pause call**  | Flags the call for the agent to request a brief hold                   |
+| **Note**        | Adds a free-text annotation to the call record (visible to compliance) |
 
 All interventions are **permanent** and immediately visible to the compliance team. There is no undo.
 
@@ -75,7 +75,9 @@ After submitting, the intervention appears instantly in the log at the bottom of
 
 ## Flagging a false positive
 
-If the system flagged a call that you believe was scored incorrectly, click **Flag as false positive** in the Call Detail hero bar.
+If the system flagged a call that you believe was scored incorrectly, click **Flag as false positive** at the bottom of the Call Detail sidebar.
+
+Select every rule that was wrong. The matched phrase is shown under each one. If you cannot tell, choose **Not sure which rule**; naming the rule is what lets compliance measure how accurate each rule is.
 
 Optionally add a brief reason (e.g. "the phrase 'guaranteed appointment' is not a prohibited promise"). This feeds into the NLP team's weekly rule-review backlog. It does not affect the call's current score.
 
@@ -91,12 +93,12 @@ Optionally add a brief reason (e.g. "the phrase 'guaranteed appointment' is not 
 
 ## Troubleshooting
 
-| Problem | Solution |
-|---|---|
-| Dashboard shows "Disconnected" | Check your network; the dashboard will poll every 30s automatically. Refresh if it stays amber for > 2 minutes. |
-| A call is visible on the heatmap but detail shows "Call not found" | The call may have ended before detail loaded. Refresh the page. |
-| Intervention button is greyed out | Confirm your role is `supervisor`. If correct, the call may have ended. |
-| You receive a PagerDuty alert but the dashboard looks normal | The pipeline may be recovering. Check with the on-call engineer. |
+| Problem                                                            | Solution                                                                                                        |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Dashboard shows "Disconnected"                                     | Check your network; the dashboard will poll every 30s automatically. Refresh if it stays amber for > 2 minutes. |
+| A call is visible on the heatmap but detail shows "Call not found" | The call may have ended before detail loaded. Refresh the page.                                                 |
+| Intervention button is greyed out                                  | Confirm your role is `supervisor`. If correct, the call may have ended.                                         |
+| You receive a PagerDuty alert but the dashboard looks normal       | The pipeline may be recovering. Check with the on-call engineer.                                                |
 
 ---
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { useAuth } from '@/auth/AuthContext';
 import { CallTranscript } from '@/components/CallTranscript';
+import { FalsePositiveFlag } from '@/components/FalsePositiveFlag';
 import { InterventionPanel } from '@/components/InterventionPanel';
 import { RationalePanel } from '@/components/RationalePanel';
 import { RiskBadge } from '@/components/RiskBadge';
@@ -265,7 +266,7 @@ export function CallDetailPage({ callId, onBack }: CallDetailPageProps) {
           {/* Left: transcript */}
           <CallTranscript utterances={detail.utterances} flaggedCount={flaggedCount} />
 
-          {/* Right: rationale + intervention */}
+          {/* Right: rationale + intervention + rule feedback */}
           <div>
             <RationalePanel detail={detail} />
             <InterventionPanel
@@ -275,6 +276,14 @@ export function CallDetailPage({ callId, onBack }: CallDetailPageProps) {
               token={token}
               onIntervention={handleNewIntervention}
             />
+            {isSupervisor && (
+              <FalsePositiveFlag
+                key={callId}
+                callId={callId}
+                riskEvents={detail.riskEvents}
+                token={token}
+              />
+            )}
           </div>
         </div>
       )}

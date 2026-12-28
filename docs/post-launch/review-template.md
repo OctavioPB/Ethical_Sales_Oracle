@@ -25,7 +25,7 @@ Check: `https://grafana.your-domain.com/d/eso-sla-v1`
 - Total calls ingested: \_\_\_
 - Total calls scored: \_\_\_
 - Coverage: \_\_\_ %
-- High/Critical calls: **_ (_** %)
+- High/Critical calls: **\_ (_** %)
 
 ### 3. Incidents
 

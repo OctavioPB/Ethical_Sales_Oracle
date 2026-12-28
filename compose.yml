@@ -39,7 +39,12 @@ x-airflow-common: &airflow-common
     KAFKA_BROKERS: kafka:29092
     DATABASE_URL: postgresql://eso:eso_dev_secret@postgres:5432/eso
     STT_PROVIDER: whisper
-    WHISPER_MODEL: large-v3
+    WHISPER_MODEL: ${WHISPER_MODEL:-large-v3}
+    # From .env. Without HF_TOKEN no call can be processed (speaker separation needs it);
+    # without ANTHROPIC_API_KEY calls are scored by the rules only.
+    HF_TOKEN: ${HF_TOKEN:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-claude-sonnet-4-6}
     SPACY_MODEL: en_core_web_lg
     SPACY_MODEL_ES: es_core_news_lg
     PYTHONPATH: /opt/airflow
@@ -52,6 +57,7 @@ x-airflow-common: &airflow-common
     - ./analytics:/opt/airflow/analytics:ro
     - airflow-logs:/opt/airflow/logs
     - airflow-plugins:/opt/airflow/plugins
+    - airflow-models:/home/airflow/.cache # Whisper and pyannote downloads
   depends_on:
     postgres:
       condition: service_healthy
@@ -142,6 +148,7 @@ services:
         kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic eso.audio.eu.desk_001 --partitions 6 --replication-factor 1 --config retention.ms=86400000 &&
         kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic eso.audio.us.desk_001 --partitions 6 --replication-factor 1 --config retention.ms=86400000 &&
         kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic eso.alerts.ops --partitions 1 --replication-factor 1 &&
+        kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic eso.retention.audio-purge --partitions 1 --replication-factor 1 &&
         echo 'Kafka topics ready.'
       "
     networks:
@@ -284,6 +291,7 @@ volumes:
   kafka-data:
   airflow-logs:
   airflow-plugins:
+  airflow-models:
   api-node-modules:
   dashboard-node-modules:
 

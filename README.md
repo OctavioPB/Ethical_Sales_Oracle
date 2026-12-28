@@ -219,6 +219,12 @@ docker compose --profile airflow up -d
 docker compose --profile extras --profile airflow up -d
 ```
 
+The Airflow image takes several GB, because it contains the speech and language libraries. After pulling changes to it, add `--build` to the command. Before you run `eso_stt_v1`, set these in `.env`:
+
+- `HF_TOKEN`: a Hugging Face read token. Accept the terms of [speaker-diarization-3.1](https://huggingface.co/pyannote/speaker-diarization-3.1) and [segmentation-3.0](https://huggingface.co/pyannote/segmentation-3.0) with the same account first.
+- `WHISPER_MODEL`: use `base` or `small` without a GPU. `large-v3` is too slow for the 5-minute task limit.
+- `ANTHROPIC_API_KEY`: optional. Without it, calls are scored by the rules only.
+
 ### 5. Monitoring stack (optional)
 
 ```powershell

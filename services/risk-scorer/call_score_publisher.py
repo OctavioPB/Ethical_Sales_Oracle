@@ -37,7 +37,9 @@ class CallScorePublisher:
             # Reduces broker round-trips under high concurrency (perf fix #2).
             batch_size=16_384,
             linger_ms=50,
-            compression_type="lz4",
+            # Not lz4, snappy or zstd: the API reads this topic with KafkaJS, which only
+            # supports gzip
+            compression_type="gzip",
         )
         self._db_url = database_url
 

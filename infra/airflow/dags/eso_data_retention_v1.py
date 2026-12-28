@@ -101,7 +101,7 @@ def data_retention_dag() -> None:
             acks="all",
         )
         try:
-            for call_id in call_ids:
+            pending = [
                 producer.send(
                     "eso.retention.audio-purge",
                     key=call_id.encode(),
@@ -111,7 +111,11 @@ def data_retention_dag() -> None:
                         "reason": "30_day_audio_retention",
                     },
                 )
+                for call_id in call_ids
+            ]
             producer.flush(timeout=30)
+            for request in pending:
+                request.get(timeout=30)  # raises if Kafka did not accept it
             return len(call_ids)
         finally:
             producer.close()
@@ -161,7 +165,8 @@ def data_retention_dag() -> None:
 
     eligible_calls   = identify_audio_eligible_calls()
     purge_count      = emit_audio_purge_events(eligible_calls)
-    mark_audio_purge_requested(eligible_calls)
+    # Only after the requests are sent: a call marked too early keeps its audio forever
+    purge_count >> mark_audio_purge_requested(eligible_calls)
     anonymised_rows  = anonymise_expired_transcripts()
     log_retention_run(purge_count, anonymised_rows)
 

@@ -1,5 +1,6 @@
 # ESO Kafka Topic Configuration
 # Naming convention: eso.{domain}.{region}.{desk_id}
+# Compression must be gzip or none: the API reads with KafkaJS, which supports nothing else.
 # All topics must be created via this config — never use auto-create in production.
 
 topics:
@@ -15,7 +16,7 @@ topics:
       retention.ms: '86400000' # 24 hours
       segment.bytes: '134217728' # 128 MB
       cleanup.policy: delete
-      compression.type: lz4
+      compression.type: gzip
       max.message.bytes: '5242880' # 5 MB (covers 15s PCM 16-bit 16kHz stereo)
     schema_subject: 'eso.audio-value'
 
@@ -29,7 +30,7 @@ topics:
     config:
       retention.ms: '604800000' # 7 days
       cleanup.policy: delete
-      compression.type: snappy
+      compression.type: gzip
     schema_subject: 'eso.risk-event-value'
 
   # ── Aggregated call risk scores ───────────────────────────────────────
@@ -43,7 +44,7 @@ topics:
     config:
       retention.ms: '604800000' # 7 days
       cleanup.policy: delete
-      compression.type: snappy
+      compression.type: gzip
     schema_subject: 'eso.call-score-value'
 
   # ── Operational alerts ────────────────────────────────────────────────
@@ -51,6 +52,17 @@ topics:
     description: >
       Pipeline failure events from Airflow DAGs and Kafka consumers.
       Low volume; consumed by the ops alerting handler (PagerDuty bridge).
+    partitions: 1
+    replication_factor: 1
+    config:
+      retention.ms: '2592000000' # 30 days
+      cleanup.policy: delete
+
+  # ── Audio deletion requests ───────────────────────────────────────────
+  - name: eso.retention.audio-purge
+    description: >
+      One request per call whose audio is older than 30 days, from eso_data_retention_v1.
+      To be consumed by the storage service that deletes the audio files.
     partitions: 1
     replication_factor: 1
     config:

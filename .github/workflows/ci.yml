@@ -387,6 +387,27 @@ jobs:
           ESO_ANALYTICS_DB_PASSWORD: eso_analytics_dev_secret
         run: dbt build --profiles-dir .
 
+  # ── Airflow image ──────────────────────────────────────────────────
+  # Unit tests replace Airflow with a stub, so only this job shows whether the DAGs load
+  # in the real image.
+  test-airflow-image:
+    name: Airflow image — DAGs load
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build image
+        run: docker build -f infra/airflow/Dockerfile -t eso-airflow:ci .
+
+      - name: Load every DAG and the lazily imported libraries
+        run: |
+          docker run --rm --entrypoint bash \
+            -e PYTHONPATH=/opt/airflow -e AIRFLOW__CORE__LOAD_EXAMPLES=false \
+            -v "$PWD/infra/airflow/dags:/opt/airflow/dags:ro" \
+            -v "$PWD/services:/opt/airflow/services:ro" \
+            -v "$PWD/infra/airflow/check_image.py:/tmp/check_image.py:ro" \
+            eso-airflow:ci -c "airflow db migrate > /dev/null && python /tmp/check_image.py"
+
   # ── Kubernetes manifest validation (Sprint 8) ─────────────────────
   validate-k8s:
     name: Validate K8s Manifests
@@ -429,6 +450,7 @@ jobs:
       - test-api
       - test-e2e
       - test-analytics
+      - test-airflow-image
       - validate-k8s
     if: always()
     steps:
@@ -446,6 +468,7 @@ jobs:
                 "${{ needs.test-api.result }}" != "success" ||
                 "${{ needs.test-e2e.result }}" != "success" ||
                 "${{ needs.test-analytics.result }}" != "success" ||
+                "${{ needs.test-airflow-image.result }}" != "success" ||
                 "${{ needs.validate-k8s.result }}" != "success" ]]; then
             echo "One or more CI jobs failed."
             exit 1

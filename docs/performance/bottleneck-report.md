@@ -34,7 +34,7 @@ Sprint 7 load testing with k6 (500 VUs, 30-minute soak) identified three bottlen
 
 **Root Cause:** The Kafka producer was created with default settings (`batch_size=16 384` bytes but `linger_ms=0`). With `linger_ms=0`, every `producer.send()` call immediately flushes, preventing any batching. Under 50 concurrent score-injection VUs, this produced ~50 separate broker round-trips per second.
 
-**Fix:** Set `linger_ms=50` (wait up to 50 ms for batch to fill) and `compression_type="lz4"` (reduces payload size by ~60% for JSON messages).
+**Fix:** Set `linger_ms=50` (wait up to 50 ms for batch to fill) and `compression_type="gzip"`. This was `lz4` at first, but the API's Kafka client can only read gzip.
 
 **Before / After:**
 

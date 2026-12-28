@@ -1,16 +1,22 @@
-# Installed into the Airflow base image (apache/airflow:2.9.1-python3.11)
-# via ADDITIONAL_PYTHON_REQS or a custom Dockerfile.
+# Pipeline dependencies of the Airflow image (see Dockerfile). Installed next to Airflow
+# itself, under Airflow's own constraints, so a new pin must be compatible with those.
 
-# Services deps
+# Services
+anthropic==0.40.0
 kafka-python==2.0.2
 psycopg2-binary==2.9.9
+
+# Redaction and rules. The language models must match the spaCy minor version.
 spacy==3.7.4
+en_core_web_lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.7.1/en_core_web_lg-3.7.1-py3-none-any.whl
+es_core_news_lg @ https://github.com/explosion/spacy-models/releases/download/es_core_news_lg-3.7.0/es_core_news_lg-3.7.0-py3-none-any.whl
 
-# STT (Whisper path — GPU node only)
+# Speech-to-text and diarization, on CPU. For GPU nodes, install the matching CUDA builds.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.2.2+cpu
+torchaudio==2.2.2+cpu
 openai-whisper==20231117
-numpy>=1.24.0
-
-# Diarization (GPU node only — install separately on worker nodes)
-# pyannote.audio==3.1.1
-# soundfile==0.12.1
-# torch>=2.1.0
+pyannote.audio==3.1.1
+soundfile==0.12.1
+# pyannote.audio 3.1.1 uses arguments that later versions removed
+huggingface_hub==0.25.2

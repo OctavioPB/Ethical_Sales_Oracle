@@ -140,7 +140,7 @@ class CallRiskScore:
 
     call_id: str
     score: int              # 0–100 final score (max of deterministic and llm_score)
-    deterministic_score: int    # phrase-match contribution, capped at 100
+    deterministic_score: int    # rule contribution, including the minimum for Critical rules
     llm_score: int | None       # LLM contextual contribution; None if the LLM was unavailable
     event_count: int            # total risk events from phrase matching + disclaimer checks
     scored_at: datetime

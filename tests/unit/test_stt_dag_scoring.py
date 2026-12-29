@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any, Callable
@@ -16,7 +17,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from errors import LLMScorerError
-from risk_types import LLMScoreResult
+from risk_types import LLMScoreResult, RiskEvent
 
 _DAGS = Path(__file__).parents[2] / "infra" / "airflow" / "dags"
 _CONTEXT = {"dag_run": SimpleNamespace(conf={"call_id": "call-1"}, run_id="run-1")}
@@ -85,7 +86,7 @@ def test_llm_failure_publishes_rule_only_score(
     tasks["publish_call_score"](result, **_CONTEXT)
 
     score, llm_result = publisher.return_value.publish.call_args.args
-    assert (score.score, score.deterministic_score, score.llm_score) == (30, 30, None)
+    assert (score.score, score.deterministic_score, score.llm_score) == (61, 61, None)
     assert score.detector_version.startswith("rules-")
     assert llm_result is None
     if not alert_fails:
@@ -128,3 +129,25 @@ def test_redaction_task_links_a_birth_date_to_the_question(
         ("AGENT", "What is your date of birth?", False),
         ("CUSTOMER", "[DOB].", True),
     ]
+
+
+def test_rescore_job_uses_the_critical_rules(load_dag: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    import call_score_publisher
+    import llm_rescorer
+    import psycopg2
+
+    rescore_calls = MagicMock(return_value=SimpleNamespace(rescored=0, failed=0))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setattr(psycopg2, "connect", MagicMock())
+    monkeypatch.setattr(call_score_publisher, "CallScorePublisher", MagicMock())
+    monkeypatch.setattr(llm_rescorer, "rescore_calls", rescore_calls)
+    _, tasks = load_dag("eso_llm_rescore_v1")
+    tasks["rescore"]()
+
+    aggregator = rescore_calls.call_args.kwargs["aggregator"]
+    event = RiskEvent(
+        event_id="e1", call_id="call-1", rule_id="PP-001", category="PROHIBITED_PROMISE",
+        utterance="", matched_phrase="", speaker="AGENT", confidence=1.0,
+        triggered_at=datetime.now(timezone.utc),
+    )
+    assert aggregator.aggregate([event], None, call_id="call-1").score == 61

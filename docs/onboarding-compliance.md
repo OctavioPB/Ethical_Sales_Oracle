@@ -74,9 +74,9 @@ ESO does not produce PDF reports.
 
 ---
 
-## The Reports page
+## Finding a call
 
-The **Reports** page is a placeholder. Searching and filtering calls is not available yet: open calls from the **Dashboard**.
+Open calls from the **Dashboard**. Searching and filtering past calls is not available yet.
 
 ---
 

@@ -48,9 +48,9 @@ From the Dashboard, click any call tile to open the **Call Detail** view.
 
 ## Exporting a regulatory report
 
-> **The Export report button does not work yet.** It opens the report without your sign-in, so the system refuses it. Until this is fixed, ask the engineering team for the report.
+Open the call and select **Export report**. Your browser downloads `eso-report-<call ID>.json`. If the export fails, a message appears below the button.
 
-The report comes from `GET /api/calls/:id/report` as structured JSON:
+The same report is available from `GET /api/calls/:id/report`:
 
 ```json
 {

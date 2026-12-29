@@ -50,8 +50,7 @@ Full guide: [Supervisors](onboarding-supervisor.md).
 2. Open a call from the dashboard to read its transcript, explanation and log of actions.
 3. Select **Export report** to download the call report as JSON.
 
-The **Reports** page is still empty: there is no search or filter for past calls. Full guide:
-[Compliance officers](onboarding-compliance.md).
+Past calls cannot be searched or filtered yet. Full guide: [Compliance officers](onboarding-compliance.md).
 
 ## Airflow DAGs
 

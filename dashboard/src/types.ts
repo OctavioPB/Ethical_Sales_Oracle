@@ -42,7 +42,7 @@ export interface AuthUser {
   name?: string;
 }
 
-export type Page = 'dashboard' | 'call' | 'reviews' | 'reports' | 'settings' | 'info';
+export type Page = 'dashboard' | 'call' | 'reviews' | 'settings' | 'info';
 
 // ── Call detail ─────────────────────────────────────────────────────────────
 

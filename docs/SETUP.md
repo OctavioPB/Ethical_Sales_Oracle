@@ -220,9 +220,8 @@ Never commit real credentials. Git ignores `.env`, and CI scans every push for s
 ## Demo sign-in
 
 **Try demo** appears only on the development server, not in built versions of the dashboard. It signs you in as a
-supervisor with a fixed token that the API accepts only when `NODE_ENV` is `development` or `test`. The compliance
-pages (**Reviews**, **Reports**) need a real Auth0 account with the `compliance` role, set in the custom claim
-`https://eso.internal/role`.
+supervisor with a fixed token that the API accepts only when `NODE_ENV` is `development` or `test`. The **Reviews**
+page needs a real Auth0 account with the `compliance` role, set in the custom claim `https://eso.internal/role`.
 
 ## Next
 

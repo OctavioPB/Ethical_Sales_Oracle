@@ -333,24 +333,6 @@ function AuthenticatedApp() {
 
       {page === 'reviews' && hasRole('compliance') && <ReviewPage token={token} />}
 
-      {page === 'reports' && (
-        <main id="main-content" style={{ padding: '64px 48px', maxWidth: 1300, margin: '0 auto' }}>
-          <h1
-            style={{
-              fontFamily: "'Fraunces', Georgia, serif",
-              fontSize: 32,
-              fontWeight: 300,
-              color: 'var(--dark)',
-            }}
-          >
-            Compliance <em style={{ fontStyle: 'italic' }}>reports</em>
-          </h1>
-          <p style={{ fontFamily: 'var(--fb)', color: 'var(--mid)', marginTop: 12 }}>
-            Reports module — Sprint 7.
-          </p>
-        </main>
-      )}
-
       {page === 'settings' && <SettingsPage settings={settings} update={update} reset={reset} />}
 
       {page === 'info' && <InfoPage />}

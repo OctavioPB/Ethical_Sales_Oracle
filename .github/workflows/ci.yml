@@ -106,9 +106,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model (sm — fast, sufficient for unit tests)
-        run: |
-          python -m spacy download en_core_web_sm
-          python -m spacy download es_core_news_sm
+        run: bash scripts/ci/download-spacy-models.sh en_core_web_sm es_core_news_sm
 
       - name: Run Python unit tests
         run: pytest tests/unit/ -v --tb=short --cov=services/nlp-engine --cov-report=xml
@@ -138,9 +136,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy models (lg — as in production)
-        run: |
-          python -m spacy download en_core_web_lg
-          python -m spacy download es_core_news_lg
+        run: bash scripts/ci/download-spacy-models.sh en_core_web_lg es_core_news_lg
 
       - name: Check that redaction hides no violation
         env:
@@ -164,7 +160,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model
-        run: python -m spacy download en_core_web_sm
+        run: bash scripts/ci/download-spacy-models.sh en_core_web_sm
 
       - name: Run compliance regression suite
         env:
@@ -193,7 +189,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model
-        run: python -m spacy download en_core_web_sm
+        run: bash scripts/ci/download-spacy-models.sh en_core_web_sm
 
       - name: Run scoring regression suite
         run: pytest tests/regression/ -v --tb=short
@@ -321,9 +317,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Download spaCy model
-        run: |
-          python -m spacy download en_core_web_sm
-          python -m spacy download es_core_news_sm
+        run: bash scripts/ci/download-spacy-models.sh en_core_web_sm es_core_news_sm
 
       - name: Run integration tests (in-memory DB, mocked Kafka)
         env:

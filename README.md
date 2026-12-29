@@ -1,165 +1,67 @@
 # Ethical Sales Oracle
 
-[![CI](https://github.com/OctavioPB/Ethical_Sales_Oracle/actions/workflows/ci.yml/badge.svg)](https://github.com/OctavioPB/Ethical_Sales_Oracle/actions/workflows/ci.yml)
-[![Security audit](https://github.com/OctavioPB/Ethical_Sales_Oracle/actions/workflows/security.yml/badge.svg)](https://github.com/OctavioPB/Ethical_Sales_Oracle/actions/workflows/security.yml)
-[![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
-[![Academic review](https://img.shields.io/badge/review-1st%20edition%20PDF-C8982A)](docs/research/thesis/Thesis.pdf)
-[![Architecture decisions](https://img.shields.io/badge/ADRs-17-003366)](docs/README.md#architecture-decisions)
+> **Check every sales call for misleading promises, not just the few that someone has time to hear.**
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](package.json)
-[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](dashboard/package.json)
-[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](api/src/app.ts)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](requirements-dev.txt)
-[![Airflow 2.9](https://img.shields.io/badge/Airflow-2.9-017CEE?logo=apacheairflow&logoColor=white)](infra/airflow/dags)
-[![Kafka](https://img.shields.io/badge/Kafka-231F20?logo=apachekafka&logoColor=white)](infra/kafka/topics.yaml)
-[![PostgreSQL 16 + TimescaleDB](https://img.shields.io/badge/PostgreSQL%2016-TimescaleDB-4169E1?logo=postgresql&logoColor=white)](infra/docker/postgres/init)
-[![dbt](https://img.shields.io/badge/dbt-reporting-FF694B?logo=dbt&logoColor=white)](analytics/dbt_project.yml)
-[![Rules: English, Spanish](https://img.shields.io/badge/rules-English%20%C2%B7%20Spanish-27B97C)](services/nlp-engine/rules)
+[![CI](https://github.com/OctavioPB/Ethical_Sales_Oracle/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/OctavioPB/Ethical_Sales_Oracle/actions/workflows/ci.yml)
+![Status: Prototype](https://img.shields.io/badge/status-Prototype-C8982A?style=flat-square)
+![Node.js 22](https://img.shields.io/badge/Node.js%2022-003366?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-003366?style=flat-square)
+![React 18](https://img.shields.io/badge/React%2018-003366?style=flat-square)
+![Python](https://img.shields.io/badge/Python-003366?style=flat-square)
+![Kafka](https://img.shields.io/badge/Kafka-003366?style=flat-square)
+![dbt](https://img.shields.io/badge/dbt-003366?style=flat-square)
+![Claude](https://img.shields.io/badge/Claude-003366?style=flat-square)
+![License: Proprietary](https://img.shields.io/badge/license-Proprietary-555555?style=flat-square)
 
-A compliance monitor for sales calls in banking, insurance and pharma. It transcribes each call, removes
-personal data, checks what the agent said against written rules, and gives the call a risk score from 0 to 100
-with the exact phrases behind it. Supervisors and compliance officers see the result in a web dashboard.
+Ethical Sales Oracle transcribes recorded sales calls in regulated industries, and shows supervisors when an agent made a prohibited promise or skipped a required warning. Today it works after the call ends; live scoring is [planned](docs/adr/ADR-007-live-scoring-path.md).
 
-Compliance teams usually review a small sample of calls by hand. ESO is built to score every call, and to
-measure honestly what it misses. **It is not in production yet:** today a call is scored after it ends, and
-the connection to a phone system is still to be built. See [Known limits](#known-limits).
+![Dashboard with nine sample calls coloured by risk](docs/img/dashboard.png)
 
-![Supervisor dashboard with nine sample calls coloured by risk score](docs/img/dashboard.png)
+_Every screen on this page shows invented calls, with scores written by hand for the demo._
 
-**Academic review:** [Thesis.pdf](docs/research/thesis/Thesis.pdf) (English) · [Thesis-esp.pdf](docs/research/thesis/Thesis-esp.pdf) (español).
+## The problem
 
-_Every screenshot in this README comes from the running app with invented sample calls. Their scores and
-explanations were written by hand to show the screens; they are not detector output._
+Banks, insurers and pharmaceutical companies must control what their agents say. Human reviewers can only listen to a small sample of calls, so most problems are found after the contract is signed, when they already mean complaints, refunds or fines.
 
-## Contents
+## What it does
 
-[The contract](#the-contract) · [A tour of the app](#a-tour-of-the-app) · [What it detects](#what-it-detects) ·
-[Architecture](#architecture) · [Measured results](#measured-results) · [Run it](#run-it) · [Tests](#tests) ·
-[Documentation](#documentation) · [Repository map](#repository-map) · [Known limits](#known-limits)
+| Feature                  | What it gives you                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------- |
+| **Risk score**           | 0–100 per call. A call that breaks a Critical rule scores at least 61 (High)                        |
+| **Three kinds of risk**  | Prohibited promises, missing disclaimers and pressure tactics, with 12 rules in English and Spanish |
+| **Explained alerts**     | The exact phrase that was flagged, and the reason for the score                                     |
+| **Supervisor log**       | Agent alerts, pause requests and notes. They are only recorded: ESO does not contact the agent      |
+| **False-positive flags** | A supervisor names the rule that was wrong, so each rule can be measured                            |
+| **Blind call reviews**   | Compliance judges calls picked mostly at random, to estimate what ESO misses                        |
+| **Call report**          | Transcript, flagged phrases, explanation and actions, exported as JSON                              |
+| **Privacy controls**     | Personal data redacted before storage, and retention rules                                          |
 
-## The contract
+The rules were written with Spanish, UK, US and EU obligations in mind. See the [user guide](docs/USAGE.md#why-it-exists).
 
-| Rule                                               | How it is enforced                                                                                                                                                                |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The language model can raise a score, not lower it | The final score is the higher of the rule score and the model score                                                                                                               |
-| A call is still scored if the model is down        | The rule score is published and marked as such; a job adds the model score later                                                                                                  |
-| Transcripts are redacted before storage            | Names, phones, emails, accounts, national IDs and birth dates are replaced before any database write. [Some data can still get through](docs/privacy/gdpr-review.md#known-limits) |
-| Every model call can be audited                    | Prompt and response hashes are stored, with the prompt version ([ADR-002](docs/adr/ADR-002-llm-prompt-versioning.md))                                                             |
-| Rules are readable by compliance staff             | Phrases live in [YAML files](services/nlp-engine/rules), not in code                                                                                                              |
-| Known mis-selling scripts must score critical      | Five scripts must score 86 or more, or CI fails                                                                                                                                   |
-| Reviewers judge without seeing ESO's opinion       | The review API leaves out the score, the alerts and the reason a call was picked                                                                                                  |
-| Each role sees only what it needs                  | Every data endpoint checks the role; [a test covers each boundary](docs/security/rbac-matrix.md)                                                                                  |
+## See it in action
 
-## A tour of the app
+|                                                                                                               |                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| ![Call transcript with flagged phrases](docs/img/call-detail.png)<br>**Call detail**: phrases and explanation | ![Review page with a verdict form](docs/img/review.png)<br>**Call review**: a verdict without seeing the score |
 
-### Dashboard
-
-One tile per call, coloured by risk, with a feed of high and critical alerts next to it. Updates arrive over
-a WebSocket, with a check every 30 seconds if the connection drops. The heatmap works with the keyboard.
-
-| Score  | Level    | Expected action                   |
-| ------ | -------- | --------------------------------- |
-| 0–30   | Low      | None                              |
-| 31–60  | Medium   | Review the call                   |
-| 61–85  | High     | Supervisor is alerted             |
-| 86–100 | Critical | Supervisor acts on the call first |
-
-### Call detail
-
-The transcript with the flagged phrases marked, the model's explanation, and the log of supervisor actions.
-
-![Call transcript with flagged phrases beside the risk explanation](docs/img/call-detail.png)
-
-### False-positive flags
-
-A supervisor who disagrees names the rule that was wrong. That is what makes it possible to measure each rule.
-
-<img src="docs/img/false-positive.png" alt="Form listing the rules that fired, with a checkbox for each" width="340">
-
-### Call reviews
-
-Compliance officers judge calls that ESO picks, most of them at random. Their verdicts are the only way to
-know what ESO misses ([ADR-006](docs/adr/ADR-006-call-reviews-and-miss-rate.md)).
-
-![Review page with a transcript and a verdict form](docs/img/review.png)
-
-## What it detects
-
-Twelve rules, in English and Spanish. The wording still needs Compliance approval.
-
-| Category            | Rules          | Severity                   | Points per finding | Example                              |
-| ------------------- | -------------- | -------------------------- | ------------------ | ------------------------------------ |
-| Prohibited promises | `PP-001`–`004` | Critical; `PP-004` is High | 30                 | "guaranteed return", "zero risk"     |
-| Pressure tactics    | `PT-001`–`004` | High                       | 20                 | False urgency or scarcity            |
-| Missing disclaimers | `MD-001`–`004` | High                       | 12                 | A required risk warning was not said |
-
-Points add up to a maximum of 100. A call that breaks a Critical rule scores at least 61 (High), even if the agent
-also gave every required warning. The rules ignore customers' questions and sentences that deny the claim
-("this is not a guaranteed return"). A fourth category, off-script product claims, is
-[planned](docs/adr/ADR-011-product-claim-checking.md): no rule detects it today.
-
-The rules were written with these obligations in mind. ESO supports compliance work; it does not replace legal advice.
-
-| Regulator    | Instrument                                  | Topic                                |
-| ------------ | ------------------------------------------- | ------------------------------------ |
-| CNMV (Spain) | Ley 6/2023, Articles 177 and 204 (MiFID II) | Call recording and suitability       |
-| FCA (UK)     | SYSC 10A                                    | Recording of telephone conversations |
-| FTC (USA)    | FTC Act, Section 5                          | Unfair or deceptive acts             |
-| EMA (EU)     | Guidelines on promotional communications    | Promotion of medicines               |
-
-## Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Call audio] -.->|not connected yet| B[Ingestion<br/>15 s chunks]
-    B --> K[(Kafka)]
-    K --> S[Speech to text<br/>+ speaker separation]
-    subgraph DAG[Airflow, after the call ends]
-        S --> R[Redaction]
-        R --> N[Rules]
-        N --> L[Claude score]
-    end
-    L --> P[(PostgreSQL<br/>TimescaleDB)]
-    L --> K2[(Kafka<br/>scores and events)]
-    K2 --> API[API]
-    P --> API
-    API <-->|WebSocket + REST| W[Dashboard]
-    P --> D[dbt reports]
+    A[Finished<br/>sales call] --> B[Transcript with<br/>agent and customer]
+    B --> P[Personal data<br/>removed]
+    P --> C[Written rules find<br/>risky phrases]
+    C --> D[Claude reads<br/>the context]
+    D --> E[Risk score:<br/>the higher of the two]
+    E --> F[Supervisor<br/>reviews and acts]
+    E --> G[Compliance<br/>review and report]
 ```
 
-| Decision                                | Reason                                                    | Record                                                    |
-| --------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| Self-hosted Whisper by default          | Call audio stays in-house. Azure is an option             | [ADR-001](docs/adr/ADR-001-stt-provider.md)               |
-| Versioned prompts                       | A past score can be traced to the prompt that produced it | [ADR-002](docs/adr/ADR-002-llm-prompt-versioning.md)      |
-| dbt for reports, with a restricted role | Reports are tested, and cannot read transcripts           | [ADR-003](docs/adr/ADR-003-dbt-reporting-layer.md)        |
-| Rules look at who speaks and at denials | Matching phrases alone flagged compliant sentences        | [ADR-005](docs/adr/ADR-005-context-aware-rules.md)        |
-| Random call reviews                     | Flags show only wrong alerts, never missed violations     | [ADR-006](docs/adr/ADR-006-call-reviews-and-miss-rate.md) |
+If Claude is not available, the call is still scored by the rules. Claude can raise a score, never lower it.
 
-**Where data goes:** with Whisper, audio and full transcripts stay in-house. The agent's redacted lines and the
-detected phrases go to the Claude API. With Azure speech-to-text, call audio also goes to Microsoft.
+## Quick start
 
-## Measured results
-
-| Measure                                                | Result                         | Source                                  |
-| ------------------------------------------------------ | ------------------------------ | --------------------------------------- |
-| Compliant sentences wrongly flagged                    | 0 of 8 (8 of 8 before ADR-005) | Probe of the rules alone, December 2026 |
-| Customer questions wrongly flagged                     | 0 of 2 (2 of 2 before ADR-005) | Same probe                              |
-| **Reworded violations detected**                       | **0 of 10**                    | Same probe                              |
-| Attempts to hide a violation behind a denial, detected | 18 of 18                       | Unit tests                              |
-| Mis-selling scripts scoring 86 or more                 | 5 of 5                         | Regression tests                        |
-
-Read these with their limits:
-
-- The probe sentences were used to write the rules, so they show that known mistakes stay fixed. They are not an accuracy figure.
-- The rules alone miss violations said in other words. The language model may catch some, but how many has not been measured.
-- There is no miss rate on real calls. It needs the call reviews, which have not started.
-- **There is no reliable speed figure.** The May 2026 [load test](docs/performance/bottleneck-report.md) reports 4.2 s from score to dashboard, but the address it sent scores to did not work in the code of that date. It also skipped speech-to-text and the language model. It must be repeated.
-
-## Run it
-
-Running ESO needs the author's written approval ([LICENSE](LICENSE)).
-
-You need Docker Desktop. No accounts or keys are required for the demo.
+You need Docker. No account or key is required for the demo. Running ESO needs the author's written approval ([LICENSE](LICENSE)).
 
 ```bash
 git clone https://github.com/OctavioPB/Ethical_Sales_Oracle.git
@@ -167,78 +69,52 @@ cd Ethical_Sales_Oracle
 docker compose up -d
 ```
 
-Open **http://localhost:5173** and select **Try demo**. You get nine sample calls and the supervisor role.
-The first start takes a few minutes while Docker downloads the images.
+Open `http://localhost:5173` and click **Try demo** to see nine synthetic banking calls. The first start takes a few minutes. For Airflow, monitoring and settings, see [Setup](docs/SETUP.md).
 
-Set-up for development, Airflow, monitoring, reports and settings are in
-[LOCAL_DEVELOPMENT.md](docs/operations/LOCAL_DEVELOPMENT.md).
+## Built with
 
-## Tests
+Node.js · TypeScript · React · Python · Apache Kafka · Apache Airflow · Whisper · spaCy · Claude · PostgreSQL with TimescaleDB · dbt
 
-```bash
-pnpm lint && pnpm format:check
-pnpm test                          # API, dashboard and ingestion
-pytest tests/unit/ tests/regression/ tests/integration/
-```
+## Status and limits
 
-[CI](.github/workflows/ci.yml) runs these on every pull request, and also tests the SQL against a real database,
-builds the dbt models and the Airflow image, and validates the Kubernetes files. The
-[security workflow](.github/workflows/security.yml) scans for secrets, vulnerable dependencies and unsafe code.
-Browser tests are skipped until a staging environment is configured.
+- Prototype, shown with synthetic calls. It has not been used on real calls.
+- **Not live and not connected to a phone system.** Calls are scored after they end, and nothing starts the pipeline by itself yet.
+- **The rules miss violations said in other words:** 0 of 10 were detected in a small test. Claude may catch some; how many has not been measured. See the [results](docs/ARCHITECTURE.md#measured-results).
+- Compliance has not yet approved the wording of the rules or the minimum score of 61.
+- Every supervisor can see every call, and redaction can miss unusual names and addresses.
+- The **Reports** page is empty, and the preferences on the **Settings** page have no effect yet.
+- The Kubernetes files are [not ready to deploy](docs/DEPLOYMENT.md#before-you-can-deploy).
+- It supports a compliance team and does not replace one. It is not legal advice, and no regulator has certified it.
+- Recording and analyzing calls requires a legal basis and notice to participants in most countries.
 
 ## Documentation
 
-The full index is in [docs/README.md](docs/README.md). To change the code, start with [CONTRIBUTING.md](CONTRIBUTING.md).
+| Document                             | What you will find                                                                                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [User guide](docs/USAGE.md)          | Regulatory context, roles and daily workflow                                                                                                                                       |
+| Onboarding                           | [Supervisors](docs/onboarding-supervisor.md) · [Compliance officers](docs/onboarding-compliance.md)                                                                                |
+| [Setup](docs/SETUP.md)               | Demo, local development and configuration                                                                                                                                          |
+| [Architecture](docs/ARCHITECTURE.md) | Pipeline, rules, measured results, structure and targets                                                                                                                           |
+| [Development](docs/DEVELOPMENT.md)   | Running the tests · [Contributing](CONTRIBUTING.md)                                                                                                                                |
+| [Deployment](docs/DEPLOYMENT.md)     | Kubernetes files, and what is missing to use them                                                                                                                                  |
+| Operations                           | [Incident response](docs/runbook/incident-response.md) · [Post-launch review](docs/post-launch/review-template.md) · [Load test](docs/performance/bottleneck-report.md)            |
+| Security and privacy                 | [OWASP review](docs/security/owasp-review.md) · [Role matrix](docs/security/rbac-matrix.md) · [CI checks](docs/security/CI_CHECKS.md) · [GDPR review](docs/privacy/gdpr-review.md) |
+| Decisions                            | [Roadmap](docs/adr/ADR-004-detection-roadmap.md) · [All 17 decision records](docs/README.md#architecture-decisions)                                                                |
+| Research                             | [Techniques and sources](docs/RESEARCH.md) · Academic review in [English](docs/research/thesis/Thesis.pdf) and [Spanish](docs/research/thesis/Thesis-esp.pdf)                      |
+| Project planning                     | [Brand guide](planning/BRAND.md) · [Project rules](planning/CLAUDE.md) · [Sprint plan](planning/PLAN.md)                                                                           |
 
-| Document                                                  | What it is                                                                                              |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [Local development](docs/operations/LOCAL_DEVELOPMENT.md) | Set-up, optional services, settings, common commands                                                    |
-| [Deployment](docs/operations/DEPLOYMENT.md)               | Kubernetes files, and what is missing to use them                                                       |
-| [Supervisor guide](docs/onboarding-supervisor.md)         | How to use the dashboard                                                                                |
-| [Compliance guide](docs/onboarding-compliance.md)         | Reviewing calls, reports, retention                                                                     |
-| [Roadmap](docs/adr/ADR-004-detection-roadmap.md)          | Order and release gates of the planned features                                                         |
-| [Academic review](docs/research/thesis/Thesis.pdf)        | Design, evidence, limits and value, in 20 pages. Also [in Spanish](docs/research/thesis/Thesis-esp.pdf) |
-| [Research](docs/RESEARCH.md)                              | The techniques behind the roadmap, with sources                                                         |
-| [GDPR review](docs/privacy/gdpr-review.md)                | Data inventory, redaction, retention, open points                                                       |
-
-## Repository map
-
-```text
-api/                 Express + Socket.io: calls, reviews, feedback
-dashboard/           React web app
-services/
-  ingestion/         Cuts audio into chunks and sends them to Kafka
-  stt/               Speech to text (Whisper or Azure)
-  diarization/       Separates agent and customer
-  nlp-engine/        Redaction, rules (rules/), prompts (prompts/), model score
-  risk-scorer/       Final score and publishing
-  shared/            Database, logging, retention, review sampling
-analytics/           dbt reporting models
-infra/               Airflow, PostgreSQL scripts, Kafka, Kubernetes, monitoring, Vault
-tests/               Unit, regression, integration, database, browser and load tests
-docs/                Documentation
-planning/            Brand guide, project rules, sprint plan
-```
-
-## Known limits
-
-- **Not live.** A call is scored after it ends. The target of 8 seconds after a phrase is spoken is a goal, not a result. [ADR-007](docs/adr/ADR-007-live-scoring-path.md) plans the live path.
-- **No phone system connection.** The ingestion service does not receive audio yet, and nothing in this repository starts the pipeline when a call ends.
-- **Supervisor actions are only recorded.** **Alert agent** and **Pause call** appear in the log and on other dashboards. Nothing reaches the agent.
-- **Reports are unfinished.** The **Reports** page is empty. A call's report can only be exported as JSON, not PDF.
-- **The minimum score for Critical rules is provisional.** Compliance has not confirmed the value of 61.
-- **No limit by desk.** Every supervisor can see every call.
-- **Speakers can be swapped.** ESO assumes that the first person to speak is the agent.
-- **Azure speech-to-text works in US English only.**
-- **Redaction is not perfect.** Unusual names, spelled-out details and postal addresses can get through.
-- **Not ready to deploy.** Most of the images that the Kubernetes files name cannot be built from this repository. See [Deployment](docs/operations/DEPLOYMENT.md#before-you-can-deploy).
-
-## Author
-
-Octavio Pérez Bravo ([@OctavioPB](https://github.com/OctavioPB))
+The full index is in [docs/README.md](docs/README.md).
 
 ## License
 
-Proprietary, all rights reserved ([LICENSE](LICENSE)). Any use of the application and any copy of the
-code, in whole or in part, needs the author's prior written approval. The software is provided as is,
-without warranty, and its output is not legal or compliance advice.
+Proprietary. All rights reserved. See [LICENSE](LICENSE), or contact the repository owner about licensing.
+
+---
+
+<div align="center">
+
+**OPB** · _From Pipeline to Decision_
+
+[Octavio Pérez Bravo](https://github.com/OctavioPB) · Data & AI Strategy Architect
+
+</div>

@@ -1,6 +1,9 @@
-# Local Development
+# Setup and configuration
 
-How to run and change ESO on your own machine. For the two-minute demo, see [Run it](../../README.md#run-it).
+> Technical reference for [Ethical Sales Oracle](../README.md).
+
+How to run and change ESO on your own machine. For the short demo, see [Quick start](../README.md#quick-start).
+Running ESO needs the author's written approval ([LICENSE](../LICENSE)).
 
 ## Prerequisites
 
@@ -139,7 +142,7 @@ export ESO_ANALYTICS_DB_PASSWORD=eso_analytics_dev_secret   # PowerShell: $env:E
 cd analytics && dbt build
 ```
 
-See [ADR-003](../adr/ADR-003-dbt-reporting-layer.md) for scope and privacy rules.
+See [ADR-003](adr/ADR-003-dbt-reporting-layer.md) for scope and privacy rules.
 
 ### 7. Upgrade an existing database
 
@@ -191,7 +194,7 @@ No container restart is needed for source changes. Restart is only needed after 
 
 ## Environment variables
 
-[.env.example](../../.env.example) lists the settings with safe development values. These are the ones the code reads:
+[.env.example](../.env.example) lists the settings with safe development values. These are the ones the code reads:
 
 | Variable                                                                           | Used by       | Notes                                                                                  |
 | ---------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
@@ -221,41 +224,6 @@ supervisor with a fixed token that the API accepts only when `NODE_ENV` is `deve
 pages (**Reviews**, **Reports**) need a real Auth0 account with the `compliance` role, set in the custom claim
 `https://eso.internal/role`.
 
-## Airflow DAGs
+## Next
 
-| DAG                      | Schedule                                   | Purpose                                                                          |
-| ------------------------ | ------------------------------------------ | -------------------------------------------------------------------------------- |
-| `eso_stt_v1`             | Started by hand or through the Airflow API | Transcribes, redacts and scores one finished call                                |
-| `eso_llm_rescore_v1`     | Every 15 minutes                           | Adds the model score to calls scored by rules only                               |
-| `eso_data_retention_v1`  | Daily 02:00 UTC                            | Requests audio deletion after 30 days; anonymises transcripts after 7 years      |
-| `eso_review_sampling_v1` | Daily 02:30 UTC                            | Picks calls for review ([ADR-006](../adr/ADR-006-call-reviews-and-miss-rate.md)) |
-| `eso_analytics_v1`       | Daily 03:00 UTC                            | Builds the dbt reports                                                           |
-
-New DAGs start paused. Turn them on in the Airflow interface.
-
-## Tests
-
-```bash
-# All Node.js tests (API + dashboard unit tests + RBAC audit)
-pnpm test
-
-# Python unit tests (NLP engine, PII redactor, phrase matcher)
-pytest tests/unit/ -v
-
-# Compliance regression (5 mis-selling scripts must score >= 86)
-pytest tests/regression/ -v
-
-# E2E tests (requires running stack)
-pnpm test:e2e
-
-# Load test (requires k6 and a staging environment)
-# Windows (PowerShell)
-k6 run tests/load/k6_load_test.js `
-  --env BASE_URL=http://localhost:3001 `
-  --env SUPERVISOR_TOKEN=<token>
-
-# macOS / Linux
-k6 run tests/load/k6_load_test.js \
-  --env BASE_URL=http://localhost:3001 \
-  --env SUPERVISOR_TOKEN=<token>
-```
+[Running the tests](DEVELOPMENT.md) · [Airflow DAGs](USAGE.md#airflow-dags) · [Deployment](DEPLOYMENT.md)

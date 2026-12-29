@@ -351,8 +351,8 @@ function BusinessView() {
             description="Audio ingestion is Kafka-based. Any telephony system that can publish audio chunks to a Kafka topic is compatible. No proprietary hardware or vendor lock-in on the capture layer."
           />
           <AdvantageRow
-            title="No transcript data leaves the platform"
-            description="All inference runs inside the firm's infrastructure. Call audio and transcripts are never sent to third-party APIs. The LLM endpoint is a self-hosted or VPC-isolated deployment."
+            title="Call audio stays in-house by default"
+            description="With self-hosted Whisper, audio and full transcripts stay on the firm's infrastructure. For LLM scoring, the agent's lines and the detected phrases go to Anthropic's Claude API after automated PII redaction, which can miss personal data. Choosing Azure for speech-to-text sends audio to Microsoft."
           />
         </div>
       </Card>

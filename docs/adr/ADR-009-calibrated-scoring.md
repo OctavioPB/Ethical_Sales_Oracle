@@ -10,6 +10,8 @@
 
 The score adds fixed points per finding (30, 20, 20 or 12) and then takes the higher of that total and the LLM's number. The points were chosen by judgement. Nobody can say what share of violations a threshold of 86 catches, and context can never lower a false alarm.
 
+Since this was written, a call that breaks a Critical rule scores at least 61, whatever else was said. That value was also chosen by judgement and awaits Compliance. The always-Critical list below would replace it.
+
 ## Decision
 
 1. **Combine evidence with logistic regression** over rule findings, classifier probabilities and LLM decisions. Each input's contribution can be shown to the reviewer.

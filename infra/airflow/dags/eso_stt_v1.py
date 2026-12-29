@@ -56,6 +56,7 @@ from llm_scorer import DEFAULT_MODEL, LLMScorer             # nlp-engine
 from prompt_audit_logger import PromptAuditLogger           # nlp-engine
 from risk_event_publisher import RiskEventPublisher         # nlp-engine
 from risk_types import CallRiskScore, LLMScoreResult, RiskEvent  # nlp-engine
+from rule_loader import load_critical_rule_ids              # nlp-engine
 from score_aggregator import ScoreAggregator                # risk-scorer
 from call_score_publisher import CallScorePublisher         # risk-scorer
 from detector_version import detector_version               # risk-scorer
@@ -451,7 +452,9 @@ def eso_stt_v1() -> None:
                     error=str(exc),
                 )
 
-        aggregator = ScoreAggregator()
+        aggregator = ScoreAggregator(
+            critical_rule_ids=load_critical_rule_ids(_Path(_NLP_ENGINE_PATH) / "rules")
+        )
         call_score = aggregator.aggregate(
             risk_events=events,
             llm_result=llm_result,

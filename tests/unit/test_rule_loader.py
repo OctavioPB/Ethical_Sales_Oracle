@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from rule_loader import RuleLoadError, extract_fixtures, load_all_rules
+from rule_loader import RuleLoadError, extract_fixtures, load_all_rules, load_critical_rule_ids
 from risk_types import DisclaimerRuleSet, RuleSet
 
 _RULES_DIR = Path(__file__).parent.parent.parent / "services" / "nlp-engine" / "rules"
@@ -406,3 +406,8 @@ class TestContextPatterns:
     def test_applies_when_is_optional(self, tmp_path: Path) -> None:
         self._write(tmp_path, "missing_disclaimers.yaml", "MISSING_DISCLAIMER", "MD-001")
         assert load_all_rules(tmp_path)[1][0].rules[0].applies_when is None
+
+
+def test_critical_rule_ids() -> None:
+    """These rules give a call its minimum score, so a change here must be deliberate."""
+    assert load_critical_rule_ids(_RULES_DIR) == {"PP-001", "PP-002", "PP-003"}

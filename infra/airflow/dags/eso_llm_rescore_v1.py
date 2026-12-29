@@ -68,6 +68,7 @@ def eso_llm_rescore_v1() -> None:
         from llm_rescorer import rescore_calls
         from llm_scorer import DEFAULT_MODEL, LLMScorer
         from prompt_audit_logger import PromptAuditLogger
+        from rule_loader import load_critical_rule_ids
         from score_aggregator import ScoreAggregator
         from services.shared.logger import StructuredLogger
 
@@ -93,7 +94,9 @@ def eso_llm_rescore_v1() -> None:
                     prompt_version=prompt_version,
                 ),
                 audit_logger=PromptAuditLogger(database_url=db_url),
-                aggregator=ScoreAggregator(),
+                aggregator=ScoreAggregator(
+                    critical_rule_ids=load_critical_rule_ids(_SERVICES / "nlp-engine" / "rules")
+                ),
                 publisher=publisher,
                 version=detector_version(
                     _SERVICES / "nlp-engine", prompt_version, model, spacy_model, spanish_model

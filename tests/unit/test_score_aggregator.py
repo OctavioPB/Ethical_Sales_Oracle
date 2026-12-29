@@ -5,6 +5,7 @@ Acceptance criteria:
   - Final score = max(deterministic, llm_score)
   - Deterministic score uses correct category weights (PP=30, PT=20, MD=12)
   - Deterministic score capped at 100
+  - A Critical rule gives at least CRITICAL_RULE_MINIMUM_SCORE, and never lowers a score
   - Empty risk_events: deterministic=0, final=llm_score
   - risk_level property correct for all four bands (LOW/MEDIUM/HIGH/CRITICAL)
   - to_dict() returns camelCase keys with all expected fields
@@ -18,7 +19,7 @@ from datetime import datetime, timezone
 import pytest
 
 from risk_types import CallRiskScore, LLMScoreResult, RiskEvent
-from score_aggregator import ScoreAggregator
+from score_aggregator import CRITICAL_RULE_MINIMUM_SCORE, ScoreAggregator
 
 _FIXED_TS = datetime(2026, 5, 15, 9, 0, 0, tzinfo=timezone.utc)
 
@@ -50,7 +51,8 @@ def _make_llm(score: int) -> LLMScoreResult:
 
 @pytest.fixture
 def aggregator() -> ScoreAggregator:
-    return ScoreAggregator()
+    """Without Critical rules, so that these tests see the plain category weights."""
+    return ScoreAggregator(critical_rule_ids=())
 
 
 # ── Deterministic score weights ───────────────────────────────────────────────
@@ -218,3 +220,34 @@ class TestToDict:
         assert score_dict["deterministicScore"] == 50
         assert score_dict["llmScore"] == 88
         assert score_dict["eventCount"] == 2
+
+
+# ── Minimum score for Critical rules ─────────────────────────────────────────
+
+
+class TestCriticalRuleMinimum:
+    @pytest.fixture
+    def with_critical(self) -> ScoreAggregator:
+        return ScoreAggregator(critical_rule_ids={"PP-001"})
+
+    def test_minimum_is_in_the_high_band(self, with_critical: ScoreAggregator) -> None:
+        result = with_critical.aggregate([_make_event("PROHIBITED_PROMISE")], None, call_id="c")
+        assert result.score == result.deterministic_score == CRITICAL_RULE_MINIMUM_SCORE == 61
+        assert result.risk_level == "HIGH"
+
+    def test_low_llm_score_cannot_go_below_it(self, with_critical: ScoreAggregator) -> None:
+        events = [_make_event("PROHIBITED_PROMISE")]
+        assert with_critical.aggregate(events, _make_llm(5), call_id="c").score == 61
+
+    def test_other_rules_have_no_minimum(self, with_critical: ScoreAggregator) -> None:
+        events = [_make_event("PROHIBITED_PROMISE", rule_id="PP-004")]
+        assert with_critical.aggregate(events, None, call_id="c").score == 30
+
+    def test_does_not_lower_or_add_to_a_higher_total(self, with_critical: ScoreAggregator) -> None:
+        events = [_make_event("PROHIBITED_PROMISE")]
+        events += [_make_event("MISSING_DISCLAIMER", rule_id=f"MD-00{i}") for i in range(1, 5)]
+        assert with_critical.aggregate(events, None, call_id="c").score == 78
+
+    def test_higher_llm_score_wins(self, with_critical: ScoreAggregator) -> None:
+        events = [_make_event("PROHIBITED_PROMISE")]
+        assert with_critical.aggregate(events, _make_llm(90), call_id="c").score == 90

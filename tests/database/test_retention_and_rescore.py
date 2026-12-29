@@ -197,7 +197,7 @@ class _Fakes:
 
 
 def _rescore(conn: Any, fakes: _Fakes) -> Any:
-    return rescore_calls(conn, fakes, fakes, ScoreAggregator(), fakes, version="ver")
+    return rescore_calls(conn, fakes, fakes, ScoreAggregator({"PP-001"}), fakes, version="ver")
 
 
 class TestRescore:
@@ -208,7 +208,7 @@ class TestRescore:
         assert _rescore(conn, fakes).rescored == 1
         assert [step for step, _ in fakes.steps] == ["audit", "publish"]
         score = fakes.steps[1][1]
-        assert (score.score, score.deterministic_score, score.llm_score) == (90, 30, 90)
+        assert (score.score, score.deterministic_score, score.llm_score) == (90, 61, 90)
         assert (score.event_count, score.detector_version) == (1, "ver")
 
     def test_stops_while_the_llm_is_down(self, conn: Any) -> None:

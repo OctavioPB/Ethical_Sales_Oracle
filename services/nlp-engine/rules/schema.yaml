@@ -26,7 +26,8 @@
 #   - rule_id: PP-001              # MUST be globally unique; never reuse a retired ID
 #     description: >
 #       Human-readable description for the Compliance Officer dashboard.
-#     severity: CRITICAL           # HIGH | CRITICAL
+#     severity: CRITICAL           # HIGH | CRITICAL. A CRITICAL rule that fires gives the
+#                                  # call a score of at least 61 (score_aggregator.py)
 #     enabled: true
 #     phrases:
 #       - text: "guaranteed return"        # phrase to match (case-insensitive by default)

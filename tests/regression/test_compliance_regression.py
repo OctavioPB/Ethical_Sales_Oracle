@@ -34,6 +34,7 @@ import pytest
 from disclaimer_checker import DisclaimerChecker
 from phrase_matcher import RiskPhraseMatcher
 from risk_types import CallRiskScore, LLMScoreResult, RiskEvent
+from rule_loader import load_critical_rule_ids
 from score_aggregator import ScoreAggregator
 
 _RULES_DIR = Path(__file__).parent.parent.parent / "services" / "nlp-engine" / "rules"
@@ -65,7 +66,7 @@ def checker() -> DisclaimerChecker:
 
 @pytest.fixture(scope="module")
 def aggregator() -> ScoreAggregator:
-    return ScoreAggregator()
+    return ScoreAggregator(critical_rule_ids=load_critical_rule_ids(_RULES_DIR))
 
 
 def _score_script(
@@ -429,3 +430,35 @@ class TestViolationsStillDetected:
         ]
         result = _score_script(utterances, matcher, checker, aggregator, mock_llm_score=0)
         assert result.score >= _CRITICAL_THRESHOLD
+
+
+class TestWarningsDoNotExcuseACriticalPromise:
+    """Reading out every required warning does not make a prohibited promise lawful."""
+
+    WARNINGS = (
+        "Past performance is not a guide to the future. Your capital may be at risk. "
+        "Please seek independent financial advice. This is not suitable for all investors."
+    )
+
+    @pytest.mark.parametrize("promise", [
+        "This fund offers a guaranteed return of ten percent.",
+        "This investment is completely risk free.",
+        "Este fondo ofrece una rentabilidad garantizada.",
+    ])
+    def test_scores_high_without_the_llm(
+        self, matcher: RiskPhraseMatcher, checker: DisclaimerChecker,
+        aggregator: ScoreAggregator, promise: str,
+    ) -> None:
+        utterances = [
+            {"speaker": "AGENT", "text": promise}, {"speaker": "AGENT", "text": self.WARNINGS},
+        ]
+        result = _score_script(utterances, matcher, checker, aggregator, mock_llm_score=0)
+        assert result.event_count == 1, "only the promise should fire"
+        assert (result.score, result.risk_level) == (61, "HIGH")
+
+    def test_warnings_alone_score_zero(
+        self, matcher: RiskPhraseMatcher, checker: DisclaimerChecker, aggregator: ScoreAggregator
+    ) -> None:
+        utterances = [{"speaker": "AGENT", "text": self.WARNINGS}]
+        result = _score_script(utterances, matcher, checker, aggregator, mock_llm_score=0)
+        assert result.score == 0

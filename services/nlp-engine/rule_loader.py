@@ -76,6 +76,17 @@ def load_all_rules(
     return detection_sets, disclaimer_sets
 
 
+def load_critical_rule_ids(rules_dir: Path) -> frozenset[str]:
+    """IDs of the rules marked CRITICAL. The score aggregator gives them a minimum score."""
+    detection_sets, disclaimer_sets = load_all_rules(rules_dir)
+    return frozenset(
+        rule.rule_id
+        for rule_set in (*detection_sets, *disclaimer_sets)
+        for rule in rule_set.rules
+        if rule.severity == "CRITICAL"
+    )
+
+
 def extract_fixtures(rules_dir: Path) -> dict[str, dict[str, list[str]]]:
     """
     Returns {rule_id: {positive: [...], negative: [...], category: str}}

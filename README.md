@@ -93,7 +93,8 @@ Twelve rules, in English and Spanish. The wording still needs Compliance approva
 | Pressure tactics    | `PT-001`–`004` | High                       | 20                 | False urgency or scarcity            |
 | Missing disclaimers | `MD-001`–`004` | High                       | 12                 | A required risk warning was not said |
 
-Points add up to a maximum of 100. The rules ignore customers' questions and sentences that deny the claim
+Points add up to a maximum of 100. A call that breaks a Critical rule scores at least 61 (High), even if the agent
+also gave every required warning. The rules ignore customers' questions and sentences that deny the claim
 ("this is not a guaranteed return"). A fourth category, off-script product claims, is
 [planned](docs/adr/ADR-011-product-claim-checking.md): no rule detects it today.
 
@@ -225,7 +226,7 @@ planning/            Brand guide, project rules, sprint plan
 - **No phone system connection.** The ingestion service does not receive audio yet, and nothing in this repository starts the pipeline when a call ends.
 - **Supervisor actions are only recorded.** **Alert agent** and **Pause call** appear in the log and on other dashboards. Nothing reaches the agent.
 - **Reports are unfinished.** The **Reports** page is empty, and the **Export report** button on a call opens a protected address without signing in, so it is refused. The API endpoint itself works.
-- **A guaranteed return can score Low.** If the agent also reads out all four warnings, the rules give 30 points. The phrase still appears as an alert, and the language model may raise the score.
+- **The minimum score for Critical rules is provisional.** Compliance has not confirmed the value of 61.
 - **No limit by desk.** Every supervisor can see every call.
 - **Speakers can be swapped.** ESO assumes that the first person to speak is the agent.
 - **Azure speech-to-text works in US English only.**

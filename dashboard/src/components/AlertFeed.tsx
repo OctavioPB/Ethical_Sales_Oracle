@@ -116,7 +116,7 @@ interface AlertFeedProps {
 }
 
 /**
- * Scrolling live alert feed — shows the most recent CRITICAL and HIGH events.
+ * Scrolling alert feed — shows the most recent rule matches, whatever the call's score.
  * New items are prepended. aria-live="polite" announces additions to screen readers.
  */
 export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
@@ -145,7 +145,7 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
             color: 'var(--dark)',
           }}
         >
-          Live <em style={{ fontStyle: 'italic' }}>alerts</em>
+          Recent <em style={{ fontStyle: 'italic' }}>alerts</em>
         </h2>
       </div>
 
@@ -155,7 +155,7 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
           aria-live="polite"
           style={{ fontFamily: 'var(--fb)', fontSize: 13, color: 'var(--mid)', padding: '24px 0' }}
         >
-          No alerts yet. Monitoring active calls.
+          No alerts yet. Alerts appear once a call has been processed.
         </p>
       ) : (
         <div
@@ -171,7 +171,7 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
             ref={listRef}
             role="feed"
             aria-live="polite"
-            aria-label="Live risk alert feed"
+            aria-label="Recent risk alerts"
             aria-relevant="additions"
             style={{
               listStyle: 'none',

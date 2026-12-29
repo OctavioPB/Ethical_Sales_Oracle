@@ -1,7 +1,7 @@
 /**
  * Sprint 6 E2E acceptance tests.
  *
- * Scenario: Supervisor logs in, sees the live risk heatmap, opens a CRITICAL
+ * Scenario: Supervisor logs in, sees the call risk heatmap, opens a CRITICAL
  * call, verifies the annotated transcript loads with at least one highlighted
  * risk phrase, and triggers an intervention.
  *
@@ -68,14 +68,14 @@ test.describe('Sprint 6 — Call Detail & Intervention', () => {
 
   test('supervisor sees live heatmap after login', async ({ page }) => {
     // The heatmap section heading should be visible within 5s of page load
-    await expect(page.getByRole('heading', { name: /live risk heatmap/i })).toBeVisible({
+    await expect(page.getByRole('heading', { name: /call risk heatmap/i })).toBeVisible({
       timeout: 5_000,
     });
   });
 
   test('supervisor opens call detail and sees transcript within 5s', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /live risk heatmap/i })).toBeVisible({
+    await expect(page.getByRole('heading', { name: /call risk heatmap/i })).toBeVisible({
       timeout: 5_000,
     });
 
@@ -116,8 +116,8 @@ test.describe('Sprint 6 — Call Detail & Intervention', () => {
       timeout: 5_000,
     });
 
-    // Click the "Alert agent" action button
-    await page.getByRole('button', { name: /alert agent/i }).click();
+    // Click the "Log agent alert" action button
+    await page.getByRole('button', { name: /log agent alert/i }).click();
 
     // Confirmation panel should appear
     await expect(page.getByRole('alertdialog')).toBeVisible();
@@ -133,7 +133,7 @@ test.describe('Sprint 6 — Call Detail & Intervention', () => {
     expect(resp.status()).toBe(201);
 
     // The intervention should now appear in the log
-    await expect(page.getByText(/alert agent/i, { exact: false })).toBeVisible({
+    await expect(page.getByText(/log agent alert/i, { exact: false })).toBeVisible({
       timeout: 3_000,
     });
   });

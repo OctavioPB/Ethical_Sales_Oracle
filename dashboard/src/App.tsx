@@ -95,7 +95,7 @@ function LoginScreen() {
             lineHeight: 1.6,
           }}
         >
-          Real-time compliance monitoring for sales teams.
+          Compliance monitoring for sales calls.
           <br />
           Sign in with your corporate account to continue.
         </p>

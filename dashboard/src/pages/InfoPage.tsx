@@ -156,10 +156,9 @@ function BusinessView() {
         <Body>
           Financial services firms operate under strict conduct obligations — MiFID II, FCA COBS,
           SEC Regulation Best Interest — that require agents to present products accurately, avoid
-          pressure tactics, and not make unsubstantiated return claims. In practice, compliance
-          teams manually review fewer than 5% of calls. Violations are discovered weeks after they
-          occur, fines arrive before remediation is possible, and the agent has already moved on to
-          the next hundred conversations.
+          pressure tactics, and not make unsubstantiated return claims. When compliance teams can
+          listen to only a sample of calls, violations in the rest go unseen, and those that are
+          found are often found late.
         </Body>
 
         <div
@@ -170,10 +169,10 @@ function BusinessView() {
             marginTop: 24,
           }}
         >
-          <PainPointIcon icon="📋" label="&lt;5% of calls reviewed manually" />
-          <PainPointIcon icon="⏱" label="Violations found weeks after the call" />
-          <PainPointIcon icon="💸" label="Reactive fines, not preventive action" />
-          <PainPointIcon icon="📞" label="No visibility during the live call" />
+          <PainPointIcon icon="📋" label="Only a sample of calls reviewed by hand" />
+          <PainPointIcon icon="⏱" label="Violations found late" />
+          <PainPointIcon icon="💸" label="Action only after the harm is done" />
+          <PainPointIcon icon="❓" label="No measure of what was missed" />
         </div>
       </Card>
 
@@ -181,17 +180,16 @@ function BusinessView() {
       <Card>
         <SectionLabel>How It Works</SectionLabel>
         <H2>
-          Every call is scored in <em style={{ fontStyle: 'italic' }}>real time</em>, not after the
-          fact
+          Calls are scored <em style={{ fontStyle: 'italic' }}>after they end</em>, not while they
+          happen
         </H2>
         <Body>
-          Audio is transcribed as it streams. A deterministic rule engine checks each utterance for
-          known-bad phrase patterns — guaranteed return claims, artificial urgency, misleading past
-          performance statements — and flags them immediately. A large language model then scores
-          the full conversation in context, weighing severity, speaker intent, and customer
-          response. Risk alerts appear on the supervisor dashboard within two seconds of the
-          triggering phrase. Supervisors can send an alert to the agent, pause the call for
-          coaching, or log a compliance note — all without leaving the interface.
+          Once a call has ended, ESO transcribes the audio, separates the speakers and removes
+          personal data. A rule engine then checks the transcript for prohibited promises, pressure
+          tactics and missing disclaimers. A language model reads what the agent said, with the rule
+          matches, and gives its own score. The final score is the higher of the two. Supervisors
+          can log an agent alert, a pause request or a note. ESO does not contact the agent or
+          control the call.
         </Body>
 
         {/* Workflow steps */}
@@ -206,11 +204,11 @@ function BusinessView() {
           }}
         >
           {[
-            { step: '1', label: 'Audio capture', sub: 'Agent call is chunked as it streams' },
-            { step: '2', label: 'Transcription', sub: 'Whisper STT with speaker diarization' },
-            { step: '3', label: 'Rule engine', sub: 'Phrase matching against 40+ rules' },
-            { step: '4', label: 'LLM scoring', sub: 'Claude scores risk in full context' },
-            { step: '5', label: 'Live alert', sub: 'Supervisor sees it in under 2 s' },
+            { step: '1', label: 'Audio capture', sub: 'Phone system not connected yet' },
+            { step: '2', label: 'Transcription', sub: 'After the call, with speaker labels' },
+            { step: '3', label: 'Rule engine', sub: '12 rules in English and Spanish' },
+            { step: '4', label: 'LLM scoring', sub: 'Claude reads what the agent said' },
+            { step: '5', label: 'Dashboard', sub: 'Score and alerts appear' },
           ].map((item, i, arr) => (
             <div
               key={item.step}
@@ -280,7 +278,7 @@ function BusinessView() {
               bg: 'rgba(0,51,102,0.05)',
               border: 'rgba(0,51,102,0.15)',
               description:
-                'Monitors live calls on the risk heatmap. Receives push alerts when risk exceeds threshold. Can intervene — alert the agent, pause the call, or attach a coaching note.',
+                'Sees scored calls on the risk heatmap and rule matches in the alert feed. Can log an agent alert, a pause request or a note, and flag false positives. Sees the calls of every desk.',
             },
             {
               role: 'Compliance',
@@ -288,7 +286,7 @@ function BusinessView() {
               bg: 'rgba(107,33,168,0.05)',
               border: 'rgba(107,33,168,0.15)',
               description:
-                'Reviews call transcripts with annotated risk events. Exports audit reports for regulatory review. Has read access to LLM rationale and prompt version for each scoring decision.',
+                'Reads transcripts with the flagged phrases and the LLM rationale. Exports the report of a call as JSON. Reviews calls picked by ESO, most of them at random, to measure what the system misses.',
             },
             {
               role: 'Agent',
@@ -296,7 +294,7 @@ function BusinessView() {
               bg: 'rgba(3,105,161,0.05)',
               border: 'rgba(3,105,161,0.15)',
               description:
-                'Receives in-call alerts from supervisors when a compliance issue is detected. Does not have access to the supervisor dashboard or scoring details.',
+                'The person whose calls are scored. Has no access to the dashboard and receives no messages from ESO, so supervisors must contact agents directly.',
             },
           ].map((r) => (
             <div
@@ -335,20 +333,20 @@ function BusinessView() {
         <H2>What differentiates this approach</H2>
         <div style={{ marginTop: 8 }}>
           <AdvantageRow
-            title="Detection during the call, not after"
-            description="Most compliance tools operate on recordings. ESO acts on the live audio stream, giving supervisors a window to intervene before the call ends and before harm is done."
+            title="A measure of what the system misses"
+            description="Each night ESO picks calls for people to review, most of them at random. Their verdicts are used to estimate how many violations went undetected, which alerts alone cannot show."
           />
           <AdvantageRow
             title="Hybrid scoring — deterministic + probabilistic"
-            description="Rule-based phrase matching catches known violations with zero latency and full explainability. LLM scoring adds contextual judgment: the same phrase in a different framing may not be a violation, and the model accounts for that."
+            description="Rules catch known phrases, and each match can be traced to a written rule. The LLM can raise the score when it finds a problem that the rules do not cover. It can never lower the score that the rules give."
           />
           <AdvantageRow
             title="Full audit trail per call"
-            description="Every scoring decision records the prompt hash, model version, LLM rationale, and all rule matches. Regulators can reconstruct exactly why a call was flagged, which model version scored it, and what the supervisor did with the alert."
+            description="Each score is stored with its rule matches and the version of the rules, prompt and models that produced it. When the LLM was used, its rationale and hashes of the prompt and response are kept too. Supervisor actions are logged."
           />
           <AdvantageRow
-            title="Works with existing telephony"
-            description="Audio ingestion is Kafka-based. Any telephony system that can publish audio chunks to a Kafka topic is compatible. No proprietary hardware or vendor lock-in on the capture layer."
+            title="Open audio interface"
+            description="ESO reads audio chunks from a Kafka topic, so it is not tied to one phone system. The adapter that connects a phone system is not included and has to be built."
           />
           <AdvantageRow
             title="Call audio stays in-house by default"
@@ -480,7 +478,7 @@ function PipelineDiagram() {
     <svg
       viewBox="0 0 860 320"
       style={{ width: '100%', height: 'auto', display: 'block' }}
-      aria-label="OPB data pipeline diagram"
+      aria-label="Data pipeline diagram"
       role="img"
     >
       {/* Background */}
@@ -549,9 +547,9 @@ function PipelineDiagram() {
       </text>
 
       {/* Row 1 — Capture */}
-      {box(60, 18, 110, 30, 'Telephony', 'call audio', 'rgba(0,51,102,0.12)')}
+      {box(60, 18, 110, 30, 'Telephony', 'not connected', 'rgba(0,51,102,0.12)')}
       {arrow(170, 33, 210, 33)}
-      {box(210, 18, 110, 30, 'Ingestion Svc', 'Node.js + Kafka', 'rgba(0,51,102,0.18)')}
+      {box(210, 18, 110, 30, 'Ingestion Svc', 'no audio input yet', 'rgba(0,51,102,0.18)')}
       {arrow(320, 33, 360, 33)}
       {box(360, 18, 100, 30, 'Airflow DAG', 'eso_stt_v1', 'rgba(0,51,102,0.12)')}
       {arrow(460, 33, 500, 33)}
@@ -560,13 +558,13 @@ function PipelineDiagram() {
       {box(640, 18, 110, 30, 'Diarization', 'speaker labels', 'rgba(0,51,102,0.12)')}
 
       {/* Row 2 — Processing */}
-      {box(60, 74, 120, 30, 'Rule Engine', '40+ phrase rules', 'rgba(224,52,72,0.12)')}
+      {box(60, 74, 120, 30, 'Rule Engine', '12 rules', 'rgba(224,52,72,0.12)')}
       {arrow(180, 89, 220, 89)}
-      {box(220, 74, 120, 30, 'Claude Opus', 'claude-opus-4-7', 'rgba(200,152,42,0.2)')}
+      {box(220, 74, 120, 30, 'Claude', 'LLM_MODEL setting', 'rgba(200,152,42,0.2)')}
       {arrow(340, 89, 390, 89, 'risk score')}
       {box(390, 74, 130, 30, 'Score Publisher', 'risk + events', 'rgba(0,51,102,0.18)')}
       {arrow(520, 89, 560, 89)}
-      {box(560, 74, 110, 30, 'Prompt Audit', 'hash + response', 'rgba(107,33,168,0.12)')}
+      {box(560, 74, 110, 30, 'Prompt Audit', 'hashes only', 'rgba(107,33,168,0.12)')}
 
       {/* Row 3 — Kafka */}
       {box(60, 130, 140, 30, 'eso.scores.calls', 'Kafka topic', '#003366', '#ffffff')}
@@ -574,16 +572,10 @@ function PipelineDiagram() {
       {box(380, 130, 140, 30, 'eso.audio.*.desk', 'Kafka topic', '#003366', '#ffffff')}
       {box(540, 130, 140, 30, 'eso.alerts.ops', 'Kafka topic', '#003366', '#ffffff')}
 
-      {/* Arrows from Kafka to persistence */}
-      {arrow(130, 160, 130, 178)}
-      {arrow(290, 160, 290, 178)}
-      {arrow(450, 160, 450, 178)}
-      {arrow(610, 160, 700, 178)}
-
       {/* Row 4 — Persistence */}
       {box(60, 186, 150, 30, 'PostgreSQL', 'calls + utterances', 'rgba(39,185,124,0.15)')}
-      {box(230, 186, 140, 30, 'risk_events', 'TimescaleDB', 'rgba(39,185,124,0.12)')}
-      {box(390, 186, 140, 30, 'llm_prompt_audits', 'immutable log', 'rgba(107,33,168,0.1)')}
+      {box(230, 186, 140, 30, 'risk_events', 'rule matches', 'rgba(39,185,124,0.12)')}
+      {box(390, 186, 140, 30, 'llm_prompt_audits', 'hashes, rationale', 'rgba(107,33,168,0.1)')}
       {box(550, 186, 140, 30, 'interventions', 'supervisor log', 'rgba(0,51,102,0.1)')}
 
       {/* Arrows DB → API */}
@@ -682,14 +674,14 @@ function AuthFlowDiagram() {
 
       {msg(cols[0], cols[1], 55, 'login / redirect')}
       {msg(cols[1], cols[0], 80, 'JWT (access_token)', true)}
-      {msg(cols[0], cols[2], 110, 'GET /api/calls  Authorization: Bearer <JWT>')}
-      {msg(cols[2], cols[1], 135, 'JWKS verify', true)}
-      {msg(cols[2], cols[3], 160, 'SELECT calls JOIN call_risk_scores')}
-      {msg(cols[3], cols[2], 185, '9 rows', true)}
+      {msg(cols[0], cols[2], 110, 'GET /api/calls/:id/detail  Bearer <JWT>')}
+      {msg(cols[2], cols[1], 135, 'fetch public keys (JWKS)')}
+      {msg(cols[2], cols[3], 160, 'SELECT call, transcript, scores')}
+      {msg(cols[3], cols[2], 185, 'rows', true)}
       {msg(cols[2], cols[0], 210, 'JSON response', true)}
       {msg(cols[0], cols[2], 240, 'WS connect  socket.handshake.auth.token')}
       {msg(cols[2], cols[4], 265, 'subscribe  eso.scores.calls')}
-      {msg(cols[4], cols[2], 290, 'push on new score → io.emit(call_updated)', true)}
+      {msg(cols[4], cols[2], 290, 'push on new score → io.emit(callScore)', true)}
     </svg>
   );
 }
@@ -705,37 +697,37 @@ function EngineeringView() {
           <TechRow
             layer="Capture"
             tech="Node.js Ingestion Service"
-            role="Accepts audio chunks from telephony via HTTP or gRPC. Produces each chunk as a Kafka message on the eso.audio.*.desk topic. Stateless and horizontally scalable."
+            role="Library that splits audio into 15-second chunks and publishes them to a Kafka topic per desk, eso.audio.{region}.{desk}. The service starts but does not accept audio yet: the phone system connection is not built."
           />
           <TechRow
             layer="Transcription"
             tech="Whisper large-v3 (Airflow)"
-            role="Airflow DAG eso_stt_v1 consumes audio chunks, runs OpenAI Whisper for speech-to-text, applies pyannote speaker diarization, then publishes utterances to the ingestion pipeline. Runs on GPU workers scheduled by Airflow's LocalExecutor."
+            role="The DAG eso_stt_v1 reads the audio of a finished call, transcribes it with Whisper (or Azure), labels the speakers with pyannote, removes personal data and stores the transcript. Nothing in the repository starts the DAG when a call ends."
           />
           <TechRow
             layer="Rule Engine"
             tech="Deterministic matcher"
-            role="Evaluates each utterance against 40+ regex/phrase rules covering guaranteed returns, artificial urgency, misleading past-performance, and scarcity pressure. Produces RiskEvent records synchronously with zero ML latency."
+            role="12 rules in YAML files, in English and Spanish: prohibited promises, pressure tactics and missing disclaimers. They ignore customers' questions and sentences that deny the claim. A call that breaks a Critical rule scores at least 61."
           />
           <TechRow
             layer="LLM Scoring"
-            tech="Claude claude-opus-4-7"
-            role="Receives the full call transcript as context and returns a structured JSON risk score (0–100) plus a natural-language rationale. Every request records the SHA-256 prompt hash and response hash in llm_prompt_audits for auditability."
+            tech="Claude API"
+            role="Receives the agent's lines, after PII redaction, and the rule matches. Returns a score (0–100) and a short rationale. LLM_MODEL sets the model. If the API is unavailable, the rule-only score is published and the LLM score is added later."
           />
           <TechRow
             layer="Messaging"
-            tech="Apache Kafka 7.6 + Zookeeper"
-            role="Four topics carry data through the pipeline: eso.audio.*.desk (raw audio), eso.events.risk (rule matches), eso.scores.calls (final scores), eso.alerts.ops (intervention notifications). Partitioned for parallelism; retention 168 h."
+            tech="Apache Kafka + Zookeeper"
+            role="Carries raw audio (kept 24 hours), rule matches on eso.events.risk and final scores on eso.scores.calls (kept 7 days), pipeline failures on eso.alerts.ops, and audio deletion requests on eso.retention.audio-purge."
           />
           <TechRow
             layer="Persistence"
             tech="PostgreSQL 16 + TimescaleDB"
-            role="Stores calls, utterances, risk_events, call_risk_scores, llm_prompt_audits, and interventions. TimescaleDB extension provides time-series compression and efficient range queries on triggered_at columns. Schema managed via migration files under infra/db."
+            role="Stores calls, transcripts, rule matches, scores, prompt audits, interventions, false-positive flags and call reviews. The call_risk_scores table is a TimescaleDB hypertable. The SQL schema is in infra/docker/postgres/init."
           />
           <TechRow
             layer="API"
             tech="Express + Socket.io (Node.js)"
-            role="REST endpoints for call listing, call detail, and feedback. Socket.io server broadcasts call_updated and alert_created events to connected supervisors in real time. Auth middleware verifies Auth0 JWTs using JWKS. Prometheus metrics exposed on /metrics."
+            role="REST endpoints for calls, reports, interventions, feedback and reviews. Socket.io sends each new score, alert and intervention to every connected dashboard as soon as it is published. Prometheus metrics are exposed on /metrics."
           />
           <TechRow
             layer="Frontend"
@@ -750,12 +742,12 @@ function EngineeringView() {
           <TechRow
             layer="Observability"
             tech="Prometheus + Grafana + Alertmanager"
-            role="API exposes request duration histograms, Kafka consumer lag, and call scoring latency. Grafana dashboard eso-pipeline.json visualises the pipeline SLOs. Alertmanager routes critical-score and consumer-lag alerts to PagerDuty."
+            role="The API exposes request counts and durations, open WebSocket connections, calls in memory and interventions. Scoring time is not measured. Alert rules, a Grafana dashboard and PagerDuty routing are provided as configuration files."
           />
           <TechRow
             layer="Infrastructure"
-            tech="Docker Compose (dev) / Kubernetes (prod)"
-            role="Development stack runs via docker compose up -d with hot-reload bind mounts for api/src and dashboard/src. Production uses Kubernetes with Argo Rollouts for canary deployments and HashiCorp Vault for secret management."
+            tech="Docker Compose (dev) / Kubernetes (draft)"
+            role="Development stack runs via docker compose up -d with hot-reload bind mounts for api/src and dashboard/src. The Kubernetes files are not ready to deploy: most of the images they name cannot be built from the repository. They plan for Argo Rollouts and HashiCorp Vault."
           />
         </div>
       </Card>
@@ -765,10 +757,10 @@ function EngineeringView() {
         <SectionLabel>Data Pipeline</SectionLabel>
         <H2>End-to-end data flow</H2>
         <Body style={{ marginBottom: 20 }}>
-          Audio originates at the telephony layer and flows rightward through transcription, rule
-          evaluation, and LLM scoring before reaching Kafka topics. Each downstream consumer —
-          PostgreSQL writer, API server, Socket.io broadcaster — reads from the relevant topic
-          independently. Arrows across lane boundaries show where data crosses system boundaries.
+          After a call ends, its audio goes through transcription, rule evaluation and LLM scoring.
+          The pipeline writes the results both to PostgreSQL and to Kafka. The API reads new scores
+          and alerts from Kafka, and call details from PostgreSQL. The two boxes marked as not
+          connected show the part that is still to be built.
         </Body>
         <PipelineDiagram />
       </Card>
@@ -781,7 +773,7 @@ function EngineeringView() {
           The browser exchanges credentials with Auth0 and receives a short-lived JWT. Every
           subsequent REST call and the WebSocket handshake carry that token in the Authorization
           header or socket handshake auth object. The API verifies the signature against Auth0's
-          JWKS endpoint on each request — no server-side session state is maintained.
+          public keys on each request and keeps no session state.
         </Body>
         <AuthFlowDiagram />
       </Card>
@@ -792,28 +784,28 @@ function EngineeringView() {
         <H2>Architecture trade-offs</H2>
         <div style={{ marginTop: 8 }}>
           <AdvantageRow
-            title="Kafka for all inter-service communication"
-            description="Kafka decouples producers and consumers: the ingestion service does not need to know about the scoring service, and adding a new consumer (e.g. a real-time archiver) requires no changes to existing services. The cost is operational complexity — Zookeeper dependency and topic management. Acceptable at this scale because Kafka's replay capability is essential for reprocessing calls after rule updates."
+            title="Kafka between the pipeline and the dashboard"
+            description="Kafka carries audio into the pipeline, and scores and alerts out of it. A new consumer can be added without changing the existing services. The cost is more to operate: Zookeeper and topic management. Inside the pipeline, Airflow passes data between the steps."
           />
           <AdvantageRow
             title="Hybrid deterministic + LLM scoring"
-            description="Running Claude on every utterance would introduce 1–3 seconds of latency per sentence and cost roughly $0.015 per minute of call. Instead, the rule engine provides sub-100ms first detection; the LLM runs once per call at the end to produce a holistic score and rationale. The deterministic layer handles known phrases; the LLM handles novel formulations and context."
+            description="Calling Claude for every sentence would add cost and delay, so it runs once per call. The rules handle known phrases and work without the LLM. The LLM can pick up wording that the rules do not list. How well it does so on real calls has not been measured."
           />
           <AdvantageRow
             title="In-memory call store on the API"
-            description="Active calls are held in a JavaScript Map on the API process. This gives the dashboard sub-millisecond read latency and removes a database round-trip from the hot WebSocket broadcast path. The store is seeded from PostgreSQL on startup and is intentionally ephemeral — it does not survive process restart, which is acceptable because the dashboard is a live monitoring tool, not a historical record."
+            description="The API keeps the 500 most recent scores in memory, so the heatmap needs no database query. The list is lost when the API restarts and is not reloaded from PostgreSQL: the heatmap then stays empty until new calls are scored. Older calls remain in the database."
           />
           <AdvantageRow
             title="No router library in the frontend"
-            description="The dashboard has four pages and no deep-link requirement. React Router or TanStack Router would add ~50 kB to the bundle and introduce URL-management concerns (back button, bookmarking) that aren't needed for an internal operations tool. A single Page state variable covers all navigation without the surface area."
+            description="The dashboard has few pages, so a single state variable covers navigation. The cost is that pages have no address of their own: they cannot be bookmarked, and the browser's Back button does not move between them."
           />
           <AdvantageRow
             title="Prompt hash logging in llm_prompt_audits"
-            description="Every Claude request stores SHA-256(prompt) and SHA-256(response) alongside the model ID and prompt version. This satisfies a regulatory requirement: if the scoring model is updated, the firm can demonstrate which version scored each historical call and reproduce the exact prompt used. The actual prompt text is not stored to limit database growth."
+            description="Each scored call stores SHA-256 hashes of the prompt and response, with the model and prompt version. While the transcript is kept, the prompt can be rebuilt and checked against its hash. The prompt text itself is not stored, because it contains the transcript."
           />
           <AdvantageRow
-            title="TimescaleDB for risk event time-series"
-            description="risk_events has a triggered_at column that is queried with range predicates on every call-detail page load. TimescaleDB's hypertable partitioning on triggered_at makes those range scans order-of-magnitude faster than a standard B-tree index as data volume grows, with no change to the SQL query interface."
+            title="TimescaleDB for scores over time"
+            description="Scores are stored in a hypertable, which TimescaleDB splits by scoring date. This suits queries over a period, with no change to the SQL. The other tables are ordinary PostgreSQL tables."
           />
         </div>
       </Card>
@@ -841,21 +833,27 @@ function EngineeringView() {
 │       ├── db/               PostgreSQL query modules
 │       ├── kafka/            Consumer that feeds in-memory store
 │       ├── middleware/       JWT auth + Prometheus metrics
-│       ├── routes/           /api/calls  /api/feedback
+│       ├── routes/           /api/calls  /api/feedback  /api/reviews
 │       └── store/            In-memory call + alert store
 ├── dashboard/                React 18 + Vite frontend
 │   └── src/
 │       ├── auth/             Auth0 context + demo token
 │       ├── components/       Nav, RiskHeatmap, AlertFeed, …
 │       ├── hooks/            useRiskStream, useCallDetail
-│       └── pages/            Dashboard, CallDetail, InfoPage
+│       └── pages/            Dashboard, CallDetail, ReviewPage, …
 ├── services/
-│   └── ingestion/            Audio chunk ingestor → Kafka
+│   ├── ingestion/            Audio chunker → Kafka
+│   ├── stt/                  Whisper and Azure clients
+│   ├── diarization/          Speaker labels
+│   ├── nlp-engine/           Rules, PII redaction, LLM scoring
+│   ├── risk-scorer/          Final score and publishing
+│   └── shared/               Logging, retention, review sampling
+├── analytics/                dbt reporting models
 ├── infra/
-│   ├── airflow/dags/         eso_stt_v1  eso_data_retention_v1
-│   ├── db/                   SQL migrations
-│   ├── docker/               Legacy compose + monitoring stack
-│   ├── k8s/                  Kubernetes manifests + Helm values
+│   ├── airflow/dags/         eso_stt_v1  eso_llm_rescore_v1  …
+│   ├── docker/               Compose, monitoring, SQL schema
+│   ├── k8s/                  Draft Kubernetes files
+│   ├── kafka/                Topic definitions
 │   ├── monitoring/           Prometheus rules + Grafana dashboards
 │   └── vault/                Vault policy (least-privilege)
 ├── compose.yml               Single-command dev stack

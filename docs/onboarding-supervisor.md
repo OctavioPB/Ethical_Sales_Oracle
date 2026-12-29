@@ -39,9 +39,11 @@ The main view is a **risk heatmap** — one tile per recent call. Colour indicat
 | Red      | 61–85  | You receive an alert         |
 | Dark red | 86–100 | Look at this call first      |
 
-The **Alert Feed** on the right shows the most recent high and critical events across all calls, newest at the top.
+The **Alert Feed** on the right shows the most recent risky phrases found in any call, whatever its score, newest at the top.
 
-The status bar at the top shows whether your real-time connection is active (green dot) or whether the dashboard has fallen back to 30-second polling (amber dot).
+The status bar at the top shows whether your real-time connection is active (green dot) or whether the dashboard has lost it (amber dot). Without the connection, scores refresh every 30 seconds by default and new alerts do not arrive.
+
+Under **Settings** you can sort the calls, hide low-risk ones, fade calls below a score, hide less certain alerts, turn on a sound and change the refresh interval. These choices apply only to your browser. The dashboard says how many calls or alerts your settings hide.
 
 ---
 
@@ -98,12 +100,12 @@ ESO does not limit calls by desk: you can see the calls of every desk. Open only
 
 ## Troubleshooting
 
-| Problem                                                            | Solution                                                                                                        |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Dashboard shows "Disconnected"                                     | Check your network; the dashboard will poll every 30s automatically. Refresh if it stays amber for > 2 minutes. |
-| A call is visible on the heatmap but detail shows "Call not found" | The call may have ended before detail loaded. Refresh the page.                                                 |
-| Intervention button is greyed out                                  | Confirm your role is `supervisor`. If correct, the call may have ended.                                         |
-| You receive a PagerDuty alert but the dashboard looks normal       | The pipeline may be recovering. Check with the on-call engineer.                                                |
+| Problem                                                            | Solution                                                                                                                                   |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dashboard shows "Disconnected"                                     | Check your network; scores still refresh at your chosen interval, but new alerts do not arrive. Refresh if it stays amber for > 2 minutes. |
+| A call is visible on the heatmap but detail shows "Call not found" | The call may have ended before detail loaded. Refresh the page.                                                                            |
+| Intervention button is greyed out                                  | Confirm your role is `supervisor`. If correct, the call may have ended.                                                                    |
+| You receive a PagerDuty alert but the dashboard looks normal       | The pipeline may be recovering. Check with the on-call engineer.                                                                           |
 
 ---
 

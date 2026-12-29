@@ -29,7 +29,7 @@ export interface RiskAlert {
 
 export interface RiskStreamState {
   calls: CallScore[];
-  latestAlert: RiskAlert | null;
+  alerts: RiskAlert[]; // newest first
   isConnected: boolean;
   isPolling: boolean;
   lastUpdated: Date | null;

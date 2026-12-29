@@ -82,7 +82,7 @@ Node.js · TypeScript · React · Python · Apache Kafka · Apache Airflow · Wh
 - **The rules miss violations said in other words:** 0 of 10 were detected in a small test. Claude may catch some; how many has not been measured. See the [results](docs/ARCHITECTURE.md#measured-results).
 - Compliance has not yet approved the wording of the rules or the minimum score of 61.
 - Every supervisor can see every call, and redaction can miss unusual names and addresses.
-- The **Reports** page is empty, and the preferences on the **Settings** page have no effect yet.
+- The **Reports** page is empty.
 - The Kubernetes files are [not ready to deploy](docs/DEPLOYMENT.md#before-you-can-deploy).
 - It supports a compliance team and does not replace one. It is not legal advice, and no regulator has certified it.
 - Recording and analyzing calls requires a legal basis and notice to participants in most countries.

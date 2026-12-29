@@ -112,6 +112,8 @@ function AlertItem({ alert }: { alert: RiskAlert }) {
 
 interface AlertFeedProps {
   alerts: RiskAlert[];
+  /** Alerts left out by the user's confidence setting. */
+  hiddenCount?: number;
   maxItems?: number;
 }
 
@@ -119,7 +121,7 @@ interface AlertFeedProps {
  * Scrolling alert feed — shows the most recent rule matches, whatever the call's score.
  * New items are prepended. aria-live="polite" announces additions to screen readers.
  */
-export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
+export function AlertFeed({ alerts, hiddenCount = 0, maxItems = 50 }: AlertFeedProps) {
   const listRef = useRef<HTMLUListElement>(null);
 
   // Auto-scroll to top when new alerts arrive (newest first)
@@ -147,9 +149,14 @@ export function AlertFeed({ alerts, maxItems = 50 }: AlertFeedProps) {
         >
           Recent <em style={{ fontStyle: 'italic' }}>alerts</em>
         </h2>
+        {hiddenCount > 0 && (
+          <p style={{ fontFamily: 'var(--fb)', fontSize: 12, color: 'var(--mid)', marginTop: 6 }}>
+            {hiddenCount} hidden by your confidence setting.
+          </p>
+        )}
       </div>
 
-      {visible.length === 0 ? (
+      {visible.length === 0 && hiddenCount > 0 ? null : visible.length === 0 ? (
         <p
           role="status"
           aria-live="polite"

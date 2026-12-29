@@ -3,6 +3,7 @@ import React, { useCallback } from 'react';
 import { Eyebrow } from './Eyebrow';
 import { RiskBadge } from './RiskBadge';
 
+import type { AppSettings } from '@/hooks/useSettings';
 import type { CallScore, RiskLevel } from '@/types';
 
 interface CellColors {
@@ -45,9 +46,10 @@ function formatTimestamp(iso: string): string {
 interface HeatmapCellProps {
   call: CallScore;
   onSelect: (callId: string) => void;
+  faded: boolean;
 }
 
-function HeatmapCell({ call, onSelect }: HeatmapCellProps) {
+function HeatmapCell({ call, onSelect, faded }: HeatmapCellProps) {
   const { border, scoreText, topAccent } = CELL_COLORS[call.riskLevel];
 
   const handleKeyDown = useCallback(
@@ -74,6 +76,7 @@ function HeatmapCell({ call, onSelect }: HeatmapCellProps) {
       onKeyDown={handleKeyDown}
       style={{
         position: 'relative',
+        opacity: faded ? 0.5 : 1,
         backgroundColor: 'var(--white)',
         borderRadius: 12,
         boxShadow: '0 1px 4px rgba(0,51,102,0.08)',
@@ -150,7 +153,21 @@ interface RiskHeatmapProps {
   calls: CallScore[];
   onCallSelect: (callId: string) => void;
   isLoading?: boolean;
+  sortBy?: AppSettings['heatmapSortBy'];
+  showLowRisk?: boolean;
+  /** Calls below this score are faded, not hidden. */
+  highlightMinScore?: number;
 }
+
+const SORTERS: Record<AppSettings['heatmapSortBy'], (a: CallScore, b: CallScore) => number> = {
+  score: (a, b) => b.score - a.score,
+  time: (a, b) => Date.parse(b.scoredAt) - Date.parse(a.scoredAt),
+  // Calls without an agent go last; an agent's riskiest call comes first
+  agent: (a, b) =>
+    Number(!a.agentId) - Number(!b.agentId) ||
+    (a.agentId ?? '').localeCompare(b.agentId ?? '') ||
+    b.score - a.score,
+};
 
 /**
  * Call risk heatmap — a responsive grid of call cards colour-coded by risk level.
@@ -161,12 +178,16 @@ interface RiskHeatmapProps {
  *   - Tab order follows document order (grid flow)
  *   - Focus ring uses the brand gold (:focus-visible in tokens.css)
  */
-export function RiskHeatmap({ calls, onCallSelect, isLoading = false }: RiskHeatmapProps) {
-  // Sort: CRITICAL first, then HIGH, MEDIUM, LOW; within each band sort by score desc
-  const sorted = [...calls].sort((a, b) => {
-    const order: Record<RiskLevel, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
-    return order[a.riskLevel] - order[b.riskLevel] || b.score - a.score;
-  });
+export function RiskHeatmap({
+  calls,
+  onCallSelect,
+  isLoading = false,
+  sortBy = 'score',
+  showLowRisk = true,
+  highlightMinScore = 0,
+}: RiskHeatmapProps) {
+  const sorted = calls.filter((c) => showLowRisk || c.riskLevel !== 'LOW').sort(SORTERS[sortBy]);
+  const hiddenCount = calls.length - sorted.length;
 
   return (
     <section aria-labelledby="heatmap-heading">
@@ -204,6 +225,19 @@ export function RiskHeatmap({ calls, onCallSelect, isLoading = false }: RiskHeat
         </p>
       )}
 
+      {hiddenCount > 0 && (
+        <p
+          style={{
+            fontFamily: 'var(--fb)',
+            fontSize: 12,
+            color: 'var(--mid)',
+            marginBottom: 16,
+          }}
+        >
+          {hiddenCount} low-risk {hiddenCount === 1 ? 'call' : 'calls'} hidden by your settings.
+        </p>
+      )}
+
       {sorted.length > 0 && (
         <div
           role="grid"
@@ -217,7 +251,11 @@ export function RiskHeatmap({ calls, onCallSelect, isLoading = false }: RiskHeat
         >
           {sorted.map((call) => (
             <div key={call.callId} role="gridcell">
-              <HeatmapCell call={call} onSelect={onCallSelect} />
+              <HeatmapCell
+                call={call}
+                onSelect={onCallSelect}
+                faded={call.score < highlightMinScore}
+              />
             </div>
           ))}
         </div>

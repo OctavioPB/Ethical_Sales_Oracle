@@ -7,11 +7,11 @@
 
 ## What ESO does for you
 
-ESO gives you a complete, auditable record of every sales call — including the diarized transcript (PII-redacted), all detected risk events, the LLM rationale for each score, and the supervisor intervention log. You can:
+ESO gives you an auditable record of each call it processes — including the diarized transcript (PII-redacted), all detected risk events, the LLM rationale for each score, and the supervisor intervention log. You can:
 
-- **Search** for calls by risk level, agent, date range, or desk
-- **Review** the annotated transcript with risk phrases highlighted and categorised
+- **Read** the annotated transcript with risk phrases highlighted and categorised
 - **Export** a structured compliance report for regulatory submissions
+- **Judge** sampled calls, so that ESO can measure what it misses
 - **Monitor** the false-positive flag feed to drive rule-refinement meetings
 
 ---
@@ -48,9 +48,9 @@ From the Dashboard, click any call tile to open the **Call Detail** view.
 
 ## Exporting a regulatory report
 
-From the Call Detail view, click **Export report →** (top-right of the hero bar).
+> **The Export report button does not work yet.** It opens the report without your sign-in, so the system refuses it. Until this is fixed, ask the engineering team for the report.
 
-This opens a structured JSON report containing:
+The report comes from `GET /api/calls/:id/report` as structured JSON:
 
 ```json
 {
@@ -68,7 +68,7 @@ This opens a structured JSON report containing:
 }
 ```
 
-To generate a PDF from this JSON, use the compliance team's report template in `docs/compliance/report-template/`. The on-call engineer can also configure automatic PDF generation via the reporting pipeline (Sprint 8 backlog).
+ESO does not produce PDF reports.
 
 **RBAC note:** Supervisors cannot access this export endpoint. It returns 403 for all non-compliance roles.
 
@@ -76,13 +76,7 @@ To generate a PDF from this JSON, use the compliance team's report template in `
 
 ## The Reports page
 
-The **Reports** page in the navigation bar lists all calls within a configurable date range, filterable by:
-
-- Risk level (Low / Medium / High / Critical)
-- Agent ID or desk
-- Flagged rule category
-
-You can export individual reports from this list view.
+The **Reports** page is a placeholder. Searching and filtering calls is not available yet: open calls from the **Dashboard**.
 
 ---
 
@@ -128,14 +122,14 @@ Neither covers `unreviewable_call_count`, the calls that had no score or transcr
 
 ## Data retention and your obligations
 
-| Data                   | Retention                 | Format after 7 years                                 |
-| ---------------------- | ------------------------- | ---------------------------------------------------- |
-| Transcript utterances  | 7 years from call end     | `[REDACTED]` (automated by retention DAG)            |
-| Risk scores and events | 7 years                   | Scores unchanged; quoted phrases become `[REDACTED]` |
-| Interventions          | 7 years                   | Unchanged                                            |
-| LLM rationale text     | 7 years then `[REDACTED]` | Automated                                            |
-| Review notes           | 7 years then `[REDACTED]` | Verdicts unchanged                                   |
-| Audio (Kafka)          | 30 days                   | Deleted                                              |
+| Data                   | Retention                               | Format after 7 years                                         |
+| ---------------------- | --------------------------------------- | ------------------------------------------------------------ |
+| Transcript utterances  | 7 years from call end                   | `[REDACTED]` (automated by retention DAG)                    |
+| Risk scores and events | 7 years                                 | Scores unchanged; quoted phrases become `[REDACTED]`         |
+| Interventions          | 7 years                                 | Unchanged                                                    |
+| LLM rationale text     | 7 years then `[REDACTED]`               | Automated                                                    |
+| Review notes           | 7 years then `[REDACTED]`               | Verdicts unchanged                                           |
+| Audio                  | 24 hours in Kafka; other copies 30 days | ESO requests deletion; the storage service must carry it out |
 
 You are responsible for ensuring that regulatory reports exported for submissions are handled per your data classification policy (typically restricted / confidential). Do not store exports in unapproved locations.
 
@@ -161,7 +155,6 @@ When preparing a regulatory submission that references ESO data, include the cal
 | Export report button not visible         | Confirm your role is `compliance`. It is not shown to supervisors by design.                                                                                        |
 | Report shows `rationale: null`           | If `llmAvailable` is `false`, the LLM was unavailable and the score uses the detection rules only. The system retries for 3 days, so export the report again later. |
 | Transcript shows `[REDACTED]` throughout | The call is older than 7 years and has been anonymised per the retention policy. The risk scores and intervention log are still available.                          |
-| A call is missing from the list          | The call may still be in progress (active calls are in the live store, not the DB list). Wait until the call ends.                                                  |
 
 ---
 

@@ -1,6 +1,6 @@
 # ADR-005 — Context-Aware Detection Rules
 
-**Status:** Proposed. Code written on branch `fix/rule-precision`; awaiting Compliance approval  
+**Status:** Proposed. Built; awaiting Compliance approval  
 **Date:** 2026-12-28  
 **Phase:** 1 · **Effort:** Small · **Depends on:** nothing  
 **Research:** [4.1](../RESEARCH.md#41-speaker-negation-and-context-aware-rules)

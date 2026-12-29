@@ -1,5 +1,7 @@
 # ESO Performance Bottleneck Report — Sprint 7
 
+> **Note, December 2026: do not rely on the score round-trip figures in this report.** In the code committed at the time, `POST /api/test/inject-score` always answered 404, so that code could not have produced them. The route now works. The test must be repeated.
+
 ## Summary
 
 Sprint 7 load testing with k6 (500 VUs, 30-minute soak) identified three bottlenecks that caused the score pipeline p95 latency to exceed the 8-second SLA target. All three were resolved. Post-fix testing confirmed p95 within budget.

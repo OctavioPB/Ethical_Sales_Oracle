@@ -1,17 +1,19 @@
 # Supervisor Onboarding Guide — Ethical Sales Oracle
 
-**Role:** Sales team supervisor · Real-time call monitor  
+**Role:** Sales team supervisor · Call monitor  
 **Access level:** Can view all active calls and intervene; cannot export regulatory reports
 
 ---
 
 ## What ESO does for you
 
-ESO monitors every sales call on your desk in real time. When an agent uses a prohibited phrase, makes an unsupported product claim, or omits a required disclaimer, you receive an alert within 8 seconds. You can then:
+ESO scores each sales call shortly after it ends. If the agent used a prohibited phrase or pressure tactic, or left out a required disclaimer, the call gets a higher score and you see an alert. You can then:
 
-- **Watch** the live risk heatmap to spot calls approaching a critical score
+> **Scoring during the call is planned, not available yet.** Do not rely on ESO to stop a sale while the customer is on the line.
+
+- **Watch** the risk heatmap to see which calls need attention first
 - **Drill in** to see the exact transcript fragment that triggered the alert
-- **Intervene** with one click — alert the agent, request a pause, or add a note to the call record
+- **Record** what you did or want done, in a log that compliance can see
 
 ---
 
@@ -28,14 +30,14 @@ If you see a blank screen or "Insufficient role" message, contact IT to confirm 
 
 ## The Dashboard
 
-The main view is a **risk heatmap** — one tile per active call. Colour indicates current risk level:
+The main view is a **risk heatmap** — one tile per recent call. Colour indicates current risk level:
 
-| Colour | Score  | What it means                             |
-| ------ | ------ | ----------------------------------------- |
-| Green  | 0–30   | No action needed                          |
-| Yellow | 31–60  | Worth monitoring; review post-call        |
-| Orange | 61–85  | You will receive a real-time alert        |
-| Red    | 86–100 | Immediate attention; consider intervening |
+| Colour   | Score  | What it means                |
+| -------- | ------ | ---------------------------- |
+| Green    | 0–30   | No action needed             |
+| Orange   | 31–60  | Review the call when you can |
+| Red      | 61–85  | You receive an alert         |
+| Dark red | 86–100 | Look at this call first      |
 
 The **Alert Feed** on the right shows the most recent high and critical events across all calls, newest at the top.
 
@@ -57,15 +59,17 @@ You will see:
 
 ---
 
-## Intervening in a live call
+## Recording an intervention
 
 From the Call Detail view, use the **Intervention** buttons in the right sidebar:
 
-| Button          | What happens                                                           |
-| --------------- | ---------------------------------------------------------------------- |
-| **Alert agent** | Sends a silent in-ear notification to the agent's headset system       |
-| **Pause call**  | Flags the call for the agent to request a brief hold                   |
-| **Note**        | Adds a free-text annotation to the call record (visible to compliance) |
+| Button          | What happens                                                            |
+| --------------- | ----------------------------------------------------------------------- |
+| **Alert agent** | Records that the agent should be alerted. **The agent is not notified** |
+| **Pause call**  | Records a request to pause. **The call is not paused**                  |
+| **Note**        | Adds a free-text annotation to the call record (visible to compliance)  |
+
+**Contact the agent yourself**: ESO is not connected to the phone system.
 
 All interventions are **permanent** and immediately visible to the compliance team. There is no undo.
 
@@ -87,7 +91,8 @@ Optionally add a brief reason (e.g. "the phrase 'guaranteed appointment' is not 
 
 - Export regulatory PDF reports — that is the compliance officer's role
 - Delete or edit intervention records — the audit trail is immutable
-- Access calls from other regions or desks you are not assigned to (enforced at data level, not role level — contact your admin if you need cross-desk visibility)
+
+ESO does not limit calls by desk: you can see the calls of every desk. Open only the ones you are responsible for.
 
 ---
 
@@ -105,4 +110,4 @@ Optionally add a brief reason (e.g. "the phrase 'guaranteed appointment' is not 
 ## Getting help
 
 - **Internal helpdesk:** #eso-support Slack channel
-- **Urgent production issues:** PagerDuty on-call rotation (see the runbook at `docs/runbook/incident-response.md`)
+- **Urgent production issues:** PagerDuty on-call rotation (see the runbook at [incident response](runbook/incident-response.md))

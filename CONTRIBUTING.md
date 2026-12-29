@@ -15,7 +15,7 @@ python -m spacy download es_core_news_sm
 docker compose up -d                          # the app, at http://localhost:5173
 ```
 
-More detail is in [LOCAL_DEVELOPMENT.md](docs/operations/LOCAL_DEVELOPMENT.md).
+More detail is in [Setup](docs/SETUP.md), and the tests are described in [Testing](docs/DEVELOPMENT.md).
 
 ## Checks before a commit
 

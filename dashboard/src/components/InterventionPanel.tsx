@@ -5,15 +5,16 @@ import { Eyebrow } from './Eyebrow';
 import type { InterventionEvent } from '@/types';
 
 const ACTION_LABELS: Record<InterventionEvent['action'], string> = {
-  ALERT_AGENT: 'Alert agent',
-  PAUSE_CALL: 'Pause call',
+  ALERT_AGENT: 'Log agent alert',
+  PAUSE_CALL: 'Log pause request',
   NOTE: 'Add note',
 };
 
+// ESO has no connection to the phone system: these actions are only written to the log
 const ACTION_DESCRIPTIONS: Record<InterventionEvent['action'], string> = {
-  ALERT_AGENT: "Sends an in-call notification to the agent's headset application.",
-  PAUSE_CALL: 'Requests the call be placed on hold for supervisor review.',
-  NOTE: 'Logs a compliance note without interrupting the call.',
+  ALERT_AGENT: 'Adds an alert to this log only. The agent is not notified: contact them directly.',
+  PAUSE_CALL: 'Adds a pause request to this log only. The call is not paused.',
+  NOTE: 'Adds a compliance note to this log.',
 };
 
 const ACTION_COLORS: Record<InterventionEvent['action'], string> = {
@@ -316,7 +317,7 @@ export function InterventionPanel({
                 opacity: isSending ? 0.6 : 1,
               }}
             >
-              {isSending ? 'Sending…' : 'Confirm'}
+              {isSending ? 'Saving…' : 'Confirm'}
             </button>
             <button
               onClick={() => {

@@ -153,7 +153,7 @@ interface RiskHeatmapProps {
 }
 
 /**
- * Live risk heatmap — a responsive grid of call cards colour-coded by risk level.
+ * Call risk heatmap — a responsive grid of call cards colour-coded by risk level.
  *
  * Accessibility:
  *   - Each cell has role="button" with a descriptive aria-label
@@ -170,7 +170,7 @@ export function RiskHeatmap({ calls, onCallSelect, isLoading = false }: RiskHeat
 
   return (
     <section aria-labelledby="heatmap-heading">
-      <Eyebrow>Active calls</Eyebrow>
+      <Eyebrow>Scored calls</Eyebrow>
       <h2
         id="heatmap-heading"
         style={{
@@ -181,7 +181,7 @@ export function RiskHeatmap({ calls, onCallSelect, isLoading = false }: RiskHeat
           marginBottom: 20,
         }}
       >
-        Live risk <em style={{ fontStyle: 'italic' }}>heatmap</em>
+        Call risk <em style={{ fontStyle: 'italic' }}>heatmap</em>
       </h2>
 
       {isLoading && calls.length === 0 && (
@@ -190,7 +190,7 @@ export function RiskHeatmap({ calls, onCallSelect, isLoading = false }: RiskHeat
           aria-live="polite"
           style={{ fontFamily: 'var(--fb)', fontSize: 14, color: 'var(--mid)', padding: '48px 0' }}
         >
-          Connecting to live stream…
+          Connecting to the server…
         </p>
       )}
 
@@ -200,14 +200,14 @@ export function RiskHeatmap({ calls, onCallSelect, isLoading = false }: RiskHeat
           aria-live="polite"
           style={{ fontFamily: 'var(--fb)', fontSize: 14, color: 'var(--mid)', padding: '48px 0' }}
         >
-          No active calls at this time.
+          No scored calls yet. Calls appear after they end.
         </p>
       )}
 
       {sorted.length > 0 && (
         <div
           role="grid"
-          aria-label={`Risk heatmap — ${sorted.length} active call${sorted.length !== 1 ? 's' : ''}`}
+          aria-label={`Risk heatmap — ${sorted.length} scored call${sorted.length !== 1 ? 's' : ''}`}
           aria-rowcount={Math.ceil(sorted.length / 4)}
           style={{
             display: 'grid',

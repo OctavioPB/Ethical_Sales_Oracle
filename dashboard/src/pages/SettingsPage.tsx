@@ -399,7 +399,7 @@ function DisplaySection({
       <SectionLabel>Display</SectionLabel>
       <SectionTitle>Heatmap preferences</SectionTitle>
       <SectionDesc>
-        Controls how active calls are sorted and filtered on the supervisor dashboard.
+        Controls how scored calls are sorted and filtered on the supervisor dashboard.
       </SectionDesc>
 
       <SettingRow
@@ -758,6 +758,24 @@ export function SettingsPage() {
             gap: 24,
           }}
         >
+          {/* Remove once the dashboard reads useSettings() */}
+          <p
+            role="note"
+            style={{
+              fontFamily: 'var(--fb)',
+              fontSize: 13,
+              lineHeight: 1.6,
+              color: 'var(--dark)',
+              backgroundColor: 'var(--white)',
+              borderLeft: '3px solid var(--gold)',
+              borderRadius: 8,
+              padding: '14px 18px',
+              margin: 0,
+            }}
+          >
+            <strong>These preferences have no effect yet.</strong> Your choices are saved in this
+            browser, but the dashboard does not use them.
+          </p>
           <ProfileSection />
           <DisplaySection settings={settings} update={handleUpdate} />
           <AlertSection settings={settings} update={handleUpdate} />

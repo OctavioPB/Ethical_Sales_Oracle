@@ -69,7 +69,7 @@ export function Dashboard({
               marginBottom: 10,
             }}
           >
-            Real-time compliance monitoring
+            Post-call compliance monitoring
           </p>
           <h1
             style={{
@@ -93,8 +93,8 @@ export function Dashboard({
             style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}
           >
             {[
-              { value: total, label: 'Active calls', accentColor: 'var(--gold)' },
-              { value: critical, label: 'Critical alerts', accentColor: 'var(--risk-high-dot)' },
+              { value: total, label: 'Scored calls', accentColor: 'var(--gold)' },
+              { value: critical, label: 'Critical calls', accentColor: 'var(--risk-high-dot)' },
               { value: high, label: 'High risk', accentColor: 'var(--risk-med-dot)' },
               {
                 value: avgScore > 0 ? avgScore : '—',
@@ -150,7 +150,7 @@ export function Dashboard({
             letterSpacing: '0.5px',
           }}
         >
-          Live stream disconnected — refreshing every 30 seconds via polling.
+          Connection lost — refreshing every 30 seconds via polling.
           {lastUpdated && ` Last updated: ${lastUpdated.toLocaleTimeString()}.`}
         </div>
       )}

@@ -63,11 +63,11 @@ You will see:
 
 From the Call Detail view, use the **Intervention** buttons in the right sidebar:
 
-| Button          | What happens                                                            |
-| --------------- | ----------------------------------------------------------------------- |
-| **Alert agent** | Records that the agent should be alerted. **The agent is not notified** |
-| **Pause call**  | Records a request to pause. **The call is not paused**                  |
-| **Note**        | Adds a free-text annotation to the call record (visible to compliance)  |
+| Button                | What happens                                                            |
+| --------------------- | ----------------------------------------------------------------------- |
+| **Log agent alert**   | Records that the agent should be alerted. **The agent is not notified** |
+| **Log pause request** | Records a request to pause. **The call is not paused**                  |
+| **Add note**          | Adds a free-text annotation to the call record (visible to compliance)  |
 
 **Contact the agent yourself**: ESO is not connected to the phone system.
 

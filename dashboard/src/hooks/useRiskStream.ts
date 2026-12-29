@@ -4,21 +4,21 @@
  * Primary path: Socket.io connection to /risk namespace, authenticated via
  * bearer token passed in socket handshake auth.
  *
- * Degraded path: when the socket disconnects, a 30-second polling interval
- * takes over and fetches the current call list via GET /api/calls.
+ * Degraded path: when the socket disconnects, polling takes over and fetches the
+ * current call list via GET /api/calls. Alerts only arrive over the socket.
  *
  * Callers receive:
- *   { calls, latestAlert, isConnected, isPolling, lastUpdated }
+ *   { calls, alerts, isConnected, isPolling, lastUpdated }
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { io, Socket } from 'socket.io-client';
+import { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 
 import type { CallScore, RiskAlert, RiskStreamState } from '@/types';
 
 const WS_URL = import.meta.env.VITE_WS_URL as string | undefined;
 const API_URL = import.meta.env.VITE_API_URL as string | undefined;
-const POLL_INTERVAL_MS = 30_000;
+const MAX_ALERTS = 100;
 
 function upsertCall(calls: CallScore[], incoming: CallScore): CallScore[] {
   const idx = calls.findIndex((c) => c.callId === incoming.callId);
@@ -26,6 +26,11 @@ function upsertCall(calls: CallScore[], incoming: CallScore): CallScore[] {
   const updated = [...calls];
   updated[idx] = incoming;
   return updated;
+}
+
+function addAlert(alerts: RiskAlert[], incoming: RiskAlert): RiskAlert[] {
+  if (alerts.some((a) => a.eventId === incoming.eventId)) return alerts;
+  return [incoming, ...alerts].slice(0, MAX_ALERTS);
 }
 
 async function fetchActiveCalls(token: string): Promise<CallScore[]> {
@@ -38,22 +43,21 @@ async function fetchActiveCalls(token: string): Promise<CallScore[]> {
   return body.data;
 }
 
-export function useRiskStream(token: string | null): RiskStreamState {
+export function useRiskStream(token: string | null, pollingIntervalSec: number): RiskStreamState {
   const [calls, setCalls] = useState<CallScore[]>([]);
-  const [latestAlert, setLatestAlert] = useState<RiskAlert | null>(null);
+  const [alerts, setAlerts] = useState<RiskAlert[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const [isPolling, setIsPolling] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  const socketRef = useRef<Socket | null>(null);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const startPolling = useCallback((authToken: string) => {
-    if (pollRef.current) return;
-    setIsPolling(true);
+  // Restarts with the new interval if the setting changes while polling
+  useEffect(() => {
+    if (!token || !isPolling) return;
+    let stopped = false;
     const run = async () => {
       try {
-        const data = await fetchActiveCalls(authToken);
+        const data = await fetchActiveCalls(token);
+        if (stopped) return;
         setCalls(data);
         setLastUpdated(new Date());
       } catch {
@@ -61,16 +65,12 @@ export function useRiskStream(token: string | null): RiskStreamState {
       }
     };
     void run();
-    pollRef.current = setInterval(() => void run(), POLL_INTERVAL_MS);
-  }, []);
-
-  const stopPolling = useCallback(() => {
-    if (pollRef.current) {
-      clearInterval(pollRef.current);
-      pollRef.current = null;
-    }
-    setIsPolling(false);
-  }, []);
+    const timer = setInterval(() => void run(), pollingIntervalSec * 1000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [token, isPolling, pollingIntervalSec]);
 
   useEffect(() => {
     if (!token) return;
@@ -82,11 +82,10 @@ export function useRiskStream(token: string | null): RiskStreamState {
       reconnectionAttempts: 5,
       reconnectionDelay: 2_000,
     });
-    socketRef.current = socket;
 
     socket.on('connect', () => {
       setIsConnected(true);
-      stopPolling();
+      setIsPolling(false);
       // Fetch the current snapshot so pre-seeded / in-flight calls are visible
       // immediately without waiting for the next callScore event.
       fetchActiveCalls(token)
@@ -101,12 +100,12 @@ export function useRiskStream(token: string | null): RiskStreamState {
 
     socket.on('disconnect', () => {
       setIsConnected(false);
-      startPolling(token);
+      setIsPolling(true);
     });
 
     socket.on('connect_error', () => {
       setIsConnected(false);
-      startPolling(token);
+      setIsPolling(true);
     });
 
     socket.on('callScore', (score: CallScore) => {
@@ -115,15 +114,15 @@ export function useRiskStream(token: string | null): RiskStreamState {
     });
 
     socket.on('riskAlert', (alert: RiskAlert) => {
-      setLatestAlert(alert);
+      setAlerts((prev) => addAlert(prev, alert));
       setLastUpdated(new Date());
     });
 
     return () => {
       socket.disconnect();
-      stopPolling();
+      setIsPolling(false);
     };
-  }, [token, startPolling, stopPolling]);
+  }, [token]);
 
-  return { calls, latestAlert, isConnected, isPolling, lastUpdated };
+  return { calls, alerts, isConnected, isPolling, lastUpdated };
 }

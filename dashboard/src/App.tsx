@@ -7,17 +7,19 @@
  * Dashboard (calls/alerts) share a single WebSocket connection.
  */
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { AuthProvider, useAuth, extractRole } from '@/auth/AuthContext';
 import { Nav } from '@/components/Nav';
+import { useAlertSound } from '@/hooks/useAlertSound';
 import { useRiskStream } from '@/hooks/useRiskStream';
+import { useSettings } from '@/hooks/useSettings';
 import { CallDetailPage } from '@/pages/CallDetail';
 import { Dashboard } from '@/pages/Dashboard';
 import { InfoPage } from '@/pages/InfoPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { SettingsPage } from '@/pages/SettingsPage';
-import type { AuthUser, Page } from '@/types';
+import type { AuthUser, Page, RiskAlert } from '@/types';
 import '@/styles/tokens.css';
 
 // ── Auth callback handler ───────────────────────────────────────────────────
@@ -252,7 +254,18 @@ function AuthenticatedApp() {
   const [selectedCallId, setSelectedCallId] = useState<string | null>(null);
 
   // Single shared WebSocket connection; results flow to both Nav and Dashboard
-  const { calls, latestAlert, isConnected, isPolling, lastUpdated } = useRiskStream(token);
+  const { settings, update, reset } = useSettings();
+  const { calls, alerts, isConnected, isPolling, lastUpdated } = useRiskStream(
+    token,
+    settings.pollingIntervalSec,
+  );
+  const isShown = useCallback(
+    // Rounded like the percentage in the feed
+    (a: RiskAlert) => Math.round(a.confidence * 100) >= settings.ruleConfidenceMin,
+    [settings.ruleConfidenceMin],
+  );
+  const shownAlerts = useMemo(() => alerts.filter(isShown), [alerts, isShown]);
+  useAlertSound(alerts, isShown, settings.soundAlerts);
 
   if (!isAuthenticated) return <LoginScreen />;
   if (!hasRole('supervisor') && !hasRole('compliance')) return <AccessDenied />;
@@ -304,7 +317,9 @@ function AuthenticatedApp() {
       {page === 'dashboard' && (
         <Dashboard
           calls={calls}
-          latestAlert={latestAlert}
+          alerts={shownAlerts}
+          hiddenAlertCount={alerts.length - shownAlerts.length}
+          settings={settings}
           isConnected={isConnected}
           isPolling={isPolling}
           lastUpdated={lastUpdated}
@@ -336,7 +351,7 @@ function AuthenticatedApp() {
         </main>
       )}
 
-      {page === 'settings' && <SettingsPage />}
+      {page === 'settings' && <SettingsPage settings={settings} update={update} reset={reset} />}
 
       {page === 'info' && <InfoPage />}
     </>

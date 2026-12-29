@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
-
 import { AlertFeed } from '@/components/AlertFeed';
 import { RiskHeatmap } from '@/components/RiskHeatmap';
+import type { AppSettings } from '@/hooks/useSettings';
 import type { CallScore, RiskAlert } from '@/types';
 
 function deriveKpis(calls: CallScore[]) {
@@ -12,15 +11,11 @@ function deriveKpis(calls: CallScore[]) {
   return { total, critical, high, avgScore };
 }
 
-function accumulateAlerts(latestAlert: RiskAlert | null, prev: RiskAlert[]): RiskAlert[] {
-  if (!latestAlert) return prev;
-  if (prev.length > 0 && prev[0].eventId === latestAlert.eventId) return prev;
-  return [latestAlert, ...prev].slice(0, 100);
-}
-
 interface DashboardProps {
   calls: CallScore[];
-  latestAlert: RiskAlert | null;
+  alerts: RiskAlert[];
+  hiddenAlertCount: number;
+  settings: AppSettings;
   isConnected: boolean;
   isPolling: boolean;
   lastUpdated: Date | null;
@@ -29,17 +24,14 @@ interface DashboardProps {
 
 export function Dashboard({
   calls,
-  latestAlert,
+  alerts,
+  hiddenAlertCount,
+  settings,
   isConnected,
   isPolling,
   lastUpdated,
   onCallSelect,
 }: DashboardProps) {
-  const [alerts, setAlerts] = useState<RiskAlert[]>([]);
-  React.useEffect(() => {
-    setAlerts((prev) => accumulateAlerts(latestAlert, prev));
-  }, [latestAlert]);
-
   const { total, critical, high, avgScore } = deriveKpis(calls);
 
   return (
@@ -150,7 +142,8 @@ export function Dashboard({
             letterSpacing: '0.5px',
           }}
         >
-          Connection lost — refreshing every 30 seconds via polling.
+          Connection lost — refreshing scores every {settings.pollingIntervalSec} seconds. New
+          alerts do not arrive meanwhile; reload the page if this continues.
           {lastUpdated && ` Last updated: ${lastUpdated.toLocaleTimeString()}.`}
         </div>
       )}
@@ -168,9 +161,12 @@ export function Dashboard({
           <RiskHeatmap
             calls={calls}
             onCallSelect={onCallSelect}
+            sortBy={settings.heatmapSortBy}
+            showLowRisk={settings.showLowRisk}
+            highlightMinScore={settings.alertMinScore}
             isLoading={!isConnected && !isPolling && calls.length === 0}
           />
-          <AlertFeed alerts={alerts} />
+          <AlertFeed alerts={alerts} hiddenCount={hiddenAlertCount} />
         </div>
       </div>
 

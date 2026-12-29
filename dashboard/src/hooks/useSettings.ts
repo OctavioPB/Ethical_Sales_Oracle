@@ -1,5 +1,8 @@
 import { useState, useCallback } from 'react';
 
+// The API does not send alerts below this confidence (api/src/kafka/consumer.ts)
+export const MIN_ALERT_CONFIDENCE = 70;
+
 export interface AppSettings {
   heatmapSortBy: 'score' | 'time' | 'agent';
   showLowRisk: boolean;
@@ -13,18 +16,38 @@ export const SETTINGS_DEFAULTS: AppSettings = {
   heatmapSortBy: 'score',
   showLowRisk: true,
   alertMinScore: 0,
-  ruleConfidenceMin: 70,
+  ruleConfidenceMin: MIN_ALERT_CONFIDENCE,
   soundAlerts: false,
   pollingIntervalSec: 30,
 };
 
 const STORAGE_KEY = 'eso:settings:v1';
 
+/** Stored values can be old or edited by hand, so anything unusable becomes the default. */
+function sanitize(raw: unknown): AppSettings {
+  const s = { ...SETTINGS_DEFAULTS, ...(raw as Partial<AppSettings>) };
+  const d = SETTINGS_DEFAULTS;
+  const inRange = (v: unknown, min: number, max: number, fallback: number) =>
+    typeof v === 'number' && v >= min && v <= max ? v : fallback;
+  return {
+    heatmapSortBy: ['score', 'time', 'agent'].includes(s.heatmapSortBy)
+      ? s.heatmapSortBy
+      : d.heatmapSortBy,
+    showLowRisk: s.showLowRisk !== false,
+    alertMinScore: inRange(s.alertMinScore, 0, 100, d.alertMinScore),
+    ruleConfidenceMin: inRange(s.ruleConfidenceMin, MIN_ALERT_CONFIDENCE, 100, d.ruleConfidenceMin),
+    soundAlerts: s.soundAlerts === true,
+    pollingIntervalSec: [30, 60, 120].includes(s.pollingIntervalSec)
+      ? s.pollingIntervalSec
+      : d.pollingIntervalSec,
+  };
+}
+
 function load(): AppSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return SETTINGS_DEFAULTS;
-    return { ...SETTINGS_DEFAULTS, ...(JSON.parse(raw) as Partial<AppSettings>) };
+    return sanitize(JSON.parse(raw));
   } catch {
     return SETTINGS_DEFAULTS;
   }

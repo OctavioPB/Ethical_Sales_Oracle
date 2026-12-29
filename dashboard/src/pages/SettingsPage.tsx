@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
 import { useAuth } from '@/auth/AuthContext';
-import { useSettings } from '@/hooks/useSettings';
+import { playChime } from '@/hooks/useAlertSound';
+import { MIN_ALERT_CONFIDENCE } from '@/hooks/useSettings';
 import type { AppSettings } from '@/hooks/useSettings';
 
 // ── Primitive controls ───────────────────────────────────────────────────────
@@ -176,17 +177,19 @@ function Toggle({
 
 function RadioGroup<T extends string | number>({
   id,
+  label,
   options,
   value,
   onChange,
 }: {
   id: string;
+  label: string;
   options: { value: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
 }) {
   return (
-    <div id={id} role="radiogroup" style={{ display: 'flex', gap: 6 }}>
+    <div id={id} role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 6 }}>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -309,28 +312,28 @@ function ReadonlyField({ label, value }: { label: string; value: string }) {
 const RISK_BANDS = [
   {
     label: 'Critical',
-    range: '80 – 100',
+    range: '86 – 100',
     dot: 'var(--risk-crit-dot)',
     bg: 'var(--risk-crit-bg)',
     text: 'var(--risk-crit-text)',
   },
   {
     label: 'High',
-    range: '60 – 79',
+    range: '61 – 85',
     dot: 'var(--risk-high-dot)',
     bg: 'var(--risk-high-bg)',
     text: 'var(--risk-high-text)',
   },
   {
     label: 'Medium',
-    range: '35 – 59',
+    range: '31 – 60',
     dot: 'var(--risk-med-dot)',
     bg: 'var(--risk-med-bg)',
     text: 'var(--risk-med-text)',
   },
   {
     label: 'Low',
-    range: '0 – 34',
+    range: '0 – 30',
     dot: 'var(--risk-low-dot)',
     bg: 'var(--risk-low-bg)',
     text: 'var(--risk-low-text)',
@@ -409,6 +412,7 @@ function DisplaySection({
       >
         <RadioGroup<AppSettings['heatmapSortBy']>
           id="sort-by"
+          label="Sort calls by"
           value={settings.heatmapSortBy}
           onChange={(v) => update({ heatmapSortBy: v })}
           options={[
@@ -421,7 +425,7 @@ function DisplaySection({
 
       <SettingRow
         label="Show low-risk calls"
-        description="When off, calls scoring below 35 are hidden from the heatmap to reduce noise."
+        description="When off, calls scoring 30 or less are hidden from the heatmap. The totals at the top still count them."
         htmlFor="show-low-risk"
       >
         <Toggle
@@ -446,13 +450,13 @@ function AlertSection({
       <SectionLabel>Alerts</SectionLabel>
       <SectionTitle>Alert thresholds</SectionTitle>
       <SectionDesc>
-        Filters applied client-side to the alert feed and heatmap highlights. The scoring pipeline
-        always evaluates every call regardless of these settings.
+        These change only what you see in this browser. They do not change how calls are scored, or
+        what other people see.
       </SectionDesc>
 
       <SettingRow
         label="Minimum risk score to highlight"
-        description="Calls scoring below this value will not be emphasised in the heatmap. Set to 0 to show all."
+        description="Calls scoring below this value are faded in the heatmap, not hidden. Set to 0 to fade none."
         htmlFor="alert-min-score"
       >
         <Slider
@@ -467,12 +471,12 @@ function AlertSection({
 
       <SettingRow
         label="Minimum rule confidence"
-        description="Rule matches below this confidence threshold are hidden in the alert feed."
+        description="Alerts below this confidence are hidden in the alert feed. Alerts below 70% are never sent to the dashboard."
         htmlFor="rule-confidence"
       >
         <Slider
           id="rule-confidence"
-          min={50}
+          min={MIN_ALERT_CONFIDENCE}
           max={100}
           step={5}
           value={settings.ruleConfidenceMin}
@@ -483,13 +487,16 @@ function AlertSection({
 
       <SettingRow
         label="Sound alerts"
-        description="Play a chime when a new CRITICAL or HIGH risk event arrives in the feed."
+        description="Play a chime when a new alert appears in the feed, on any page. Browsers block sound until you click on the page."
         htmlFor="sound-alerts"
       >
         <Toggle
           id="sound-alerts"
           checked={settings.soundAlerts}
-          onChange={(v) => update({ soundAlerts: v })}
+          onChange={(v) => {
+            update({ soundAlerts: v });
+            if (v) void playChime(); // lets the user hear it
+          }}
         />
       </SettingRow>
     </Card>
@@ -508,17 +515,18 @@ function ConnectionSection({
       <SectionLabel>Connection</SectionLabel>
       <SectionTitle>Fallback polling interval</SectionTitle>
       <SectionDesc>
-        When the WebSocket connection is unavailable, the dashboard falls back to periodic REST
-        polling. A shorter interval keeps data fresher at the cost of more requests.
+        If the connection to the server is lost, the dashboard asks for new scores at this interval.
+        New alerts do not arrive until the connection is back.
       </SectionDesc>
 
       <SettingRow
         label="Polling interval"
-        description="Applies only when the live WebSocket stream is disconnected."
+        description="Applies only while the connection is lost."
         htmlFor="polling-interval"
       >
         <RadioGroup<30 | 60 | 120>
           id="polling-interval"
+          label="Polling interval"
           value={settings.pollingIntervalSec}
           onChange={(v) => update({ pollingIntervalSec: v })}
           options={[
@@ -654,8 +662,13 @@ function SavedToast({ visible }: { visible: boolean }) {
 
 // ── Page shell ───────────────────────────────────────────────────────────────
 
-export function SettingsPage() {
-  const { settings, update, reset } = useSettings();
+interface SettingsPageProps {
+  settings: AppSettings;
+  update: (patch: Partial<AppSettings>) => void;
+  reset: () => void;
+}
+
+export function SettingsPage({ settings, update, reset }: SettingsPageProps) {
   const [toastVisible, setToastVisible] = useState(false);
   const [toastTimer, setToastTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
 
@@ -758,24 +771,6 @@ export function SettingsPage() {
             gap: 24,
           }}
         >
-          {/* Remove once the dashboard reads useSettings() */}
-          <p
-            role="note"
-            style={{
-              fontFamily: 'var(--fb)',
-              fontSize: 13,
-              lineHeight: 1.6,
-              color: 'var(--dark)',
-              backgroundColor: 'var(--white)',
-              borderLeft: '3px solid var(--gold)',
-              borderRadius: 8,
-              padding: '14px 18px',
-              margin: 0,
-            }}
-          >
-            <strong>These preferences have no effect yet.</strong> Your choices are saved in this
-            browser, but the dashboard does not use them.
-          </p>
           <ProfileSection />
           <DisplaySection settings={settings} update={handleUpdate} />
           <AlertSection settings={settings} update={handleUpdate} />

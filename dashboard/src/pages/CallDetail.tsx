@@ -40,6 +40,8 @@ export function CallDetailPage({ callId, onBack }: CallDetailPageProps) {
   const { token, hasRole } = useAuth();
   const { detail, isLoading, error, refetch } = useCallDetail(callId, token);
   const [localInterventions, setLocalInterventions] = useState<InterventionEvent[]>([]);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const isSupervisor = hasRole('supervisor');
   const isCompliance = hasRole('compliance');
 
@@ -56,13 +58,28 @@ export function CallDetailPage({ callId, onBack }: CallDetailPageProps) {
     ...localInterventions.filter((li) => !detail?.interventions.some((di) => di.id === li.id)),
   ];
 
-  function handleExportReport() {
-    // Opens the report JSON in a new tab; browser can save/print
-    window.open(
-      `${API_URL}/api/calls/${encodeURIComponent(callId)}/report`,
-      '_blank',
-      'noopener,noreferrer',
-    );
+  async function handleExportReport() {
+    setIsExporting(true);
+    setExportError(null);
+    try {
+      // A plain link or window.open cannot send the token, so the API would refuse it
+      const res = await fetch(`${API_URL}/api/calls/${encodeURIComponent(callId)}/report`, {
+        headers: { Authorization: `Bearer ${token ?? ''}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `eso-report-${callId}.json`;
+      link.click();
+      // Later, because some browsers read the URL only after click() returns
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : 'request failed';
+      setExportError(`The report could not be exported (${reason}). Please try again.`);
+    } finally {
+      setIsExporting(false);
+    }
   }
 
   const flaggedCount = detail?.utterances.filter((u) => u.riskEvents.length > 0).length ?? 0;
@@ -195,7 +212,8 @@ export function CallDetailPage({ callId, onBack }: CallDetailPageProps) {
           {/* Export button — compliance only */}
           {isCompliance && detail && (
             <button
-              onClick={handleExportReport}
+              onClick={() => void handleExportReport()}
+              disabled={isExporting}
               data-testid="export-report-btn"
               style={{
                 marginTop: 20,
@@ -209,11 +227,24 @@ export function CallDetailPage({ callId, onBack }: CallDetailPageProps) {
                 fontWeight: 700,
                 letterSpacing: '2px',
                 textTransform: 'uppercase',
-                cursor: 'pointer',
+                cursor: isExporting ? 'wait' : 'pointer',
               }}
             >
-              Export report →
+              {isExporting ? 'Exporting…' : 'Export report →'}
             </button>
+          )}
+          {exportError && (
+            <p
+              role="alert"
+              style={{
+                fontFamily: 'var(--fb)',
+                fontSize: 12,
+                color: 'var(--white)',
+                marginTop: 10,
+              }}
+            >
+              {exportError}
+            </p>
           )}
         </div>
       </header>

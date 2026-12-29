@@ -225,7 +225,7 @@ planning/            Brand guide, project rules, sprint plan
 - **Not live.** A call is scored after it ends. The target of 8 seconds after a phrase is spoken is a goal, not a result. [ADR-007](docs/adr/ADR-007-live-scoring-path.md) plans the live path.
 - **No phone system connection.** The ingestion service does not receive audio yet, and nothing in this repository starts the pipeline when a call ends.
 - **Supervisor actions are only recorded.** **Alert agent** and **Pause call** appear in the log and on other dashboards. Nothing reaches the agent.
-- **Reports are unfinished.** The **Reports** page is empty, and the **Export report** button on a call opens a protected address without signing in, so it is refused. The API endpoint itself works.
+- **Reports are unfinished.** The **Reports** page is empty. A call's report can only be exported as JSON, not PDF.
 - **The minimum score for Critical rules is provisional.** Compliance has not confirmed the value of 61.
 - **No limit by desk.** Every supervisor can see every call.
 - **Speakers can be swapped.** ESO assumes that the first person to speak is the agent.

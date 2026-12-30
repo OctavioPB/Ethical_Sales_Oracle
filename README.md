@@ -100,7 +100,7 @@ Node.js · TypeScript · React · Python · Apache Kafka · Apache Airflow · Wh
 | Operations                           | [Incident response](docs/runbook/incident-response.md) · [Post-launch review](docs/post-launch/review-template.md) · [Load test](docs/performance/bottleneck-report.md)            |
 | Security and privacy                 | [OWASP review](docs/security/owasp-review.md) · [Role matrix](docs/security/rbac-matrix.md) · [CI checks](docs/security/CI_CHECKS.md) · [GDPR review](docs/privacy/gdpr-review.md) |
 | Decisions                            | [Roadmap](docs/adr/ADR-004-detection-roadmap.md) · [All 17 decision records](docs/README.md#architecture-decisions)                                                                |
-| Research                             | [Techniques and sources](docs/RESEARCH.md) · Academic review in [English](docs/research/thesis/Thesis.pdf) and [Spanish](docs/research/thesis/Thesis-esp.pdf)                      |
+| Research                             | [Techniques and sources](docs/RESEARCH.md) · Academic review, 2nd edition, in [English](docs/research/thesis/Thesis-v2.pdf) and [Spanish](docs/research/thesis/Thesis-v2-esp.pdf)  |
 | Project planning                     | [Brand guide](planning/BRAND.md) · [Project rules](planning/CLAUDE.md) · [Sprint plan](planning/PLAN.md)                                                                           |
 
 The full index is in [docs/README.md](docs/README.md).

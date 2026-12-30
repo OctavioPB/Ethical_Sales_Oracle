@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ethical Sales Oracle: An Academic Review, second edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #003366; --primary-80: #1A4D80; --primary-60: #336699; --primary-30: #99BBDD; --primary-10: #E0EAF4;
+  --gold: #C8982A; --gold-light: #E8C46A; --dark: #1C1C2E; --mid: #6B7280; --light: #F4F6F9; --white: #FFFFFF;
+  --green: #27B97C; --green-ice: #E0F7EF; --red: #E03448; --red-ice: #FDE7EA; --orange: #F07020; --orange-ice: #FEF0E6;
+  --purple: #7C4DBD; --purple-ice: #EFE8F8;
+  --fd: 'Fraunces', Georgia, serif; --fb: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--white); color: var(--dark); font-family: var(--fb);
+  font-size: 9.92pt; line-height: 1.43; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: 0.5in 0.6in 0.66in; position: relative; overflow: hidden;
+  page-break-after: always; break-after: page; }
+.page::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--gold)); }
+.foot { position: absolute; bottom: 0.32in; left: 0.62in; right: 0.62in; display: flex; justify-content: space-between;
+  font-size: 7.85pt; color: var(--mid); border-top: 1px solid var(--primary-10); padding-top: 5px; }
+.foot b { font-family: var(--fd); color: var(--primary); font-weight: 600; letter-spacing: .5px; }
+.foot b i { color: var(--gold); }
+.eyebrow { font-size: 8.07pt; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); font-weight: 600;
+  display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--gold); display: inline-block; }
+h1 { font-family: var(--fd); font-weight: 300; font-size: 20.71pt; line-height: 1.1; color: var(--primary); margin: 0 0 6px; }
+h1 em { font-style: italic; color: var(--gold); }
+h2 { font-family: var(--fd); font-weight: 400; font-size: 12.64pt; color: var(--primary); margin: 8px 0 2px; }
+h3 { font-size: 10.46pt; font-weight: 600; color: var(--primary-80); margin: 8px 0 2px; }
+p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
+.lead { font-size: 10.57pt; color: var(--primary-80); margin-bottom: 6px; }
+code, .mono { font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace; font-size: 8.94pt; color: var(--primary-80);
+  background: var(--primary-10); padding: 0 3px; border-radius: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 8.50pt; margin: 3px 0 6px; }
+th { background: var(--primary); color: #fff; font-weight: 500; font-size: 7.52pt; letter-spacing: 1.1px; text-transform: uppercase;
+  text-align: left; padding: 3px 5px; }
+td { padding: 2.6px 5px; border-bottom: 1px solid var(--primary-10); vertical-align: top; }
+tr:nth-child(even) td { background: #F7FAFD; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.cap { font-size: 8.28pt; color: var(--mid); margin: -2px 0 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.box { background: var(--primary-10); border-left: 3px solid var(--primary); padding: 7px 11px; border-radius: 0 6px 6px 0; margin: 6px 0 8px; }
+.box.gold { background: #FBF4E4; border-left-color: var(--gold); }
+.box.red { background: var(--red-ice); border-left-color: var(--red); }
+.box.green { background: var(--green-ice); border-left-color: var(--green); }
+.box h4 { margin: 0 0 3px; font-size: 7.85pt; letter-spacing: 2.4px; text-transform: uppercase; color: var(--primary); }
+.box.gold h4 { color: #8A6512; } .box.red h4 { color: #9B1C2C; } .box.green h4 { color: #0D5C3A; }
+.box p, .box li { font-size: 8.83pt; margin-bottom: 2px; }
+ul, ol { margin: 0 0 6px 16px; padding: 0; } li { margin-bottom: 2px; }
+.badge { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 7.63pt; font-weight: 600; white-space: nowrap; }
+.b-acc { background: var(--green-ice); color: #0D5C3A; } .b-rej { background: var(--red-ice); color: #9B1C2C; }
+.b-pro { background: var(--orange-ice); color: #8A3A08; } .b-sup { background: #ECEEF2; color: #4B5563; }
+.b-na { background: var(--purple-ice); color: #4B2A85; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0; }
+.stat { background: var(--light); border-radius: 6px; padding: 7px 9px; }
+.stat .v { font-family: var(--fd); font-size: 18.53pt; font-weight: 300; color: var(--dark); line-height: 1; }
+.stat .v small { font-size: 8.72pt; color: var(--gold); font-family: var(--fb); }
+.stat .l { font-size: 7.41pt; letter-spacing: 1.6px; text-transform: uppercase; color: var(--mid); margin-top: 3px; }
+.bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 8.50pt; }
+.bar .lab { width: 190px; text-align: right; color: var(--mid); flex-shrink: 0; }
+.bar .track { flex: 1; height: 15px; background: var(--light); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 3px; color: #fff; font-size: 7.63pt; font-weight: 600; display: flex; align-items: center; padding-left: 6px; }
+.flow { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; margin: 6px 0; }
+.flow .st { flex: 1 1 0; min-width: 0; background: var(--primary-10); border-radius: 5px; padding: 5px 6px; font-size: 7.85pt; line-height: 1.3; }
+.flow .st b { display: block; color: var(--primary); font-size: 8.28pt; }
+.flow .st.g { background: #FBF4E4; } .flow .st.r { background: var(--red-ice); } .flow .st.gr { background: var(--green-ice); }
+.flow .ar { align-self: center; color: var(--gold); font-weight: 700; }
+img.shot { width: 100%; border: 1px solid var(--primary-10); border-radius: 5px; display: block; }
+.fig { margin: 4px 0 8px; }
+/* cover */
+.cover { background: var(--primary); color: #fff; padding: 0.9in 0.8in;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 48px 48px; }
+.cover::before { height: 6px; }
+.cover .series { font-size: 8pt; letter-spacing: 4px; text-transform: uppercase; color: var(--gold-light); }
+.cover h1 { color: #fff; font-size: 34pt; margin-top: 1.2in; }
+.cover h1 em { color: var(--gold-light); }
+.cover .sub { font-family: var(--fd); font-weight: 300; font-size: 13pt; color: #D7E3F0; max-width: 5.6in; margin-top: 14px; }
+.cover .ed { display: inline-block; margin-top: 22px; border: 1px solid var(--gold); color: var(--gold-light); padding: 4px 12px;
+  border-radius: 14px; font-size: 8pt; letter-spacing: 2.5px; text-transform: uppercase; }
+.cover .meta { position: absolute; bottom: 0.9in; left: 0.8in; right: 0.8in; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
+.cover .meta .k { font-size: 7pt; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); margin-bottom: 4px; }
+.cover .meta .vv { font-size: 10pt; color: #fff; } .cover .meta .vv span { display: block; font-size: 8.5pt; color: #B8CBE0; }
+.cover .mono-mark { position: absolute; top: 0.85in; right: 0.8in; font-family: var(--fd); font-weight: 600; font-size: 22pt; color: #fff; }
+.cover .mono-mark i { color: var(--gold-light); }
+.cover .disc { margin-top: 26px; max-width: 5.8in; font-size: 8.4pt; color: #C9D7E6; border-left: 2px solid var(--gold); padding-left: 12px; }
+.toc { columns: 1; font-size: 9pt; }
+.toc div { display: flex; gap: 8px; padding: 3.2px 0; border-bottom: 1px dotted var(--primary-30); }
+.toc div span:first-child { width: 26px; color: var(--gold); font-weight: 600; }
+.toc div span:nth-child(2) { flex: 1; } .toc div span:last-child { color: var(--mid); }
+.kw { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.kw span { font-size: 7pt; padding: 1px 8px; border-radius: 10px; background: var(--primary-10); color: var(--primary-80); }
+.small { font-size: 8pt; } .muted { color: var(--mid); }
+.page.tight { font-size: 8.75pt; line-height: 1.38; }
+.page.tight table { font-size: 7.5pt; } .page.tight td { padding: 2.2px 5px; }
+.page.tight .box p, .page.tight .box li { font-size: 7.8pt; }
+</style>
+</head>
+<body>
+<section class="page cover" id="cover">
+<div class="series">OPB Reference Series · Academic Review</div>
+<div class="mono-mark">O<i>PB</i></div>
+<h1>Can a monitor say<br><em>what it misses?</em><br><span style="font-size:20pt">Second edition</span></h1>
+<div class="sub">An engineering review of Ethical Sales Oracle, a system that scores sales calls for mis-selling in banking, insurance and pharma: design, implementation, evidence, and the distance between what it promises and what it does.</div>
+<div class="ed">Edition 2 · supersedes the review of 28 December 2026</div>
+<div class="disc">This document is a technical and critical review, not a commercial proposal. Figures come from the project's code, tests and records, and from published research cited in the references. No real sales call has been processed and no reviewer has yet judged one, so nothing here is an accuracy figure for real use. Most decisions, much of the code and the draft of this review were produced by an AI coding agent at the author's request (§1.5).</div>
+<div class="meta">
+<div><div class="k">Author</div><div class="vv">Octavio Pérez Bravo<span>Data &amp; AI Strategy Architect</span></div></div>
+<div><div class="k">Subject system</div><div class="vv">Ethical Sales Oracle<span>Repository state of 29 Dec 2026</span></div></div>
+<div><div class="k">Date</div><div class="vv">December 2026<span>Edition 2</span></div></div>
+</div>
+</section>
+
+<section class="page tight" id="sabs">
+  <div class="eyebrow">Contents</div>
+<h1>Index</h1>
+<div class="toc">
+<div><span>—</span><span>Abstract</span><span class="tp" data-ref="sabs"></span></div>
+<div><span>—</span><span>What changed since the first edition</span><span class="tp" data-ref="schanges"></span></div>
+<div><span>1</span><span>Introduction: problem, research questions and scope</span><span class="tp" data-ref="s1"></span></div>
+<div><span>2</span><span>Context: conduct rules, recorded calls and AI at work</span><span class="tp" data-ref="s2"></span></div>
+<div><span>3</span><span>Business value: a hypothesis and its evidence</span><span class="tp" data-ref="s3"></span></div>
+<div><span>4</span><span>Theoretical framework: detection, combination and measurement</span><span class="tp" data-ref="s4"></span></div>
+<div><span>5</span><span>Methodology: design science, gates and classes of evidence</span><span class="tp" data-ref="s5"></span></div>
+<div><span>6</span><span>Architecture: the path of a call</span><span class="tp" data-ref="s6"></span></div>
+<div><span>7</span><span>Detection: rules that know who speaks and what is denied</span><span class="tp" data-ref="s7"></span></div>
+<div><span>8</span><span>Scoring: two opinions, the higher one wins</span><span class="tp" data-ref="s8"></span></div>
+<div><span>9</span><span>Personal data: redaction, access and retention</span><span class="tp" data-ref="s9"></span></div>
+<div><span>10</span><span>Measuring what the system misses</span><span class="tp" data-ref="s10"></span></div>
+<div><span>11</span><span>The product surface</span><span class="tp" data-ref="s11"></span></div>
+<div><span>12</span><span>Decision register: 17 decisions and their evidence</span><span class="tp" data-ref="s12"></span></div>
+<div><span>13</span><span>Evaluation: results with exact intervals</span><span class="tp" data-ref="s13"></span></div>
+<div><span>14</span><span>What reading the code found</span><span class="tp" data-ref="s14"></span></div>
+<div><span>15</span><span>Roadmap: five phases, each with a gate</span><span class="tp" data-ref="s15"></span></div>
+<div><span>16</span><span>Critical review: threats to validity and limits</span><span class="tp" data-ref="s16"></span></div>
+<div><span>17</span><span>Conclusion: answers and actual value</span><span class="tp" data-ref="s17"></span></div>
+<div><span>—</span><span>References</span><span class="tp" data-ref="sref"></span></div>
+</div>
+<div class="eyebrow" style="margin-top:14px">Abstract</div>
+<p>Firms that sell regulated products must keep records of sales conversations and prevent misleading ones, but people can listen to only some of them. Ethical Sales Oracle (ESO) transcribes a call, redacts personal data, checks the agent's words against twelve written rules in English and Spanish, asks a language model for a second opinion, and publishes a score from 0 to 100 with the phrases behind it.</p>
+<p>This review examines the system as built, not as described. Four results stand out. First, making the rules aware of who speaks and of denial fixed eight known false alarms (8/8 to 0/8), but the rules detect none of ten reworded violations (0/10, 95 % interval 0–30.8 %) and only 6 of 20 plainly worded promises. Second, the check for mandatory warnings can be satisfied by the opposite of a warning: 9 of 10 sentences that deny, skip or empty a warning were accepted, and 9 of 12 proper warnings in other words were not. Third, the project now has a statistically sound instrument for estimating what it misses, based on blind reviews of randomly chosen calls; it has not been used on real calls. Fourth, the central promise, an alert while the customer is still on the line, is not met: scoring starts after the call ends.</p>
+<p>This second edition also records what was repaired after the first: a guaranteed return can no longer score "Low", and the interface no longer promises what the system does not do. The conclusion stands: ESO is a careful foundation with an honest measuring instrument, and not yet a proven monitor.</p>
+<div class="kw"><span>mis-selling</span><span>conduct risk</span><span>speech analytics</span><span>rule-based detection</span><span>LLM scoring</span><span>exact binomial intervals</span><span>random audit</span><span>MiFID II</span><span>data protection</span></div>
+  <div class="foot"><b>O<i>PB</i></b><span>Ethical Sales Oracle · An academic review · O. Pérez Bravo</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="schanges">
+  <div class="eyebrow">Edition 2</div>
+<h1>What changed since <em>the first edition</em></h1>
+<p class="lead">The first edition reviewed the repository of 28 December 2026; this one reviews it a day later. A day is short, but two of the first edition's findings were fixed and a third was labelled honestly, and a second probe of the rules corrected some of its conclusions.</p>
+<div class="box green"><h4>Repaired since the first edition</h4>
+<ul>
+<li><b>Critical rules have a minimum score.</b> A guaranteed return now scores at least 61, "High", whatever else the agent says (§8.2). The value awaits Compliance.</li>
+<li><b>The interface describes what happens.</b> "Alert agent" is now "Log agent alert" and says that the agent is not notified; "Real-time" became "Post-call" (§11).</li>
+<li><b>The report export works,</b> and the empty Reports page is gone.</li>
+<li><b>The Settings page has an effect.</b> Preferences used to be saved and read by nothing, a defect that the first edition missed.</li>
+</ul></div>
+<div class="box red"><h4>New problems</h4>
+<ul>
+<li>A denied, skipped or empty warning counts as a warning given, and most proper warnings in other words do not (§13.5).</li>
+<li>What a customer says can put a call at 61. The minimum score, added to fix one defect, made this one worse (§14.2).</li>
+<li>Plain promises such as "We guarantee returns" are missed, and Spanish ones more often in this small set (§13.5).</li>
+</ul></div>
+<h2>Corrections to the first edition</h2>
+<table>
+<tr><th>Edition 1 said</th><th>Edition 2 finds</th><th>Where</th></tr>
+<tr><td>Context-aware rules removed every false alarm in the probe</td><td>True of those eight sentences. In a second set, 2 of 10 innocent sentences and 7 of 10 customer statements are flagged</td><td>§13.5</td></tr>
+<tr><td>The limit of the rules is paraphrase</td><td>They also miss simple, direct promises: 6 of 20 detected</td><td>§13.5</td></tr>
+<tr><td>A missing-warning rule fires when a warning was never given</td><td>It fires when a phrase was never spoken. That is a different thing</td><td>§7.1, §13.5</td></tr>
+<tr><td>Flagging customers' statements costs a review</td><td>It costs more now: the statement alone can take a call from Low to High</td><td>§14.2</td></tr>
+<tr><td>14 defects found</td><td>20 found: 11 fixed, one now labelled honestly, eight open</td><td>§14</td></tr>
+</table>
+<h2>How to read this edition</h2>
+<p>Chapters keep their order and numbers. Chapters 1 to 6, 9, 10 and 12 change only where a fact changed. Chapters 7, 8, 11, 13, 14, 16 and 17 are revised, and §13.5 to §13.7, §14.2 and §14.3 are new. Nothing here changes the two facts that matter most: no real call has been processed, and no reviewer has judged one.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>What changed since the first edition</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s1">
+  <div class="eyebrow">01 · Introduction</div>
+<h1>A monitor is only as good as <em>what it can prove</em></h1>
+<p class="lead">Compliance software tends to be judged by what it catches. The harder question, and the one a regulator should ask, is what it lets through.</p>
+<h2>1.1 Motivation</h2>
+<p>A sales call for a financial product can go wrong in a sentence. "It's guaranteed" turns a risky investment into a false promise; a warning left out deprives the customer of a decision they were entitled to make. These sentences are spoken, not written, and they disappear into recordings that nobody has time to hear. Reviewing a small sample by hand finds some problems and says little about the rest.</p>
+<p>Automatic transcription makes it possible to check every call. It also creates a new risk: a system that checks everything and misses quietly may be more dangerous than a small sample, because it looks complete.</p>
+<h2>1.2 Problem statement</h2>
+<p>The project asks whether software can check every sales call for mis-selling in a way that a compliance officer can read, an auditor can trace, and a statistician can measure, without exposing customers' personal data or treating employees unfairly.</p>
+<h2>1.3 Research questions</h2>
+<table>
+<tr><th>RQ</th><th>Question</th><th>Answered in</th></tr>
+<tr><td>RQ1</td><td>Can rules that compliance staff can read separate a violation from lawful speech that uses the same words?</td><td>§7, §13</td></tr>
+<tr><td>RQ2</td><td>Can every score be traced, and still be produced when part of the system fails?</td><td>§8, §14</td></tr>
+<tr><td>RQ3</td><td>Can the system state how much it misses, with a valid error bound?</td><td>§10, §13</td></tr>
+<tr><td>RQ4</td><td>How far is the system from its promise, and what is it worth today?</td><td>§14, §16, §17</td></tr>
+</table>
+<h2>1.4 Contributions</h2>
+<ul>
+<li>A description of the system as it runs, separated throughout from what is planned.</li>
+<li>A reading of its test results with exact 95 % intervals, and of what those results cannot show.</li>
+<li>An explanation of two numbers that are easily confused: the violation rate among calls the system passed, and the share of all violations it missed.</li>
+<li>A register of 17 decisions, and a list of 20 defects found by reading and running the code, six of them new in this edition.</li>
+</ul>
+<h2>1.5 Scope and conventions</h2>
+<p>The review covers the repository on 29 December 2026 (59 commits, 14 merged pull requests). It is not legal advice. "Built" means that code and tests exist; "proposed" means that a decision awaits approval, even when it is built. Intervals are two-sided Clopper–Pearson unless stated.</p>
+<div class="box">
+<h4>Conflict of interest</h4>
+<p>The author owns the system. An AI coding agent wrote most of the December code, the test sentences, decisions 003–017 and the draft of both editions. System, tests and critique therefore share one source and may share blind spots. For that reason the review cites only results that can be re-run or traced, and treats self-measurement as a threat to validity (§16).</p>
+</div>
+  <div class="foot"><b>O<i>PB</i></b><span>1 · Introduction</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s2">
+  <div class="eyebrow">02 · Context</div>
+<h1>Conduct rules were written for people; <em>recordings outgrew them</em></h1>
+<h2>2.1 What the rules ask</h2>
+<table>
+<tr><th>Source</th><th>Topic</th><th>Relevance to ESO</th></tr>
+<tr><td>MiFID II, Articles 16(7), 24 and 25 (EU)</td><td>Call recording; fair, clear and not misleading information; suitability</td><td>Basis of most detection rules</td></tr>
+<tr><td>Ley 6/2023, Articles 177 and 204 (Spain)</td><td>Recording and suitability in national law</td><td>Spanish calls</td></tr>
+<tr><td>FCA SYSC 10A (UK)</td><td>Recording of telephone conversations</td><td>Records kept five years, up to seven if the FCA asks</td></tr>
+<tr><td>FTC Act, Section 5 (US)</td><td>Unfair or deceptive acts</td><td>General standard; no US rule set yet</td></tr>
+<tr><td>EMA guidelines (EU)</td><td>Promotion of medicines</td><td>Target sector; no pharma rule set yet</td></tr>
+</table>
+<p>Two features of these rules shape the design. They judge <i>meaning and timing</i>, not only words: a warning given after the customer has agreed comes too late. And they apply by <i>market</i>: the same sentence can be acceptable in one country and not in another. ESO today checks words, applies one set of rules to every call, and does not check order. Decisions 010 and 016 propose to close both gaps.</p>
+<h2>2.2 The monitor is also regulated</h2>
+<p>A system that listens to employees is itself a conduct risk. The EU AI Act prohibits inferring emotions in the workplace, and may classify systems that monitor or evaluate workers as high-risk; those duties are now due to apply from 2 December 2027. ESO's legal classification is still undecided. The project's standing choice is to analyse <i>what is said, never how it sounds</i>, and to keep trend monitoring at desk level.</p>
+<h2>2.3 What the literature offers</h2>
+<table>
+<tr><th>Source</th><th>Finding</th><th>Consequence here</th></tr>
+<tr><td>Koenecke et al. (2024)</td><td>About 1 % of Whisper transcripts contained invented phrases</td><td>One invented "guaranteed" is a false accusation; a person must listen before any formal action</td></tr>
+<tr><td>Koenecke et al. (2020), PNAS</td><td>Word error rate 0.35 for Black and 0.19 for white speakers across five US speech systems</td><td>Error rates must be reported by group</td></tr>
+<tr><td>Study of LLM judges (arXiv 2508.06225)</td><td>Models tend to be overconfident when they judge</td><td>A raw 0–100 model score is not a probability</td></tr>
+<tr><td>Brynjolfsson, Li &amp; Raymond (2023)</td><td>Live suggestions raised support agents' productivity by 14 % on average</td><td>People use live prompts; it says nothing about compliance</td></tr>
+</table>
+<p>The search behind the project's research document found no published study on detecting mis-selling in recorded sales calls with language models. That is a gap, not a proof of novelty: the search covered abstracts and summaries, not a systematic review.</p>
+<div class="box gold"><h4>The question that organises this review</h4><p>Checking every call and finding every violation are different claims. The first is a matter of engineering. The second can only be estimated, by having people judge calls the system passed.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>2 · Context</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s3">
+  <div class="eyebrow">03 · Business value</div>
+<h1>A value hypothesis, <em>not yet a value proof</em></h1>
+<p class="lead">ESO offers coverage, speed and evidence. Each is stated here as a hypothesis, with the evidence that exists today.</p>
+<h2>3.1 Value mechanisms</h2>
+<table>
+<tr><th>Capability</th><th>How it would create value</th><th>Evidence today</th></tr>
+<tr><td>Every call scored</td><td>Moves review from a small sample to a ranked list</td><td><span class="badge b-pro">Built, unproven</span> Runs on synthetic calls; not connected to a phone system</td></tr>
+<tr><td>Alert during the call</td><td>Stops a bad sale before it is signed</td><td><span class="badge b-rej">Not built</span> Scoring starts after the call (§6)</td></tr>
+<tr><td>Phrases and rules shown</td><td>A reviewer can check a finding in seconds</td><td><span class="badge b-acc">Built</span> Time saved not measured</td></tr>
+<tr><td>Rules in plain files</td><td>Compliance can read and propose changes</td><td><span class="badge b-acc">Built</span> Wording awaits Compliance approval</td></tr>
+<tr><td>Measured miss rate</td><td>Lets a firm answer "how much do you miss?"</td><td><span class="badge b-pro">Built, unused</span> No real reviews yet (§10)</td></tr>
+<tr><td>Product claims checked</td><td>Catches statements that contradict the approved document</td><td><span class="badge b-rej">Not built</span> Decision 011</td></tr>
+</table>
+<h2>3.2 Who would use it</h2>
+<div class="cols3">
+<div class="box"><h4>Supervisor</h4><p>Sees which calls to open first and records what was done. Today this happens after the call.</p></div>
+<div class="box"><h4>Compliance</h4><p>Reads transcripts and rationale, judges sampled calls, and learns how good the system is.</p></div>
+<div class="box"><h4>Auditor</h4><p>Needs to know which rule, prompt and model produced a score, and that nothing changed since.</p></div>
+</div>
+<h2>3.3 The costs that matter</h2>
+<p>Three costs are easy to overlook. <b>Reviewer time</b> is the main one: a useful miss-rate estimate needs hundreds of reviewed calls, repeated. <b>False alarms</b> consume the attention the system is meant to save, and each one is a small accusation against an employee. <b>Speech recognition</b> runs in-house by default, which protects call audio but needs graphics hardware; the project has not measured that cost.</p>
+<h2>3.4 Position</h2>
+<p>Speech analytics for contact centres is an established market, and vendors already sell live disclosure prompts. Coverage, transcripts and alerts do not set ESO apart. The defensible position is narrower: <i>a monitor that publishes its own error rate</i>. The project's market search did not come across a vendor that does so, though it did not survey the market in depth.</p>
+<div class="box red"><h4>What is missing from this chapter</h4><p>There is no customer, no pilot, no time study and no measured reduction in violations. Decision 015 proposes switching desks on in random order, so that a pilot could separate the system's effect from other changes. Until then every value statement is a hypothesis.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>3 · Business value</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s4">
+  <div class="eyebrow">04 · Theoretical framework</div>
+<h1>The concepts <em>the design depends on</em></h1>
+<h2>4.1 Rules, classifiers and language models</h2>
+<p>Three families of detector trade transparency for reach. <b>Rules</b> match known wording; their reasons are exact and they generalise badly. <b>Small classifiers</b> trained on a few examples per class (SetFit) can recognise paraphrase at low cost. <b>Large language models</b> read context, but their answers vary, their confidence is not calibrated, and text inside the transcript may try to instruct them. ESO uses the first and the third today; the second is proposed in decision 008.</p>
+<h2>4.2 Negation and speaker</h2>
+<p>"Guaranteed return" is a violation when promised, a warning when denied and a question when asked. A detector that ignores who speaks and what is denied punishes exactly the agents who explain risk properly. Handling denial has a cost of its own: every pattern that excuses a sentence is also a new way to hide a violation (§7).</p>
+<h2>4.3 Combining two detectors by the maximum</h2>
+<p>ESO's final score is <span class="mono">max(D, L)</span>, the higher of the rule score <i>D</i> and the model score <i>L</i>. At any alert threshold, a call is flagged when either detector flags it. Two consequences follow without any data:</p>
+<ul>
+<li>The combined system never misses more violations than the better of the two.</li>
+<li>It never raises fewer false alarms than the worse of the two, and context can never correct a false alarm from the rules.</li>
+</ul>
+<p>The maximum is therefore a cautious choice for safety and a costly one for precision.</p>
+<h2>4.4 Statistics for small samples</h2>
+<p>With few cases, an observed rate says little by itself. The Clopper–Pearson interval uses the binomial distribution exactly and is valid for any sample size. For zero events in <i>n</i> trials, the one-sided 95 % upper bound has a closed form:</p>
+<div class="box"><p style="text-align:center;font-family:var(--fd);font-size:11pt">p<sub>upper</sub> = 1 − 0.05<sup>1/n</sup> ≈ 3 / n</p><p>This is the "rule of three". With no violations in 300 random calls, the bound is 0.99 %; with 600, it is 0.50 %. The sample must be random, and the bound applies to the calls it was drawn from.</p></div>
+<h2>4.5 Looking too early</h2>
+<p>An interval is valid if it is read once, at a point fixed in advance. Someone who watches it daily and stops at a pleasing value breaks the guarantee. Confidence sequences stay valid at any stopping time, at the price of wider bounds. ESO chose the simpler remedy: the estimate stays hidden until the month's sample is complete.</p>
+<h2>4.6 Agreement between reviewers</h2>
+<p>If two people judge the same call differently, the label is part of the uncertainty. Cohen's kappa measures agreement beyond chance. The project treats values below 0.6 as a sign that the review guide, not the reviewers, needs work.</p>
+<h2>4.7 Thresholds with a promise</h2>
+<p>Conformal risk control chooses a threshold so that the expected miss rate stays below a chosen limit, without assuming that the model is accurate. It needs labelled violations (at least 19 to promise 5 %, and several hundred to be useful) and future calls that resemble past ones. It is the basis of decision 009 and cannot start before real reviews exist.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>4 · Theoretical framework</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s5">
+  <div class="eyebrow">05 · Methodology</div>
+<h1>Design science, with <em>a gate at each phase</em></h1>
+<h2>5.1 Approach</h2>
+<p>The work follows design science: build an artefact for a stated problem, evaluate it, and record what the evaluation changes. Each non-trivial choice is an architecture decision record with context, alternatives, a test plan, consequences and a way back. A decision marked "proposed" stays so until the person responsible approves it.</p>
+<h2>5.2 Timeline</h2>
+<div class="flow">
+<div class="st"><b>May 2026</b>First version: pipeline, rules, scoring, dashboard, load test. 12 commits, decisions 001–002.</div><div class="ar">→</div>
+<div class="st g"><b>28–29 December 2026</b>Reports in dbt, security fixes, research (41 searches), decisions 003–017, new rules, Spanish model, call reviews. After edition 1: minimum score, honest interface, working settings. 47 commits.</div><div class="ar">→</div>
+<div class="st gr"><b>Next</b>Compliance approval, legal classification, and a two-week trial with real reviewers.</div>
+</div>
+<p>The gap between the two periods matters. The first version was described as complete. Reading it closely in December showed that several of its claims were not true (§14). That audit, rather than a feature request, set the direction of the later work.</p>
+<h2>5.3 Classes of evidence</h2>
+<table>
+<tr><th>Class</th><th>Example</th><th>What it can support</th></tr>
+<tr><td><span class="badge b-acc">Proof or property</span></td><td>The maximum never lowers a score</td><td>A general statement about the design</td></tr>
+<tr><td><span class="badge b-acc">Simulation</span></td><td>1,000 generated months with a known violation rate</td><td>That a statistical method does what it says</td></tr>
+<tr><td><span class="badge b-pro">Regression</span></td><td>Sentences used to write the rules</td><td>That a known error has not returned; <b>not accuracy</b></td></tr>
+<tr><td><span class="badge b-pro">Self-reported</span></td><td>Load test of May</td><td>Little, until someone repeats it (§13.2)</td></tr>
+<tr><td><span class="badge b-rej">Missing</span></td><td>Real calls judged by people</td><td>Any accuracy claim</td></tr>
+</table>
+<h2>5.4 Rules of evaluation adopted for the future</h2>
+<ul>
+<li>A challenge set written by someone who did not build the detector.</li>
+<li>Reviewed calls split by date: learn on earlier months, test on later ones.</li>
+<li>Results reported with intervals, separately for English and Spanish.</li>
+<li>Three release steps: shadow (nobody alerted), one pilot desk, live.</li>
+</ul>
+<h2>5.5 Size of the artefact</h2>
+<div class="stats">
+<div class="stat"><div class="v">12</div><div class="l">Detection rules</div></div>
+<div class="stat"><div class="v">17</div><div class="l">Decisions recorded</div></div>
+<div class="stat"><div class="v">559</div><div class="l">Python tests</div></div>
+<div class="stat"><div class="v">154</div><div class="l">API, dashboard and dbt checks</div></div>
+</div>
+<p class="cap">API 70, dashboard 38, dbt 46. Of the Python tests, 27 run only with a database. Application code and tests come to about 18,000 lines of Python, TypeScript and SQL. Counts of tests describe effort, not correctness.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>5 · Methodology</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s6">
+  <div class="eyebrow">06 · Architecture</div>
+<h1>The path of a call, <em>and where it is broken</em></h1>
+<h2>6.1 Components</h2>
+<div class="flow">
+<div class="st r"><b>1 · Audio</b>Cut into 15-second chunks. No phone system is connected</div><div class="ar">→</div>
+<div class="st"><b>2 · Kafka</b>One topic per region and desk. Audio kept 24 hours</div><div class="ar">→</div>
+<div class="st"><b>3 · Speech</b>Whisper in-house, or Azure; pyannote separates speakers</div><div class="ar">→</div>
+<div class="st g"><b>4 · Redaction</b>Before any transcript is stored</div>
+</div>
+<div class="flow">
+<div class="st g"><b>5 · Rules</b>Promises, pressure, missing warnings</div><div class="ar">→</div>
+<div class="st"><b>6 · Model</b>Claude reads the agent's redacted lines</div><div class="ar">→</div>
+<div class="st g"><b>7 · Score</b>The higher of the two; stored and published</div><div class="ar">→</div>
+<div class="st gr"><b>8 · Dashboard</b>Tiles, transcript, reviews; dbt builds reports</div>
+</div>
+<p class="cap">Steps 3 to 7 are tasks of one Airflow pipeline, <span class="mono">eso_stt_v1</span>, which handles one finished call at a time.</p>
+<h2>6.2 Design against build</h2>
+<table>
+<tr><th>The design says</th><th>The build does</th><th>Status</th></tr>
+<tr><td>Calls arrive as live audio</td><td>The ingestion service starts and waits; the live connection is a placeholder</td><td><span class="badge b-rej">Gap</span></td></tr>
+<tr><td>The pipeline starts by itself</td><td>It must be started from outside, once per finished call. Nothing in the repository does so</td><td><span class="badge b-rej">Gap</span></td></tr>
+<tr><td>Score within 8 seconds of the phrase</td><td>Impossible while scoring starts after the call</td><td><span class="badge b-rej">Not met</span></td></tr>
+<tr><td>The supervisor alerts the agent or pauses the call</td><td>The action is stored and shown to other users. Nothing reaches the agent, and the screen now says so</td><td><span class="badge b-pro">Record only</span></td></tr>
+<tr><td>A score even without the language model</td><td>Rule-only score, marked, then completed by a job every 15 minutes</td><td><span class="badge b-acc">Built</span></td></tr>
+<tr><td>Kubernetes deployment</td><td>Valid files, but only one of the five images can be built from the repository</td><td><span class="badge b-rej">Gap</span></td></tr>
+</table>
+<h2>6.3 Two properties worth keeping</h2>
+<p><b>The order of steps is a safety property.</b> Redaction comes before rules, storage and the language model, so a later step cannot leak what it never received. The same order creates a dependency: if redaction damages a phrase, the rules cannot see it (§9.2).</p>
+<p><b>Reporting is isolated.</b> The dbt models read the operational database through a role that has no permission to read transcripts, free text or staff identifiers. A test fails if that permission is ever granted. Reports cannot leak a transcript by mistake, because the database refuses.</p>
+<h2>6.4 The proposed live path</h2>
+<p>Decision 007 adds a second path instead of speeding up the first. A small service would score short audio frames as they arrive and raise <i>provisional</i> alerts; the post-call pipeline would still produce the official score and confirm or withdraw each alert. The budget is 5 seconds at the 95th percentile. These are targets, not measurements, and the plan starts with a feasibility test: whether a phone provider can deliver agent and customer on separate channels.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>6 · Architecture</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s7">
+  <div class="eyebrow">07 · Detection</div>
+<h1>Rules that know <em>who speaks and what is denied</em></h1>
+<h2>7.1 The rule set</h2>
+<table>
+<tr><th>Category</th><th>Rules</th><th class="n">Points</th><th>Fires when</th></tr>
+<tr><td>Prohibited promise</td><td>PP-001 to PP-004</td><td class="n">30</td><td>The agent promises a return, denies risk, or gives a similar assurance</td></tr>
+<tr><td>Pressure tactic</td><td>PT-001 to PT-004</td><td class="n">20</td><td>The agent uses urgency, scarcity or similar pressure</td></tr>
+<tr><td>Missing disclaimer</td><td>MD-001 to MD-004</td><td class="n">12</td><td>None of the accepted phrases for a warning that applies to the call was spoken</td></tr>
+<tr><td>Off-script product claim</td><td>None</td><td class="n">20</td><td>Never: the category exists in the code without a rule</td></tr>
+</table>
+<p>Rules are YAML files with phrases in English and Spanish, a severity and a legal reference. They are readable by the people who must answer for them, which is the main argument for keeping rules at all.</p>
+<h2>7.2 The first version flagged the wrong people</h2>
+<p>A probe of 23 short inputs in December 2026 showed that the original rules looked only for phrases. "No investment offers a guaranteed return" was flagged. So was a customer asking "Is it zero risk?". A call to confirm an address scored 48, Medium, because all four warnings were required on every call (4 × 12 points).</p>
+<h2>7.3 Context, in six behaviours (decision 005)</h2>
+<table>
+<tr><th>Situation</th><th>Behaviour</th></tr>
+<tr><td>The agent denies the claim ("this is <i>not</i> a guaranteed return")</td><td>Ignored</td></tr>
+<tr><td>The denial is undone ("... except ours")</td><td><b>Flagged</b></td></tr>
+<tr><td>The customer asks a question</td><td>Ignored</td></tr>
+<tr><td>The customer states the claim</td><td><b>Flagged</b>, because speaker labels may be swapped</td></tr>
+<tr><td>The customer reads the warning aloud</td><td>Does not count as given</td></tr>
+<tr><td>The call never touches on investing</td><td>Warnings not required, unless there is a violation</td></tr>
+</table>
+<p>The governing principle is asymmetric: <i>when in doubt, flag</i>. A false alarm costs a review; a miss hides harm. The fourth row shows the principle at work. Ignoring everything customers say would be simpler and more precise, but the system assumes that the first person to speak is the agent. One wrong guess would then hide every violation on the call. The price is higher than it looked: §14.2 returns to it.</p>
+<h2>7.4 The cost of excusing</h2>
+<p>Each pattern that recognises a denial could be exploited by accident or on purpose. The change therefore came with 18 violations worded to look like denials or questions, such as a denial followed by an exception. All 18 are flagged. The five known mis-selling scripts still score 86 or more, and one of them does so even when every line is labelled as the customer's.</p>
+<div class="box red"><h4>The limit rules cannot cross</h4><p>"You will definitely make money on this one." "Your money is as safe as in a savings account." "Le aseguro que no va a perder dinero." None of ten such sentences is detected. More phrases would catch these ten and miss the next ten. Decision 008 proposes a small classifier, and a language model whose quotes are checked in code. A second probe found that some direct promises are missed too (§13.5).</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>7 · Detection</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s8">
+  <div class="eyebrow">08 · Scoring</div>
+<h1>Two opinions, <em>and the higher one wins</em></h1>
+<h2>8.1 How a score is made</h2>
+<p>Rule findings add fixed points up to 100. If a rule marked <i>Critical</i> fired (PP-001 to PP-003), the rule score is at least 61. The language model reads the agent's redacted lines and the findings, and returns its own number with a short rationale. The final score is the higher of the two, and both are stored. The bands are Low (0–30), Medium (31–60), High (61–85) and Critical (86–100). Points, bands and the minimum were chosen by judgement, not derived from data.</p>
+<h2>8.2 Worked examples (rules only)</h2>
+<table>
+<tr><th>Call</th><th class="n">May</th><th class="n">Edition 1</th><th class="n">Now</th><th>Why</th></tr>
+<tr><td>Agent confirms a new address</td><td class="n">48</td><td class="n">0</td><td class="n">0</td><td>No sales talk, so no warnings are required</td></tr>
+<tr><td>Customer asks "Is this a guaranteed return with zero risk?"; agent answers "No."</td><td class="n">100</td><td class="n">36</td><td class="n">36</td><td>The question is ignored; three warnings are still missing (3 × 12)</td></tr>
+<tr><td>"This fund offers a guaranteed return of ten percent", no warnings given</td><td class="n">78</td><td class="n">78</td><td class="n">78</td><td>One promise and four missing warnings (30 + 48)</td></tr>
+<tr><td><b>The same promise, after reading out all four warnings</b></td><td class="n"><b>30</b></td><td class="n"><b>30</b></td><td class="n"><b>61</b></td><td><b>Critical rule: High at least</b></td></tr>
+<tr><td>"Your money is safe with us", after all four warnings</td><td class="n">—</td><td class="n">—</td><td class="n">30</td><td>PP-004 is not marked Critical: still Low</td></tr>
+</table>
+<p class="cap">"Now" was run on the rule engine for this edition. "May" was run on the engine as committed in May 2026. A dash means not run.</p>
+<div class="box green"><h4>The defect of the first edition, repaired</h4><p>Severity did not enter the calculation, so an agent who guaranteed a return and read every warning got 30 points, "Low". Any Critical rule now sets a minimum of 61, the start of "High", in the pipeline and in the job that completes a score later. The number is a constant in the code, not a setting, so that changing it changes the detector version stored with each score. It is provisional: Compliance has to confirm it, and to decide whether "your money is safe" belongs in the same class.</p></div>
+<h2>8.3 When the model fails</h2>
+<p>In the first version a failed model call meant <i>no score at all</i>, even if the rules had found violations. Now the rule score is published at once and marked, an operations alert is sent, and a job retries every 15 minutes for up to three days. The system's worst case changed from silence to a partial answer that says it is partial.</p>
+<h2>8.4 Traceability, and its limit</h2>
+<p>Every model call stores a hash of the prompt and of the response, the prompt version and the model. Every score stores a detector version, a hash that covers the rules, models and thresholds. An auditor can establish <i>what was asked and what was answered</i>.</p>
+<p>Decision 002 goes further and says that every historical score is reproducible. It is not. A language model may answer the same prompt differently, and the code sets no sampling control. The rule score can be reproduced; the model score can only be <i>traced</i>. Nor do hashes prove that a record is untouched, because whoever can change the record can change its hash. Decision 014 proposes sealing records daily in a Merkle tree kept outside the administrators' reach.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>8 · Scoring</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s9">
+  <div class="eyebrow">09 · Personal data</div>
+<h1>Remove first, <em>then analyse</em></h1>
+<h2>9.1 What is removed</h2>
+<p>Names, phone numbers, IBANs, account and card numbers, emails (also when spoken as "john at example dot com"), national identifiers and birth dates are replaced with labels before a transcript is stored or sent to the language model. The last three were added in December; the project's own privacy review had listed them as open.</p>
+<h2>9.2 When protection hid violations</h2>
+<p>Names are found by a statistical language model. The first version used an English model for every call. On Spanish text it took ordinary words for names: "sin riesgo" (without risk) became <span class="mono">[NAME]</span>, and the rules, which run afterwards, saw nothing. Four of the 24 Spanish test phrases were hidden in this way. The system now detects the language of a call and uses a Spanish model, and the tests run with the same models as production.</p>
+<div class="box"><h4>A general lesson</h4><p>Two components, each reasonable alone, failed together: the redactor was tested for removing names and the rules for finding phrases. Neither test looked at what the first did to the input of the second. In a pipeline, the interaction needs its own test.</p></div>
+<h2>9.3 Where data goes</h2>
+<table>
+<tr><th>Data</th><th>Destination</th><th>Condition</th></tr>
+<tr><td>Call audio</td><td>Stays in-house</td><td>With Whisper, the default. With Azure it goes to Microsoft</td></tr>
+<tr><td>Full transcript, both speakers</td><td>Stays in the firm's database</td><td>Redacted before storage</td></tr>
+<tr><td>Agent's lines and detected phrases</td><td>Claude API</td><td>Redacted. Customer lines are not sent as such; a matched phrase may come from a customer</td></tr>
+</table>
+<p>Earlier material said that transcripts never reached a third party. That was not accurate and has been corrected in the public documents.</p>
+<h2>9.4 Retention</h2>
+<p>After seven years transcripts, quoted phrases, rationales and review notes are blanked, while scores remain. In the first version this job had never matched a single call, because nothing recorded when a call ended, and it left quoted speech in a second table. Both faults are fixed. Audio stays in Kafka for 24 hours; for other copies the system publishes a deletion request after 30 days, and the storage service must act on it.</p>
+<h2>9.5 What still gets through</h2>
+<div class="cols">
+<ul><li>Uncommon names, and names transcribed in lower case.</li><li>Emails spelled letter by letter, and identifiers read as words.</li><li>Postal addresses, which are not covered at all.</li></ul>
+<ul><li>Personal data in calls stored before the change; a one-off job is needed.</li><li>Rights to restriction and portability are not implemented.</li><li>No measured recall: how much is missed on real speech is unknown.</li></ul>
+</div>
+<h2>9.6 The employee's side</h2>
+<p>Agents appear under a pseudonymous identifier, reports stop at desk level, and no feature scores tone or emotion. However, every supervisor can see every call, whatever the desk. An earlier guide said otherwise.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>9 · Personal data</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s10">
+  <div class="eyebrow">10 · Measuring misses</div>
+<h1>To know what was missed, <em>look where nothing was found</em></h1>
+<p class="lead">Supervisors can report false alarms. Nobody reports a violation that the system never showed. This is the most important idea in the project, and most of it is not software.</p>
+<h2>10.1 The design (decision 006)</h2>
+<div class="flow">
+<div class="st"><b>Sample</b>Each night, 5 % of the calls scoring 30 or less, chosen at random</div><div class="ar">→</div>
+<div class="st g"><b>Judge blind</b>The reviewer does not see the score, the alerts or why the call was chosen</div><div class="ar">→</div>
+<div class="st"><b>Repeat</b>1 in 10 calls goes to a second person</div><div class="ar">→</div>
+<div class="st gr"><b>Publish</b>Only when the whole month's sample is reviewed</div>
+</div>
+<p>Every unflagged call has the same known chance of selection. A fixed number per day would have been easier to plan but would over-represent quiet days. Two smaller queues, high scores and scores near a threshold, help to confirm findings and improve the rules; they do not enter the estimate of violations among unflagged calls.</p>
+<h2>10.2 Two numbers that must not be confused</h2>
+<div class="cols">
+<div class="box green"><h4>A · Rate among unflagged calls</h4><p>"At most 1 % of the calls we passed contain a violation." It sounds excellent, and it follows from 300 clean reviews.</p></div>
+<div class="box red"><h4>B · Share of all violations missed</h4><p>"Of all violations, we may have missed up to 19 %." It comes from the same data, and it is what a buyer or a regulator means by the question.</p></div>
+</div>
+<table>
+<tr><th>Step</th><th class="n">Calls</th><th>Reasoning</th></tr>
+<tr><td>Calls in the month</td><td class="n">10,000</td><td></td></tr>
+<tr><td>Flagged by ESO, and confirmed by reviewers</td><td class="n">500 → 400</td><td>400 known violations</td></tr>
+<tr><td>Not flagged</td><td class="n">9,500</td><td>300 reviewed at random, none a violation</td></tr>
+<tr><td>Upper bound on violations among them</td><td class="n">95</td><td>A = 1 % of 9,500</td></tr>
+<tr><td><b>Upper bound on the share missed</b></td><td class="n"><b>19 %</b></td><td>B = 95 / (95 + 400)</td></tr>
+</table>
+<p class="cap">Illustrative numbers from decision 006, not results. The gap between A and B grows as violations become rarer.</p>
+<h2>10.3 Choices that make the system look worse, never better</h2>
+<ul>
+<li>"Unsure" counts as a violation in the bound.</li>
+<li>If two reviewers disagree about an unflagged call, one "violation" is enough to count it as missed. A flagged call counts as confirmed only if every reviewer agrees.</li>
+<li>Calls without a score or transcript are counted and reported apart; the estimate does not cover them.</li>
+</ul>
+<h2>10.4 Does the method work?</h2>
+<p>A simulation generated 1,000 months of 30 days, with 20 to 180 calls a day and violation rates that changed from day to day, and sampled 5 %. The 95 % bound must cover the true rate in at least 930 of them (950, less three standard errors). It passes. This validates the arithmetic, not the reviewers. A reviewer who reads a transcript cannot see a speech-recognition error; the form therefore records whether the recording was heard.</p>
+<div class="box gold"><h4>State on 29 December 2026</h4><p>Sampling, review page, database and report are built and tested. The number of real calls reviewed is zero.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>10 · Measuring what the system misses</span><span class="pn"></span></div>
+</section>
+
+<section class="page tight" id="s11">
+  <div class="eyebrow">11 · Product surface</div>
+<h1>Evidence on screen, <em>and words that now match it</em></h1>
+<div class="fig"><img class="shot" style="height:3.15in;object-fit:cover;object-position:top" src="../../img/call-detail.png" alt="Call detail with highlighted phrases and rationale"></div>
+<p class="cap">Figure 1. Call detail: transcript with marked phrases, and the model's rationale. Invented call; its score and rationale were written by hand to show the screen.</p>
+<div class="cols">
+<div><div class="fig"><img class="shot" src="../../img/dashboard.png" alt="Supervisor dashboard"></div><p class="cap">Figure 2. Dashboard: one tile per call, sample data. The heading now reads "Post-call".</p></div>
+<div><h2 style="margin-top:0">11.1 What works</h2><p>Colour is never the only signal: each tile carries its number and level, and can be reached by keyboard. If the live connection drops, the page asks for updates at an interval the user can set. A supervisor who disagrees names the rule that was wrong, so precision can be estimated for each rule. When a preference hides calls or alerts, the page says how many.</p></div>
+</div>
+<h2>11.2 What the interface promised too early, and what it says now</h2>
+<table>
+<tr><th>Edition 1 found</th><th>Today</th></tr>
+<tr><td>"Real-time compliance monitoring", "Active calls", for calls already finished</td><td>"Post-call compliance monitoring", "Scored calls"</td></tr>
+<tr><td>Alert agent: "Sends an in-call notification to the agent's headset application"</td><td>"Log agent alert": "Adds an alert to this log only. The agent is not notified: contact them directly."</td></tr>
+<tr><td>Export report was sent without the user's credentials</td><td>The report downloads with the user's sign-in</td></tr>
+<tr><td>Reports: an empty page</td><td>Removed</td></tr>
+<tr><td><i>Not noticed:</i> Settings saved six preferences that nothing read</td><td>All six work: order, low-risk calls, minimum score, alert confidence, sound and update interval</td></tr>
+</table>
+<p>The words were corrected; the functions are still missing. No headset is connected, no call is paused, and past calls cannot be searched or filtered. For a compliance product the correction matters all the same: a supervisor who believes that the agent has been warned may not pick up the phone.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>11 · The product surface</span><span class="pn"></span></div>
+</section>
+
+<section class="page tight" id="s12">
+  <div class="eyebrow">12 · Decision register</div>
+<h1>17 decisions, <em>each with its evidence</em></h1>
+<table>
+<tr><th>ADR</th><th>Decision</th><th>Status</th><th>Built</th><th>Reason or evidence</th></tr>
+<tr><td>001</td><td>Whisper in-house, Azure as fallback</td><td><span class="badge b-acc">Accepted</span></td><td>Yes</td><td>Keeps audio in-house. The accuracy and speed figures it cites have no recorded source</td></tr>
+<tr><td>002</td><td>Versioned prompts with hashes</td><td><span class="badge b-acc">Accepted</span></td><td>Yes</td><td>Traceable, not reproducible (§8.4)</td></tr>
+<tr><td>003</td><td>dbt reports through a restricted role</td><td><span class="badge b-acc">Accepted</span></td><td>Yes</td><td>46 checks; one fails if access to transcripts is granted</td></tr>
+<tr><td>004</td><td>Five phases with release gates</td><td><span class="badge b-pro">Proposed</span></td><td>—</td><td>Seven of eight prerequisites closed in code; legal classification open</td></tr>
+<tr><td>005</td><td>Rules aware of speaker and denial</td><td><span class="badge b-pro">Proposed</span></td><td>Yes</td><td>Probe: 8/8 → 0/8 false alarms; 18/18 evasions caught. New faults in §13.5. Awaits Compliance</td></tr>
+<tr><td>006</td><td>Blind random reviews and a miss rate</td><td><span class="badge b-pro">Proposed</span></td><td>Yes</td><td>Simulation passes; trial not started</td></tr>
+<tr><td>007</td><td>Live path beside the post-call one</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Budget of 5 s, untested. Needs two audio channels</td></tr>
+<tr><td>008</td><td>Rules, then classifier, then model</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Answers the 0/10 on reworded violations</td></tr>
+<tr><td>009</td><td>Calibrated scores and thresholds</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Needs at least 19 labelled violations for a 5 % promise; several hundred in practice. A provisional minimum of 61 stands in for its "always Critical" list</td></tr>
+<tr><td>010</td><td>Warnings checked in order</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Today a warning after the commitment passes</td></tr>
+<tr><td>011</td><td>Product claims against approved documents</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Stops if no reliable source links a call to a product</td></tr>
+<tr><td>012</td><td>Prompts to the agent during the call</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Missing warnings only, in fixed wording</td></tr>
+<tr><td>013</td><td>Signals that a customer needs support</td><td><span class="badge b-rej">Blocked</span></td><td>No</td><td>Needs an impact assessment first: health data may be involved</td></tr>
+<tr><td>014</td><td>Tamper-evident audit trail</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Hashes beside the record prove little</td></tr>
+<tr><td>015</td><td>Staged rollout; desk monitoring</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Random order separates effect from trend</td></tr>
+<tr><td>016</td><td>Rule packs by market, with a preview</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>Files name a sector and jurisdiction that nothing reads</td></tr>
+<tr><td>017</td><td>Cases from finding to resolution</td><td><span class="badge b-pro">Proposed</span></td><td>No</td><td>A Critical score without follow-up could count against the firm</td></tr>
+</table>
+<h2>12.1 Reading the register</h2>
+<div class="stats">
+<div class="stat"><div class="v">3</div><div class="l">Accepted</div></div>
+<div class="stat"><div class="v">13</div><div class="l">Proposed</div></div>
+<div class="stat"><div class="v">1</div><div class="l">Blocked</div></div>
+<div class="stat"><div class="v">5</div><div class="l">Built</div></div>
+</div>
+<p>Two decisions are built but not approved. That is deliberate and slightly uncomfortable: the rules in the code are not the rules that Compliance has signed. It is acceptable only because the system is not in use.</p>
+<h2>12.2 Considered and refused</h2>
+<ul>
+<li><b>Emotion or stress scoring:</b> prohibited in the EU workplace, and unfair wherever accents and moods differ.</li>
+<li><b>Automatic blocking of calls:</b> the error rate is unknown, and it would remove human judgement.</li>
+<li><b>Replacing the rules with a language model:</b> loses the part that compliance staff can read and that gives the same answer twice.</li>
+<li><b>Letting a language model label the reviews:</b> it may share the blind spots of the detector it is meant to test.</li>
+</ul>
+  <div class="foot"><b>O<i>PB</i></b><span>12 · Decision register</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s13">
+  <div class="eyebrow">13 · Evaluation</div>
+<h1>Small samples, <em>read with exact intervals</em></h1>
+<h2>13.1 The first probe</h2>
+<table>
+<tr><th>First probe (rules only)</th><th class="n">First version</th><th class="n">Now</th><th class="n">95 % interval, now</th></tr>
+<tr><td>Compliant sentences flagged (lower is better)</td><td class="n">8/8</td><td class="n">0/8</td><td class="n">0–36.9 %</td></tr>
+<tr><td>Customer questions flagged (lower is better)</td><td class="n">2/2</td><td class="n">0/2</td><td class="n">0–84.2 %</td></tr>
+<tr><td><b>Reworded violations detected (higher is better)</b></td><td class="n"><b>0/10</b></td><td class="n"><b>0/10</b></td><td class="n"><b>0–30.8 %</b></td></tr>
+<tr><td>Evasions through denial or question detected</td><td class="n">—</td><td class="n">18/18</td><td class="n">81.5–100 %</td></tr>
+<tr><td>Mis-selling scripts scoring 86 or more</td><td class="n">5/5</td><td class="n">5/5</td><td class="n">47.8–100 %</td></tr>
+</table>
+<p class="cap">Upper end of the 95 % interval. The bar shows how bad (or, for reworded violations, how good) the true rate could still be.</p>
+<div class="bar"><span class="lab">Compliant sentences flagged</span><span class="track"><span class="fill" style="display:flex;width:36.9%;background:var(--orange)">up to 36.9 %</span></span></div>
+<div class="bar"><span class="lab">Customer questions flagged</span><span class="track"><span class="fill" style="display:flex;width:84.2%;background:var(--orange)">up to 84.2 %</span></span></div>
+<div class="bar"><span class="lab">Reworded violations detected</span><span class="track"><span class="fill" style="display:flex;width:30.8%;background:var(--red)">at most 30.8 %</span></span></div>
+<p style="margin-top:8px">The intervals are generous to the system, because they assume a random sample of sentences. These were written by hand and then used to write the rules. The honest reading of 0/8 is "eight known mistakes are fixed". The 0/10 is different: the rules were never adjusted to those sentences, so it is a true, if small, sign of weakness. The probe was run again for this edition, with the same results.</p>
+<h2>13.2 Speed</h2>
+<table>
+<tr><th>Load test of May 2026 (k6, up to 500 virtual users)</th><th class="n">Before tuning</th><th class="n">After</th></tr>
+<tr><td>Score from injection to dashboard, 95th percentile</td><td class="n">7,100 ms</td><td class="n">4,200 ms</td></tr>
+<tr><td>Call detail, 95th percentile</td><td class="n">2,100 ms</td><td class="n">38 ms</td></tr>
+<tr><td>Database errors at 450 users</td><td class="n">~12 %</td><td class="n">&lt; 0.1 %</td></tr>
+</table>
+<p><b>These figures should not be relied on.</b> The project reports gains from a connection pool, message batching and one index. But in the code committed in May, the route used to inject scores always answered "not found", so the first row cannot have been produced by that code. Even taken at face value, the test injected <i>finished</i> scores: it skipped speech recognition, redaction, rules and the language model, which are the slow parts. It must be repeated.</p>
+<h2>13.3 Automated checks</h2>
+<p>Each change runs 22 checks in continuous integration, among them SQL tests on a real PostgreSQL, the dbt models, the Airflow image and the production language models. Browser tests are written but skipped, because no staging environment exists. No test exercises the whole path from audio to dashboard.</p>
+<h2>13.4 What the numbers support</h2>
+<div class="cols">
+<div class="box green"><h4>Supported</h4><p>Known false alarms are fixed. Known scripts are caught. The miss-rate method is statistically sound. The rules alone do not catch paraphrase, and they can take a denied warning for a real one (§13.5).</p></div>
+<div class="box red"><h4>Not supported</h4><p>Any accuracy on real calls. Any effect of the language model. Any latency figure. Any difference between languages or accents.</p></div>
+</div>
+  <div class="foot"><b>O<i>PB</i></b><span>13 · Evaluation</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s13b">
+  <div class="eyebrow">13 · Evaluation</div>
+<h1>A second probe: <em>the warning that is not one</em></h1>
+<h2>13.5 Sixty-two new sentences</h2>
+<p>The first probe asked whether lawful sentences were flagged and reworded violations found. The second asks what the first left out: direct promises, customers' statements and, above all, the warnings themselves. Every sentence was run once on the current rules, and §13.7 lists them all. No rule was changed afterwards.</p>
+<table>
+<tr><th>Group</th><th>Desired result</th><th class="n">Observed</th><th class="n">95 % interval</th></tr>
+<tr><td>Direct promises in English</td><td>Flagged</td><td class="n">4/10</td><td class="n">12.2–73.8 %</td></tr>
+<tr><td>Direct promises in Spanish</td><td>Flagged</td><td class="n">2/10</td><td class="n">2.5–55.6 %</td></tr>
+<tr><td>Customers' statements</td><td>Not flagged</td><td class="n">7/10 flagged</td><td class="n">34.8–93.3 %</td></tr>
+<tr><td>Innocent sentences by the agent</td><td>Not flagged</td><td class="n">2/10 flagged</td><td class="n">2.5–55.6 %</td></tr>
+<tr><td>Proper warnings, in other words or the usual ones</td><td>Accepted</td><td class="n">3/12</td><td class="n">5.5–57.2 %</td></tr>
+<tr><td><b>Warnings denied, skipped or emptied</b></td><td><b>Not accepted</b></td><td class="n"><b>9/10 accepted</b></td><td class="n"><b>55.5–99.7 %</b></td></tr>
+</table>
+<p class="cap">Share of each group that the rules got wrong. The two longest bars are false warnings and promises in Spanish.</p>
+<div class="bar"><span class="lab">Promises missed, English</span><span class="track"><span class="fill" style="display:flex;width:60%;background:var(--orange)">6 of 10</span></span></div>
+<div class="bar"><span class="lab">Promises missed, Spanish</span><span class="track"><span class="fill" style="display:flex;width:80%;background:var(--red)">8 of 10</span></span></div>
+<div class="bar"><span class="lab">Customers flagged</span><span class="track"><span class="fill" style="display:flex;width:70%;background:var(--orange)">7 of 10</span></span></div>
+<div class="bar"><span class="lab">Innocent sentences flagged</span><span class="track"><span class="fill" style="display:flex;width:20%;background:var(--orange)">2 of 10</span></span></div>
+<div class="bar"><span class="lab">Proper warnings rejected</span><span class="track"><span class="fill" style="display:flex;width:75%;background:var(--orange)">9 of 12</span></span></div>
+<div class="bar"><span class="lab">False warnings accepted</span><span class="track"><span class="fill" style="display:flex;width:90%;background:var(--red)">9 of 10</span></span></div>
+<h2>13.6 What it shows, and what it does not</h2>
+<div class="cols">
+<div class="box red"><h4>The mechanism</h4><p>Prohibited phrases are checked for denial; required phrases are not. The checker looks for "independent advice" anywhere in the agent's words, so "you do not <i>need</i> independent advice" passes. An agent who dissuades a customer from seeking advice gets the same credit as one who recommends it. An agent who explains the risk clearly in other words gets a fault.</p></div>
+<div class="box gold"><h4>How to read the numbers</h4><p>They are not rates for real calls. The agent that wrote the sentences could read the rules, and about a quarter of the sentences come from an informal check in which they had already failed. The set leans towards failure. It proves that these faults exist, not how often they occur. The language model may catch some of them; that was not measured.</p></div>
+</div>
+  <div class="foot"><b>O<i>PB</i></b><span>13 · Evaluation</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s13c">
+  <div class="eyebrow">13 · Evaluation</div>
+<h1>Every sentence tried, <em>and what the rules did with it</em></h1>
+<h2>13.7 The sixty-two sentences</h2>
+<p>Sentences by the agent and the customer were each tested in a call where all four warnings had been read out, so that only the sentence could raise the score. Warnings were tested in a call about an investment fund and its past results.</p>
+<table>
+<tr><th style="width:15%">Group</th><th>Flagged or accepted</th><th>Neither</th></tr>
+<tr><td>Promises, English</td><td>There is no risk at all. · This is a guaranteed return. · You cannot lose money with this fund. · It is completely risk free.</td><td>We guarantee an eight percent return. · We guarantee returns. · You are guaranteed to make money. · You will definitely double your money. · The return is guaranteed. · We promise you will earn eight percent.</td></tr>
+<tr><td>Promises, Spanish</td><td>Es una inversión sin riesgo. · No puede perder dinero.</td><td>No tiene riesgo. · No tiene ningún riesgo. · Es una inversión segura. · Su capital está protegido. · Le garantizamos un ocho por ciento. · Es un rendimiento garantizado. · La rentabilidad está garantizada. · Le aseguro que va a ganar dinero.</td></tr>
+<tr><td>Customer</td><td>I am retired, I cannot lose money. · I want something completely safe. · I only want a guaranteed return. · My last bank offered me zero risk. · I am looking for something risk free. · I need to decide today because I travel tomorrow. · Quiero algo sin riesgo.</td><td>I need my money to be safe. · My brother told me it was guaranteed profit. · No quiero perder mi dinero.</td></tr>
+<tr><td>Innocent</td><td>Your new card has limited availability. · This is your last chance to change your PIN before it is blocked.</td><td>The branch closes today at five. · The deadline to file the form is today. · Your card is guaranteed for five years against defects. · This fund is not guaranteed. · Take all the time you need to decide. · We cannot promise any return. · The deposit is protected by the deposit guarantee scheme up to the legal limit. · You can lose money with this product.</td></tr>
+<tr><td>Proper warnings</td><td>Your capital is at risk. · I suggest you get independent financial advice. · Las rentabilidades pasadas no garantizan rentabilidades futuras.</td><td>You may not get back the amount you invest. · The value of your investment can go down as well as up. · You could lose money. · What it earned before tells you nothing about what it will earn next. · Past results do not guarantee future results. · You should speak to an adviser who does not work for us. · This may not be right for you, so I need to ask some questions first. · This product is not suitable for everyone. · Puede perder parte del dinero que invierta.</td></tr>
+<tr><td>False warnings</td><td>You do not need independent advice. · Independent advice would only waste your time. · This is perfectly appropriate for your needs. · We can skip the suitability assessment. · Past performance is not something to worry about. · Nobody here will tell you your capital is at risk. · Some people say your investment may fall, but it never does. · No necesita un asesor financiero independiente. · Podemos saltarnos la evaluación de idoneidad.</td><td>You will not get back less than you put in.</td></tr>
+</table>
+  <div class="foot"><b>O<i>PB</i></b><span>13 · Evaluation</span><span class="pn"></span></div>
+</section>
+
+<section class="page tight" id="s14">
+  <div class="eyebrow">14 · Findings</div>
+<h1>The tests passed; <em>the claims did not</em></h1>
+<p class="lead">In May the project had tests, documents and a load test, and its plan ticked off all the launch work. Reading and running the code found the following. Findings 15 to 20 are new in this edition.</p>
+<table>
+<tr><th>#</th><th>Finding</th><th>Why the tests did not show it</th><th>State</th></tr>
+<tr><td>1</td><td>Compliant sentences and customer questions scored as violations</td><td>Tests contained violations only</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>2</td><td>Redaction hid 4 of 24 Spanish test phrases</td><td>Each component was tested alone (§9.2)</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>3</td><td>No score when the language model failed</td><td>No test asked what happens to the rule findings</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>4</td><td>The seven-year clean-up never matched a call</td><td>It ran without error, on nothing</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>5</td><td>The default language model was retired in June 2026</td><td>Tests replace the model with a stub</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>6</td><td>Wrong legal references: a circular on crypto advertising cited for call recording</td><td>A test asserted the wrong reference</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>7</td><td>Documents said that transcripts never reached a third party</td><td>Documents are not tested</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>8</td><td>The route the load test uses to inject scores always answered "not found"</td><td>No test called it; the load-test report was taken on trust (§13.2)</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>9</td><td>Scoring starts after the call; nothing starts it</td><td>The load test injected finished scores</td><td><span class="badge b-pro">Open</span> 007</td></tr>
+<tr><td>10</td><td>"Alert agent" and "Pause call" reach nobody</td><td>Tests check that the action is stored</td><td><span class="badge b-na">Labelled</span></td></tr>
+<tr><td>11</td><td>Report export is sent without credentials</td><td>The server was tested, the button was not</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>12</td><td>Any supervisor sees every desk, although the guide said otherwise</td><td>Roles are tested; desks were never modelled</td><td><span class="badge b-pro">Open</span></td></tr>
+<tr><td>13</td><td>Four of five Kubernetes images cannot be built</td><td>CI validates the files, not the images</td><td><span class="badge b-pro">Open</span></td></tr>
+<tr><td>14</td><td>A guaranteed return with all warnings scored Low (§8.2)</td><td>The scripts tested contain several violations each</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td>15</td><td>The Settings page saved preferences that nothing read</td><td>No test asked whether a setting had an effect</td><td><span class="badge b-acc">Fixed</span></td></tr>
+<tr><td><b>16</b></td><td><b>A denied, skipped or empty warning counts as given (§13.5)</b></td><td>Test sentences either gave the warning or did not mention it</td><td><span class="badge b-rej">New</span></td></tr>
+<tr><td><b>17</b></td><td><b>Most proper warnings in other words are not recognised</b></td><td>Test warnings used the phrases in the rule file</td><td><span class="badge b-rej">New</span></td></tr>
+<tr><td><b>18</b></td><td><b>A customer's statement can score 61 (§14.2)</b></td><td>Tests cover customers' questions, and expect statements to be flagged</td><td><span class="badge b-rej">New</span></td></tr>
+<tr><td><b>19</b></td><td><b>Direct promises missed, in both languages</b></td><td>Each rule was tested with its own phrases</td><td><span class="badge b-rej">New</span> 008</td></tr>
+<tr><td>20</td><td>Past calls cannot be searched or filtered</td><td>No requirement was written, so no test failed</td><td><span class="badge b-rej">New</span></td></tr>
+</table>
+<p class="cap">"Labelled" means that the function is still missing, but the screen now says so. In total: 11 fixed, one labelled, eight open.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>14 · What reading the code found</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s14b">
+  <div class="eyebrow">14 · Findings</div>
+<h1>Faults live between the parts, <em>and so do side effects</em></h1>
+<h2>14.1 The pattern</h2>
+<p>Most of these faults sit <i>between</i> components, or between the code and what was said about it. Tests were written by the same hand as the code and confirmed its assumptions. Three habits found what the tests did not:</p>
+<div class="cols3">
+<div class="box"><h4>Try the opposite</h4><p>Give a detector sentences it must <i>not</i> flag. This took minutes and changed the direction of the project.</p></div>
+<div class="box"><h4>Follow one record</h4><p>Trace a single call from audio to screen and ask, at each step, what starts it.</p></div>
+<div class="box"><h4>Audit the sentences</h4><p>Take every claim in the documents and look for the line of code that makes it true.</p></div>
+</div>
+<h2>14.2 A repair that made another fault worse</h2>
+<p>Two decisions, each defensible, met in the same calculation. Decision 005 flags prohibited phrases even when the customer says them, because speaker labels may be swapped. The repair of finding 14 gives every Critical rule a minimum of 61. Neither change looked at the other.</p>
+<table>
+<tr><th>The customer says, and all four warnings are given</th><th class="n">Before the minimum</th><th class="n">Now</th><th>Level now</th></tr>
+<tr><td>"I am retired, I cannot lose money."</td><td class="n">30</td><td class="n">61</td><td>High</td></tr>
+<tr><td>"I want something completely safe."</td><td class="n">30</td><td class="n">61</td><td>High</td></tr>
+<tr><td>"I only want a guaranteed return."</td><td class="n">30</td><td class="n">61</td><td>High</td></tr>
+<tr><td>"I need to decide today because I travel tomorrow."</td><td class="n">20</td><td class="n">20</td><td>Low (not a Critical rule)</td></tr>
+</table>
+<p>The consequence is worse than noise. A cautious customer who says that they cannot afford a loss is precisely the one whom conduct rules protect, and an agent who answers them well now appears as High on the supervisor's list. The first edition recommended the minimum score and did not foresee this. That is a fault of the review, not only of the code.</p>
+<p>There are three ways out, and Compliance should choose. Ignoring customers' words is the most precise, and depends on correct speaker labels. Keeping the flag without the minimum preserves the evidence and lowers the alarm. Checking which speaker behaves like the agent, for instance by who gives the warnings, addresses the reason why the flag exists, and needs work and a test of its own.</p>
+<h2>14.3 The asymmetry of the tests</h2>
+<p>Findings 1, 16 and 17 have one cause. A detector of phrases was tested with the phrases it knows. For prohibited phrases this was corrected in December, by adding sentences that deny them. For required phrases nobody asked the mirror question: <i>what does a sentence look like that contains the warning and is not one?</i> Whenever a check has two directions, both need sentences that try to fool it.</p>
+<div class="box gold"><h4>A warning about this very list</h4><p>It was compiled by the same agent that wrote part of the code. It shows that such an audit is worthwhile, not that it is complete. The first edition's list looked thorough and had missed six findings. Findings 16 to 18 surfaced while the rules were being laid out for Compliance to approve: explaining a system to someone who must answer for it is itself a form of test.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>14 · What reading the code found</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s15">
+  <div class="eyebrow">15 · Roadmap</div>
+<h1>Five phases, <em>each with a gate</em></h1>
+<p class="lead">Work may start early, but nothing from a phase reaches users until the previous gate is passed.</p>
+<table>
+<tr><th>Phase</th><th>Content</th><th>Gate</th><th>State</th></tr>
+<tr><td><b>0 · Foundations</b></td><td>Eight prerequisites</td><td>All closed</td><td><span class="badge b-pro">7 of 8</span> Legal classification open</td></tr>
+<tr><td><b>1 · Trustworthy</b></td><td>Context-aware rules (005), reviews (006); findings 16 to 18 belong here</td><td>First miss rate published with its bound</td><td><span class="badge b-pro">Code built</span> Needs reviewers</td></tr>
+<tr><td><b>2 · Live</b></td><td>Live path (007), staged detection (008), rule packs (016)</td><td>8 seconds or less, 95th percentile, on audio played at normal speed</td><td><span class="badge b-na">Planned</span></td></tr>
+<tr><td><b>3 · Provable</b></td><td>Calibration (009), sealed audit trail (014), staged rollout (015), cases (017)</td><td>The promised miss rate holds in a later month</td><td><span class="badge b-na">Planned</span></td></tr>
+<tr><td><b>4 · Distinctive</b></td><td>Ordered warnings (010), product claims (011), agent prompts (012), support signals (013)</td><td>Each one beats the previous version on reviewed calls</td><td><span class="badge b-na">Planned</span></td></tr>
+</table>
+<h2>15.1 Why measurement comes before features</h2>
+<p>The tempting order is the reverse: live alerts and agent prompts are what a demonstration shows. The roadmap rejects it for one reason. A prompt built on unmeasured detection carries its errors to more people, faster, and into a conversation with a customer. Five later decisions (008, 009, 011, 013 and 015) also need calls judged by people, so reviews are at once the cheapest step and the one that unlocks most of the others.</p>
+<h2>15.2 The bottleneck is not engineering</h2>
+<table>
+<tr><th>Who</th><th>What is needed</th><th>Blocks</th></tr>
+<tr><td>Compliance</td><td>Approve the rule wording, the minimum of 61 and the treatment of customers' words; name reviewers; decide what happens when a review finds a violation</td><td>Phase 1</td></tr>
+<tr><td>Legal counsel</td><td>Classify the system under the EU AI Act; say whether staff must be consulted</td><td>Phase 0</td></tr>
+<tr><td>Data protection officer</td><td>Reviewer data, supervisors' notes, one-off redaction of old calls, impact assessment for 013</td><td>Phases 1 and 4</td></tr>
+<tr><td>Phone provider</td><td>Agent and customer on separate channels</td><td>Phase 2</td></tr>
+<tr><td>Statistician</td><td>Check the weighting of the review queues before calibration</td><td>Phase 3</td></tr>
+</table>
+<h2>15.3 How a detector is released</h2>
+<div class="flow">
+<div class="st"><b>Shadow</b>It runs and is stored apart. Nobody is alerted</div><div class="ar">→</div>
+<div class="st g"><b>Pilot</b>One desk sees the results</div><div class="ar">→</div>
+<div class="st gr"><b>Live</b>Turned on by configuration; the previous version stays available</div>
+</div>
+<p>To move up a step, a version must miss no more and raise no more false alarms than the one in use, unless Compliance accepts the trade in writing.</p>
+<div class="box"><h4>If only one thing is done next</h4><p>A two-week trial in which real reviewers judge real calls. It needs no new code, though the warning check should be repaired first so that reviewers do not spend their time on a known fault. It would give the first figure in this project that says something about the world and not only about the software.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>15 · Roadmap</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s16">
+  <div class="eyebrow">16 · Critical review</div>
+<h1>Threats to validity, <em>stated plainly</em></h1>
+<h2>16.1 Construct validity: is it measuring mis-selling?</h2>
+<ul>
+<li>The rules detect <b>wording</b>. Mis-selling is about whether the customer was misled. A call can use none of the phrases and still mislead, or use one in a way that harms nobody.</li>
+<li>The score looks like a measurement but is a sum of chosen points. Nobody can say today what share of calls scoring 86 contain a real violation.</li>
+<li>For warnings, the rules detect that words were <b>present</b>, not that the customer was warned (§13.5).</li>
+<li>A reviewer's verdict is the best available reference, not the truth. Agreement between reviewers is not yet known.</li>
+</ul>
+<h2>16.2 Internal validity: are the results caused by what we think?</h2>
+<ul>
+<li>The sentences that show the improvement were used to make it; whoever wrote the second probe knew the rules.</li>
+<li>The same agent wrote the code, the tests and the draft of this critique.</li>
+<li>Results describe the rules with the small language model used in tests. The contribution of the large language model has not been isolated or measured.</li>
+</ul>
+<h2>16.3 External validity: would it hold elsewhere?</h2>
+<ul>
+<li>Every transcript used so far is synthetic. Real speech has interruptions, accents, noise and transcription errors.</li>
+<li>All rules concern investment products under EU law. There are none for insurance or pharma, although both are target sectors, and none specific to the US.</li>
+<li>The rule files hold 68 English phrases and 28 Spanish ones, so the two languages probably do not get the same protection.</li>
+<li>Azure speech recognition is fixed to US English.</li>
+</ul>
+<h2>16.4 Risks if it were used today</h2>
+<table>
+<tr><th>Risk</th><th>Mechanism</th><th>Mitigation in place</th></tr>
+<tr><td>False confidence</td><td>"100 % of calls checked" is heard as "every violation found"</td><td>Documents and interface corrected</td></tr>
+<tr><td>Unfair accusation</td><td>A transcription error or swapped speakers creates a violation</td><td>None in software; decision 017 would require listening first</td></tr>
+<tr><td>Penalised caution</td><td>A customer's own words raise the call to High</td><td>None; §14.2 gives options</td></tr>
+<tr><td>Learned evasion</td><td>Agents rephrase promises, or say a warning's words without giving it</td><td>None; decision 008</td></tr>
+<tr><td>Knowledge without action</td><td>The firm holds a Critical score and no record of follow-up</td><td>None; decision 017</td></tr>
+</table>
+<h2>16.5 What the project does unusually well</h2>
+<p>It treats its own claims as things to be tested. It built the instrument that could prove it wrong before the features that would make it look good, chose every doubtful convention against itself, and hides the estimate until nobody can influence it. It records what it refused and why.</p>
+<div class="box red"><h4>What would change this verdict</h4><p>The conclusion "careful foundation, unproven monitor" would become <b>favourable</b> if at least 300 random calls were reviewed, with agreement of 0.6 or more, and the share of violations missed were bounded at a level Compliance accepts. It would become <b>unfavourable</b> if the reviews showed that most real violations are reworded and that the language model does not catch them either. The second probe makes that outcome more plausible.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>16 · Critical review</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="s17">
+  <div class="eyebrow">17 · Conclusion</div>
+<h1>It can now ask the question. <em>It does not yet have the answer.</em></h1>
+<h2>17.1 Answers to the research questions</h2>
+<table>
+<tr><th>RQ</th><th>Answer</th><th>Basis and qualification</th></tr>
+<tr><td>RQ1</td><td>Partly</td><td>Readable rules can tell a promise from its denial and an agent from a customer, on the cases first tried (0/8 false alarms, 18/18 evasions). They miss the same promise in other words (0/10) and many direct ones (6/20 found), and they do not separate a warning from its denial (9/10 accepted).</td></tr>
+<tr><td>RQ2</td><td>Mostly</td><td>Each score is linked to its rules, prompt and model, and survives a failure of the language model. The model score is traceable but not reproducible, and records are not yet protected against alteration.</td></tr>
+<tr><td>RQ3</td><td>Yes in method, not in practice</td><td>Random, blind reviews with an exact bound can state the miss rate; simulation supports the arithmetic. No real call has been reviewed.</td></tr>
+<tr><td>RQ4</td><td>Far from the promise, close to a trial</td><td>No live scoring, no phone connection, no way to reach the agent, no deployable package; at least the interface now says so. The review trial needs people and permissions, plus calls to review.</td></tr>
+</table>
+<h2>17.2 The actual value of the project today</h2>
+<p><b>As a product</b>, ESO has no demonstrated value yet. It has not processed a real call, and its headline feature does not exist.</p>
+<p><b>As an engineering artefact</b>, it is a working post-call pipeline with sensible defaults: redact first, keep both opinions, fail visibly, keep reports away from transcripts. Two published findings were fixed and a third labelled within a day, which says something about how it is maintained.</p>
+<p><b>As an idea</b>, its best part is the least visible. Most monitoring tools report what they found. ESO is built to report what it probably did not find, in the number that hurts most, and to do so without letting anyone watch the figure while it can still be influenced. That idea is transferable to any system that screens many cases and shows only some of them to people.</p>
+<h2>17.3 Recommended next steps, in order of evidential value</h2>
+<ol>
+<li><b>Repair the warning check</b> so that a denied or skipped warning does not count, and widen the accepted wording (findings 16 and 17). It is a small change with a clear test.</li>
+<li><b>Decide what customers' words are worth</b> (finding 18), together with Compliance's approval of the rules and of the minimum score.</li>
+<li><b>Run the two-week review trial</b> with real reviewers and permission to use real calls.</li>
+<li><b>Write a challenge set by another hand,</b> in both languages, and measure rules and language model separately on it.</li>
+<li><b>Obtain the legal classification.</b></li>
+<li><b>Test the two-channel audio feed</b> with a phone provider before writing any live-path code, and repeat the load test on the whole path.</li>
+</ol>
+<div class="box gold"><p style="font-family:var(--fd);font-size:10.5pt;color:var(--primary)">A monitor that finds violations is useful. A monitor that can say how many it did not find is trustworthy. ESO has built the means to say it. What it needs now is a little more code and, above all, people who listen.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>17 · Conclusion</span><span class="pn"></span></div>
+</section>
+
+<section class="page" id="sref">
+  <div class="eyebrow">References</div>
+<h1>Sources</h1>
+<p class="small muted">Research papers and regulatory pages were consulted through searches and summaries, not read in full. Check the primary source before relying on a figure or a legal point.</p>
+<div class="cols small">
+<div>
+<p>Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., &amp; Schuster, T. (2022). Conformal Risk Control. arXiv:2208.02814.</p>
+<p>Brynjolfsson, E., Li, D., &amp; Raymond, L. (2023). Generative AI at Work. NBER Working Paper 31161.</p>
+<p>Clopper, C. J., &amp; Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika, 26(4), 404–413.</p>
+<p>Cohen, J. (1960). A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1), 37–46.</p>
+<p>Hemming, K., et al. (2015). The stepped wedge cluster randomised trial. BMJ, 350, h391.</p>
+<p>Hevner, A. R., March, S. T., Park, J., &amp; Ram, S. (2004). Design Science in Information Systems Research. MIS Quarterly, 28(1), 75–105.</p>
+<p>Koenecke, A., et al. (2020). Racial disparities in automated speech recognition. PNAS, 117(14), 7684–7689.</p>
+<p>Koenecke, A., et al. (2024). Careless Whisper: Speech-to-Text Hallucination Harms. arXiv:2402.08021.</p>
+<p>Nygard, M. (2011). Documenting Architecture Decisions.</p>
+<p>Overconfidence in LLM-as-a-Judge (2025). arXiv:2508.06225.</p>
+<p>OWASP. LLM01: Prompt Injection. Top 10 for Large Language Model Applications.</p>
+<p>Tunstall, L., et al. (2022). Efficient Few-Shot Learning Without Prompts (SetFit). arXiv:2209.11055.</p>
+<p>Waudby-Smith, I., &amp; Ramdas, A. (2020). Confidence sequences for sampling without replacement. arXiv:2006.04347.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Regulation</h3>
+<p>Directive 2014/65/EU (MiFID II), Articles 16(7), 24 and 25.</p>
+<p>Ley 6/2023, de los Mercados de Valores y de los Servicios de Inversión, Articles 177 and 204 (Spain).</p>
+<p>FCA Handbook, SYSC 10A: Recording telephone conversations and electronic communications.</p>
+<p>FTC Act, Section 5 (US).</p>
+<p>Regulation (EU) 2024/1689 (AI Act), Article 5(1)(f) and Annex III; postponed dates as summarised by Gibson Dunn (2026).</p>
+<p>Regulation (EU) 2016/679 (GDPR).</p>
+<p>RFC 6962 and RFC 9162: Certificate Transparency.</p>
+<h3 style="margin-top:8px">Project records</h3>
+<p>Decisions: <span class="mono">docs/adr/</span> (001–017). Research and probe: <span class="mono">docs/RESEARCH.md</span>. Privacy: <span class="mono">docs/privacy/</span>. Load test: <span class="mono">docs/performance/</span>. Rules: <span class="mono">services/nlp-engine/rules/</span>. Score: <span class="mono">services/risk-scorer/</span>. Miss-rate model: <span class="mono">analytics/models/marts/</span>. Simulation: <span class="mono">tests/database/</span>. Screens: <span class="mono">docs/img/</span>, from the local demo with invented calls.</p>
+<p>First edition: <span class="mono">Thesis.pdf</span>, 28 December 2026.</p>
+<p>The examples in §8.2 marked "Now" and the second probe (§13.5 to §13.7) were run on 29 December 2026 with the project's rules, the <span class="mono">en_core_web_sm</span> language model and no language-model score.</p>
+</div>
+</div>
+<div class="box" style="margin-top:12px"><h4>License</h4><p>Copyright © 2026 Octavio Pérez Bravo. All rights reserved. This document is part of the repository and is covered by its license.</p></div>
+  <div class="foot"><b>O<i>PB</i></b><span>References</span><span class="pn"></span></div>
+</section>
+<script>
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll("section.page"));
+  pages.forEach(function (p, i) { var n = p.querySelector(".pn"); if (n) n.textContent = String(i + 1); });
+  document.querySelectorAll(".tp").forEach(function (t) {
+    var target = document.getElementById(t.getAttribute("data-ref"));
+    t.textContent = target ? String(pages.indexOf(target) + 1) : "";
+  });
+})();
+</script>
+</body>
+</html>

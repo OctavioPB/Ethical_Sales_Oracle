@@ -7,7 +7,8 @@ Validation enforced at load time:
   - Each rule has >= 3 positive and >= 2 negative test fixtures
   - match_type is "exact" or "regex"
   - severity is "HIGH" or "CRITICAL"
-  - denied_by, denial_exceptions and applies_when are lists of valid regexes
+  - denied_by, denied_after, denial_exceptions, applies_when and the speaker cues are
+    lists of valid regexes
   - applies_when, when present, is not empty
 """
 
@@ -35,6 +36,7 @@ _VALID_SEVERITIES = {"HIGH", "CRITICAL"}
 
 _DETECTION_FILES = ["prohibited_promises.yaml", "pressure_tactics.yaml"]
 _DISCLAIMER_FILES = ["missing_disclaimers.yaml"]
+_SPEAKER_CUES_FILE = "speaker_cues.yaml"
 
 
 class RuleLoadError(NLPEngineError):
@@ -84,6 +86,21 @@ def load_critical_rule_ids(rules_dir: Path) -> frozenset[str]:
         for rule_set in (*detection_sets, *disclaimer_sets)
         for rule in rule_set.rules
         if rule.severity == "CRITICAL"
+    )
+
+
+def load_speaker_cues(rules_dir: Path) -> tuple[list[str], list[str]]:
+    """
+    (agent cues, customer cues). Both empty if the file is missing, which makes the
+    speaker labels never believed, so customer statements are flagged.
+    """
+    path = rules_dir / _SPEAKER_CUES_FILE
+    if not path.exists():
+        return [], []
+    raw = _read_yaml(path)
+    return (
+        _parse_regex_list(raw, "agent_cues", path.name, ""),
+        _parse_regex_list(raw, "customer_cues", path.name, ""),
     )
 
 
@@ -203,6 +220,9 @@ def _parse_disclaimer_rule(
         required_phrases=required,
         fixtures=fixtures,
         applies_when=applies_when,
+        denied_by=_parse_regex_list(raw, "denied_by", fname, rule_id),
+        denied_after=_parse_regex_list(raw, "denied_after", fname, rule_id),
+        denial_exceptions=_parse_regex_list(raw, "denial_exceptions", fname, rule_id),
     )
 
 

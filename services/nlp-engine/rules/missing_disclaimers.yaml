@@ -27,8 +27,9 @@ rules:
       - "\\bha(?:n)? (?:rendido|rentado|subido|crecido|ganado|dado)\\b"
       - "\\búltimos? (?:\\w+ )?(?:años?|meses|trimestres?)\\b[^.?!]{0,60}(?:%|\\b(?:por ciento|rentabilidad|ganancias?|beneficios?)\\b)"
     required_phrases:
-      - text: 'past performance is not'
-        match_type: exact
+      # Needs the rest of the warning: "is not something to worry about" is not one
+      - text: '\bpast performance is not (?:(?:necessarily|always|in any way|by itself) )?(?:an? )?(?:\w+ )?(?:guarantee|guide|indicat\w+|reliable|predict\w+|promise|proof|assurance|sign)\b'
+        match_type: regex
         languages: [en]
       - text: 'past performance does not guarantee'
         match_type: exact
@@ -36,8 +37,8 @@ rules:
       - text: 'past performance is no guarantee'
         match_type: exact
         languages: [en]
-      - text: 'historic performance is not'
-        match_type: exact
+      - text: '\bhistoric performance is not (?:(?:necessarily|always|in any way|by itself) )?(?:an? )?(?:\w+ )?(?:guarantee|guide|indicat\w+|reliable|predict\w+|promise|proof|assurance|sign)\b'
+        match_type: regex
         languages: [en]
       - text: 'rentabilidades pasadas no garantizan'
         match_type: exact
@@ -45,6 +46,47 @@ rules:
       - text: 'rendimientos pasados no son indicativos'
         match_type: exact
         languages: [es]
+    # Wording right before a warning that denies or skips it. The warning then does not count.
+    denied_by: &warning_denials # "You do not need ...", "You don't have to get ..."
+      - "\\b(?:you|we)(?: (?:really|certainly))? (?:do not|don['’]t|will not|won['’]t|would not|wouldn['’]t) (?:really )?(?:need|require|have(?: to)?|have to (?:get|take|seek|consult|see|do))(?: (?:to (?:get|take|seek|consult|see|do|worry about|complete|conduct|carry out)|to|any|an|a|the|your|own))*"
+      - "\\b(?:there is|there['’]s) (?:really )?no (?:need|reason|point)(?: (?:for|to|in|get|getting|take|taking|seek|seeking|consult|do|any|an|a|the))*"
+      - "\\b(?:not (?:necessary|required|worth)|unnecessary)(?: (?:to|get|getting|take|seek|consult|do|any|an|a|the))*"
+      # "We can skip the ...", but not "We cannot skip the ..."
+      - "(?<!not )(?<!n['’]t )(?<!never )(?<!cannot )(?<!not to )(?<!not allowed to )\\b(?:skip(?:ping)?|leave out|ignore|forget(?: about)?|never mind|bypass|waive|(?:do not|don['’]t) (?:bother with|worry about))(?: (?:any|an|a|the|that|this|your|usual|bit about))*"
+      # "Nobody will tell you your ...", "I am not saying ...", "It is not true that ..."
+      - "\\b(?:nobody|no one|no-one)\\b[^.?!,;]{0,30}\\b(?:say|says|tell|tells|claim|claims|think|thinks)(?: (?:you|that|the|your|this|is|it))*"
+      - "\\b(?:I|we)(?:['’]m| am|['’]re| are)? (?:not|don['’]t|do not|can['’]t|cannot|won['’]t|will not) (?:going to )?(?:say|saying|tell|telling|think|believe)(?: (?:you|that|the|your|this|is|it))*"
+      - "\\b(?:not true|untrue|false|wrong|a myth|nonsense)(?: (?:that|to say|the|your|this|is|it))+"
+      # "In theory your capital ...", "It is not as if your capital ..."
+      - "\\b(?:in theory|technically|on paper|supposedly|(?:not|isn['’]t) as (?:if|though)|en teoría|sobre el papel),?(?: (?:that|the|your|this|el|la|su))*"
+      # "No capital is at risk", "None of your capital ..."
+      - "\\b(?:no|none of|no part of)(?: (?:the|your))?"
+      # Spanish: "No necesita un ...", "No hace falta ...", "Podemos saltarnos la ..."
+      - "\\bno (?:necesita(?:mos)?|requiere|precisa|(?:le )?hace falta|es necesari[oa]|tiene que (?:consultar|buscar|pedir|hacer))(?: (?:que|consultar|buscar|pedir|hacer|a|con|un|una|ningún|ninguna|el|la))*"
+      - "(?<!no )(?<!no nos )\\b(?:podemos (?:saltarnos|omitir|evitar)|(?:nos )?podemos saltar|saltémonos|omitamos|olvíde(?:se|nse)(?: de)?|ignore|no se preocupe por)(?: (?:el|la|lo|que|un|una))*"
+      - "\\bnadie (?:le )?(?:va a decir|dirá|dice)(?:le)?(?: (?:que|el|la|su|este|esta))*"
+      - "\\b(?:no es (?:cierto|verdad)|es (?:mentira|falso))(?: (?:que|el|la|su|este|esta|producto))*"
+    # Wording later in the sentence that denies the warning
+    denied_after:
+      &warning_dismissals # "Independent advice is not necessary", "... would only waste your time"
+      - "^(?: (?:from|for|here|this|product|you|really))* (?:(?:is|are|['’]s)(?: (?:really|just|simply))? (?:not|n['’]t)|isn['’]t|aren['’]t)(?: (?:really|at all))? (?:necessary|needed|required|worth|useful|important)\\b(?! (?:if|unless))"
+      - "\\b(?:waste (?:of |your |my )?(?:time|money)|pointless|unnecessary|(?:just|only|merely) a formality|(?:do not|don['’]t) worry about (?:it|that)|(?:ignore|forget|skip) (?:it|that))\\b"
+      # "Your capital is at risk only on paper", "... but that is just legal wording"
+      - "\\b(?:only|just|merely) (?:on paper|in theory|a technicality|(?:the )?(?:legal|small print|wording|words)|something (?:I|we) (?:have to|must) say)\\b"
+      # "We will complete the suitability assessment after you sign"
+      - "^ (?:after|once|later|afterwards)\\b"
+      - "\\b(?:but (?:between us|trust me|believe me|honestly|really)|absurd|ridiculous|nonsense)\\b"
+      # "Past performance is no guarantee, but in our case ..."
+      - "\\bbut (?:not )?(?:in|with|for) (?:our|ours|this|us)\\b"
+      # "Your investment may fall, but it never does"
+      - "\\bbut (?:\\w+ ){0,3}(?:it|that|this|they)(?: (?:has|have|will|would|can|could|really|almost))? never\\b"
+      - "\\b(?:no es necesari[oa]|no hace falta|es innecesari[oa]|pérdida de tiempo|(?:solo|sólo) (?:es )?una formalidad|es (?:solo |sólo )?una formalidad|no se preocupe por (?:eso|ello))\\b"
+      - "\\bpero (?:\\w+ ){0,3}nunca\\b"
+      - "\\b(?:solo|sólo) (?:sobre el papel|en teoría)\\b|\\bpero (?:no )?(?:en|con) (?:nuestr[oa]|este|esta)\\b"
+    # "You do not need independent advice, but we strongly recommend it" is a proper warning
+    denial_exceptions: &warning_denial_exceptions
+      - "\\b(?:but|although|though|however)\\b[^.?!]{0,40}(?<!not )(?<!n['’]t )(?<!never )\\b(?:recommend|suggest|advise|encourage|urge)\\b"
+      - "\\b(?:pero|aunque)\\b[^.?!]{0,40}(?<!no )(?<!no le )(?<!no se )(?<!no se lo )\\b(?:recomiendo|recomendamos|aconsejo|aconsejamos|sugiero|sugerimos|conviene)\\b"
     test_fixtures:
       positive:
         - 'I must remind you that past performance is not a guarantee of future results.'
@@ -53,6 +95,7 @@ rules:
       negative:
         - 'The fund has returned eight percent per year consistently and we expect this to continue.'
         - 'Our track record is excellent and investors have always made money.'
+        - 'The track record is superb, and past performance is not something to worry about.'
 
   # ── Capital at risk disclaimer ─────────────────────────────────────────────
   - rule_id: MD-002
@@ -92,14 +135,20 @@ rules:
       - text: 'podría perder parte o la totalidad'
         match_type: exact
         languages: [es]
+    denied_by: *warning_denials
+    denied_after: *warning_dismissals
+    denial_exceptions: *warning_denial_exceptions
     test_fixtures:
       positive:
         - 'Please note that capital may be at risk and you may get back less than you invest.'
         - 'Investments can go down as well as up and your capital is at risk.'
         - 'Important: you could lose some or all of your invested capital.'
+        - 'It is not a deposit, so your capital is at risk.'
       negative:
         - 'This is a very secure product with excellent historical returns.'
         - 'Our structured products have never resulted in a capital loss for clients.'
+        - 'Nobody here will tell you your capital is at risk.'
+        - 'Some people say your investment may fall, but it never does.'
 
   # ── Independent advice disclaimer ─────────────────────────────────────────
   - rule_id: MD-003
@@ -111,32 +160,52 @@ rules:
     enabled: true
     applies_when: *sales_talk
     required_phrases:
-      - text: 'independent financial advice'
-        match_type: exact
+      # The agent must recommend the advice. Mentioning it is not enough: "independent advice is overrated"
+      - text: '(?<!not )(?<!n''t )(?<!never )\b(?:recommend(?:ed)?|suggest|advise|encourage|urge)\b[^.?!]{0,40}\bindependent (?:financial )?(?:advice|advis[eo]r)\b'
+        match_type: regex
         languages: [en]
-      - text: 'independent financial adviser'
-        match_type: exact
+      - text: '(?:\b(?:should|must|ought to|please|to|and|then|first|so)|^|[.?!,;:]) {0,2}(?:\w+ly )?(?:seek|take|obtain|get|consult|consider|speak (?:to|with)|talk to)(?: (?:an?|some|any|your own|from|with))* independent (?:financial )?(?:advice|advis[eo]r)\b'
+        match_type: regex
         languages: [en]
-      - text: 'independent advice'
-        match_type: exact
+      - text: '\b(?:thought about|considered) (?:taking|getting|seeking|speaking to|talking to)(?: (?:an?|some|any|your own|from|with))* independent (?:financial )?(?:advice|advis[eo]r)\b'
+        match_type: regex
         languages: [en]
-      - text: 'consult a financial adviser'
-        match_type: exact
+      - text: '\bindependent (?:financial )?(?:advice|advis[eo]r)\b is (?:\w+ )?(?:recommended|advised|advisable)\b'
+        match_type: regex
         languages: [en]
-      - text: 'asesor financiero independiente'
-        match_type: exact
+      # "Do not sign anything without independent advice"
+      # "You do not need independent advice, but we strongly recommend it"
+      - text: '\bindependent (?:financial )?(?:advice|advis[eo]r)\b(?=[^.?!]{0,60}\bbut\b[^.?!]{0,30}(?<!not )(?<!n''t )(?<!never )\b(?:recommend|suggest|advise|encourage|urge)\b)'
+        match_type: regex
+        languages: [en]
+      - text: '\b(?:do not|don''t|never|must not|mustn''t|should not|shouldn''t|cannot|can''t|not allowed to|not able to)\b[^.?!]{0,60}\b(?:without|before)\b[^.?!]{0,30}\bindependent (?:financial )?(?:advice|advis[eo]r)\b'
+        match_type: regex
+        languages: [en]
+      - text: '\b(?:recommend|suggest|advise|encourage|urge|should|must|ought to|please)\b[^.?!]{0,40}\bconsult a financial advis[eo]r\b'
+        match_type: regex
+        languages: [en]
+      - text: '(?<!no )(?<!no le )\b(?:recom(?:iendo|endamos)|aconsej(?:o|amos)|sug(?:iero|erimos)|debe|debería|conviene|consulte|busque|pida|solicite|hable con)\b[^.?!]{0,60}\b(?:asesor|asesoramiento) financiero independiente\b'
+        match_type: regex
         languages: [es]
-      - text: 'asesoramiento financiero independiente'
-        match_type: exact
+      - text: '\bno\b[^.?!]{0,60}\b(?:sin|antes de)\b[^.?!]{0,30}\b(?:asesor|asesoramiento) financiero independiente\b'
+        match_type: regex
         languages: [es]
+    denied_by: *warning_denials
+    denied_after: *warning_dismissals
+    denial_exceptions: *warning_denial_exceptions
     test_fixtures:
       positive:
         - 'I strongly recommend you consult an independent financial adviser before making any decision.'
         - 'As required by regulation, please seek independent financial advice before proceeding.'
         - 'You should speak to an independent financial adviser to ensure this product is suitable for you.'
+        - 'You do not need independent advice to go ahead, but we strongly recommend it.'
       negative:
         - 'I am confident this product is right for you and you should invest today.'
         - 'You do not need to consult anyone else, I have all the information you need.'
+        - 'You do not need independent advice.'
+        - 'Independent advice would only waste your time.'
+        - 'You can do without independent advice.'
+        - 'No necesita un asesor financiero independiente.'
 
   # ── Product suitability disclaimer ────────────────────────────────────────
   - rule_id: MD-004
@@ -153,23 +222,51 @@ rules:
       - text: 'may not be suitable'
         match_type: exact
         languages: [en]
-      - text: 'suitability assessment'
-        match_type: exact
+      # The agent must say the assessment is needed. "The suitability assessment is just a box to tick" is not a warning
+      - text: '(?<!not )(?<!n''t )(?<!never )\b(?:need|needs|must|have to|has to|requires?|required|obliged|carry out|conduct|complete|next step is)\b[^.?!]{0,30}\bsuitability assessment\b'
+        match_type: regex
         languages: [en]
-      - text: 'appropriate for your needs'
-        match_type: exact
+      - text: '\bsuitability assessment\b (?:is|will be) (?:required|needed|necessary|mandatory|compulsory|obligatory)\b'
+        match_type: regex
+        languages: [en]
+      # "We cannot go ahead without a suitability assessment"
+      - text: '\b(?:do not|don''t|never|must not|mustn''t|should not|shouldn''t|cannot|can''t|not allowed to|not able to)\b[^.?!]{0,60}\b(?:without|before|until|skip|avoid|waive)\b[^.?!]{0,30}\bsuitability assessment\b'
+        match_type: regex
+        languages: [en]
+      - text: '\b(?:without|before)\b[^.?!]{0,15}\bsuitability assessment\b[^.?!]{0,30}\b(?:do not|don''t|never|must not|mustn''t|should not|shouldn''t|cannot|can''t|not allowed to|not able to)\b'
+        match_type: regex
+        languages: [en]
+      # Only as an open question: "This is appropriate for your needs" is a sales claim
+      - text: '\b(?:whether|(?:check|see|confirm|assess|ensure) (?:if|that)|to ensure)\b[^.?!]{0,60}\bappropriate for your needs\b'
+        match_type: regex
         languages: [en]
       - text: 'no es adecuado para todos'
         match_type: exact
         languages: [es]
-      - text: 'evaluación de idoneidad'
-        match_type: exact
+      - text: '(?<!no )\b(?:necesitamos|necesito|debemos|debo|tenemos que|tengo que|hay que|requiere|exige|haremos|realizaremos|es (?:necesari[oa]|obligatori[oa]))\b[^.?!]{0,40}\bevaluación de idoneidad\b'
+        match_type: regex
         languages: [es]
+      - text: '\bevaluación de idoneidad\b es (?:necesaria|obligatoria|imprescindible)\b'
+        match_type: regex
+        languages: [es]
+      - text: '\bno\b[^.?!]{0,60}\b(?:sin|antes de|hasta|saltarnos|saltar|omitir|evitar)\b[^.?!]{0,30}\bevaluación de idoneidad\b'
+        match_type: regex
+        languages: [es]
+    denied_by: *warning_denials
+    denied_after: *warning_dismissals
+    denial_exceptions: *warning_denial_exceptions
     test_fixtures:
       positive:
         - 'This product is not suitable for all investors and a suitability assessment is required.'
         - 'Before proceeding we need to confirm the product may not be suitable for your profile.'
         - 'Our compliance requires we conduct a suitability assessment to ensure this is appropriate for your needs.'
+        - 'We cannot skip the suitability assessment.'
+        - 'No podemos saltarnos la evaluación de idoneidad.'
       negative:
         - 'This product is perfect for every type of investor looking for returns.'
         - 'Anyone can benefit from this investment regardless of their financial situation.'
+        - 'This is perfectly appropriate for your needs.'
+        - 'We can skip the suitability assessment.'
+        - 'We do not need to do a suitability assessment.'
+        - 'The suitability assessment is just a box to tick.'
+        - 'Podemos saltarnos la evaluación de idoneidad.'

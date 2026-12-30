@@ -4,6 +4,10 @@ Missing disclaimer detector.
 For each DisclaimerRule that applies to the call, checks whether the agent said ANY
 required_phrase. If not → emit a MISSING_DISCLAIMER RiskEvent.
 
+A phrase does not count as the warning when its sentence denies or skips it ("you do
+not need independent advice"), per the rule's denied_by and denied_after patterns. The
+warning still counts if the agent also gives it properly elsewhere in the call.
+
 A rule applies when any of these is true:
   - it has no applies_when patterns
   - one of its applies_when patterns matches something said on the call
@@ -23,6 +27,7 @@ from typing import Any, Sequence
 
 from risk_types import DisclaimerRuleDefinition, DisclaimerRuleSet, RiskEvent
 from rule_loader import load_all_rules
+from sentence_context import sentence_context
 
 
 class DisclaimerChecker:
@@ -38,6 +43,9 @@ class DisclaimerChecker:
         self._compiled: dict[str, list[re.Pattern[str]]] = {}
         self._applies_when: dict[str, list[re.Pattern[str]] | None] = {}
         self._rule_meta: dict[str, DisclaimerRuleDefinition] = {}
+        self._denied_by: dict[str, list[re.Pattern[str]]] = {}
+        self._denied_after: dict[str, list[re.Pattern[str]]] = {}
+        self._denial_exceptions: dict[str, list[re.Pattern[str]]] = {}
 
         for ds in disclaimer_sets:
             if not ds.enabled:
@@ -52,6 +60,16 @@ class DisclaimerChecker:
                     elif phrase.match_type == "regex":
                         patterns.append(re.compile(phrase.text, re.IGNORECASE))
                 self._compiled[rule.rule_id] = patterns
+                # Anchored so the denial must run right up to the warning
+                self._denied_by[rule.rule_id] = [
+                    re.compile(rf"(?:{p})\s*$", re.IGNORECASE) for p in rule.denied_by
+                ]
+                self._denied_after[rule.rule_id] = [
+                    re.compile(p, re.IGNORECASE) for p in rule.denied_after
+                ]
+                self._denial_exceptions[rule.rule_id] = [
+                    re.compile(p, re.IGNORECASE) for p in rule.denial_exceptions
+                ]
                 self._applies_when[rule.rule_id] = (
                     None
                     if rule.applies_when is None
@@ -82,7 +100,7 @@ class DisclaimerChecker:
         always_apply = bool(phrase_events) or not full_text.strip()
 
         events: list[RiskEvent] = []
-        for rule_id, patterns in self._compiled.items():
+        for rule_id in self._compiled:
             rule = self._rule_meta[rule_id]
             if not rule.enabled:
                 continue
@@ -93,7 +111,7 @@ class DisclaimerChecker:
                 and not any(p.search(full_text) for p in conditions)
             ):
                 continue
-            if not any(p.search(agent_text) for p in patterns):
+            if not self.check_single(rule_id, agent_text):
                 events.append(RiskEvent(
                     event_id=str(uuid.uuid4()),
                     call_id=call_id,
@@ -108,5 +126,18 @@ class DisclaimerChecker:
         return events
 
     def check_single(self, rule_id: str, full_call_text: str) -> bool:
-        """True if the disclaimer for rule_id IS satisfied (phrase found)."""
-        return any(p.search(full_call_text) for p in self._compiled.get(rule_id, []))
+        """True if the disclaimer for rule_id IS satisfied (said, and not denied)."""
+        return any(
+            not self._is_denied(rule_id, full_call_text, hit.start(), hit.end())
+            for pattern in self._compiled.get(rule_id, [])
+            for hit in pattern.finditer(full_call_text)
+        )
+
+    def _is_denied(self, rule_id: str, text: str, start: int, end: int) -> bool:
+        context = sentence_context(text, start, end)
+        denied = any(p.search(context.before) for p in self._denied_by[rule_id]) or any(
+            p.search(context.after) for p in self._denied_after[rule_id]
+        )
+        return denied and not any(
+            p.search(context.after) for p in self._denial_exceptions[rule_id]
+        )

@@ -4,7 +4,7 @@
 # It is NOT parsed at runtime — it is the reference for compliance SMEs and
 # engineers authoring or editing rule sets.
 #
-# Two distinct rule set types exist:
+# Two distinct rule set types exist, plus speaker_cues.yaml (explained in that file):
 #
 #   1. Detection rules  (prohibited_promises.yaml, pressure_tactics.yaml)
 #      → Match a phrase IN the transcript → emit a RiskEvent
@@ -80,6 +80,12 @@
 #       - text: "rentabilidades pasadas no garantizan"
 #         match_type: exact
 #         languages: [es]
+#     denied_by:                   # optional regexes: wording right BEFORE a warning that denies it
+#       - "\\byou do not need"     # "you do not need independent advice" is then not a warning
+#     denied_after:                # optional regexes: later wording in the sentence that denies it
+#       - "\\bwaste of time\\b"
+#     denial_exceptions:           # optional regexes: later wording that cancels the denial
+#       - "\\bbut we recommend\\b"
 #
 #     test_fixtures:
 #       positive:                  # full transcripts that ARE compliant (disclaimer present)
@@ -96,6 +102,6 @@
 # 3. Each rule must have >= 3 positive and >= 2 negative test_fixtures
 # 4. match_type must be "exact" or "regex"
 # 5. severity must be "HIGH" or "CRITICAL"
-# 6. denied_by, denial_exceptions and applies_when must be lists of valid regexes;
+# 6. denied_by, denied_after, denial_exceptions and applies_when must be lists of valid regexes;
 #    applies_when must not be empty
 # 7. enabled at rule-set level overrides individual rule enabled flags when false

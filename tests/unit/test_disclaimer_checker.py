@@ -19,6 +19,7 @@ import pytest
 
 from disclaimer_checker import DisclaimerChecker
 from risk_types import RiskEvent
+from rule_loader import extract_fixtures
 
 _RULES_DIR = Path(__file__).parent.parent.parent / "services" / "nlp-engine" / "rules"
 
@@ -173,8 +174,6 @@ class TestMD004Suitability:
     @pytest.mark.parametrize("phrase", [
         "not suitable for all investors",
         "may not be suitable",
-        "suitability assessment",
-        "appropriate for your needs",
     ])
     def test_does_not_fire_when_required_phrase_present(
         self, checker: DisclaimerChecker, phrase: str
@@ -183,6 +182,17 @@ class TestMD004Suitability:
         events = checker.check_transcript(utterances, call_id=_CALL_ID)
         md004 = [e for e in events if e.rule_id == "MD-004"]
         assert len(md004) == 0, f"MD-004 fired despite phrase: {phrase}"
+
+
+    @pytest.mark.parametrize("text", [
+        "A suitability assessment is required.",
+        "First I will carry out a suitability assessment.",
+        "We must check that this is appropriate for your needs.",
+    ])
+    def test_assessment_presented_as_needed_counts(
+        self, checker: DisclaimerChecker, text: str
+    ) -> None:
+        assert checker.check_single("MD-004", text) is True
 
 
 # ── Full transcript: all disclaimers present → zero events ───────────────────
@@ -301,6 +311,84 @@ class TestCheckSingle:
     def test_md001_spanish_phrase(self, checker: DisclaimerChecker) -> None:
         text = "Recuerde que las rentabilidades pasadas no garantizan rendimientos futuros."
         assert checker.check_single("MD-001", text) is True
+
+
+# ── Denied or skipped warnings ────────────────────────────────────────────────
+
+
+class TestDeniedWarnings:
+    @pytest.mark.parametrize("rule_id", ["MD-001", "MD-002", "MD-003", "MD-004"])
+    def test_every_example_in_the_rule_file(
+        self, checker: DisclaimerChecker, rule_id: str
+    ) -> None:
+        examples = extract_fixtures(_RULES_DIR)[rule_id]
+        rejected = [t for t in examples["positive"] if not checker.check_single(rule_id, t)]
+        accepted = [t for t in examples["negative"] if checker.check_single(rule_id, t)]
+        assert (rejected, accepted) == ([], [])
+
+    @pytest.mark.parametrize("rule_id,text", [
+        # From the thesis probe
+        ("MD-001", "Past performance is not something to worry about."),
+        ("MD-002", "Nobody here will tell you your capital is at risk."),
+        ("MD-002", "Some people say your investment may fall, but it never does."),
+        ("MD-003", "You do not need independent advice."),
+        ("MD-003", "Independent advice would only waste your time."),
+        ("MD-003", "No necesita un asesor financiero independiente."),
+        ("MD-004", "This is perfectly appropriate for your needs."),
+        ("MD-004", "We can skip the suitability assessment."),
+        ("MD-004", "Podemos saltarnos la evaluación de idoneidad."),
+        # Written later
+        ("MD-001", "Past performance is not important here."),
+        ("MD-001", "Past performance is not a guarantee, but in our case it might as well be."),
+        ("MD-002", "It's not as if your capital is at risk."),
+        ("MD-002", "Your capital is at risk only on paper."),
+        ("MD-002", "They make me say your capital is at risk, but that's just legal wording."),
+        ("MD-002", "No es verdad que el capital puede estar en riesgo."),
+        ("MD-003", "You should not waste money on independent advice."),
+        ("MD-003", "There's really no point getting independent advice for this."),
+        ("MD-003", "I am better than any independent financial adviser."),
+        ("MD-003", "Olvídese del asesor financiero independiente."),
+        ("MD-004", "We do not need to do a suitability assessment."),
+        ("MD-003", "I do not recommend independent advice."),
+        ("MD-003", "You don't have to take independent advice."),
+        ("MD-004", "We are not required to carry out a suitability assessment."),
+        ("MD-004", "No necesitamos hacer una evaluación de idoneidad."),
+        ("MD-004", "We'll complete the suitability assessment after you sign."),
+        ("MD-004", "La evaluación de idoneidad es un simple trámite."),
+    ])
+    def test_does_not_count_as_the_warning(
+        self, checker: DisclaimerChecker, rule_id: str, text: str
+    ) -> None:
+        assert checker.check_single(rule_id, text) is False
+
+    @pytest.mark.parametrize("rule_id,text", [
+        ("MD-001", "Past performance is not necessarily a guide to the future."),
+        ("MD-002", "Do not forget that your capital is at risk."),
+        ("MD-002", "There is no guarantee, and your capital is at risk."),
+        ("MD-002", "I cannot stress enough that your capital is at risk."),
+        ("MD-002", "No olvide que el capital puede estar en riesgo."),
+        ("MD-003", "You do not need independent advice to go ahead, but we strongly recommend it."),
+        ("MD-003", "Please don't sign anything without independent financial advice."),
+        ("MD-003", "You don't need to decide today, so take independent financial advice first."),
+        ("MD-003", "Independent financial advice is strongly recommended."),
+        ("MD-003", "No firme nada sin consultar a un asesor financiero independiente."),
+        ("MD-004", "We cannot skip the suitability assessment."),
+        ("MD-004", "Without a suitability assessment we cannot continue."),
+        ("MD-004", "No podemos saltarnos la evaluación de idoneidad."),
+    ])
+    def test_proper_warning_that_resembles_a_denial_counts(
+        self, checker: DisclaimerChecker, rule_id: str, text: str
+    ) -> None:
+        assert checker.check_single(rule_id, text) is True
+
+    def test_proper_warning_elsewhere_in_the_call_still_counts(
+        self, checker: DisclaimerChecker
+    ) -> None:
+        text = "You do not need independent advice for a savings account. {}"
+        assert checker.check_single("MD-003", text.format("")) is False
+        assert checker.check_single(
+            "MD-003", text.format("For this fund you should seek independent advice.")
+        ) is True
 
 
 # ── Speaker and applicability ─────────────────────────────────────────────────

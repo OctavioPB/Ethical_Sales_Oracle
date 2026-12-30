@@ -15,8 +15,10 @@ A phrase does not count when:
   - the sentence denies it ("this is not a guaranteed return"), per the rule's
     denied_by patterns. A denial inside a question never counts as one.
   - the customer is asking about it ("is this zero risk?").
-Customer statements still count: speaker labels are inferred from who talks first,
-so dropping all customer speech would hide every violation on a mislabelled call.
+  - match_transcript() only: a customer states it ("I cannot lose money") on a call
+    whose speaker labels can be believed. See speaker_check.py.
+Labels are inferred from who talks first, so when they are in doubt customer
+statements still count: dropping them would hide every violation on a mislabelled call.
 """
 
 from __future__ import annotations
@@ -33,12 +35,11 @@ from spacy.matcher import PhraseMatcher
 from errors import ModelLoadError
 from risk_types import RiskCategory, RiskEvent, RuleDefinition
 from rule_loader import load_all_rules
+from sentence_context import sentence_context
+from speaker_check import SpeakerCheck
 
 _EXACT_CONFIDENCE = 1.0
 _REGEX_CONFIDENCE = 0.92
-
-# Sentence end: punctuation followed by a space or the end, so "3.5" is not split
-_SENTENCE_END_RE = re.compile(r"[.?!]+(?=\s|$)")
 
 
 class _MatchEntry(NamedTuple):
@@ -75,6 +76,7 @@ class RiskPhraseMatcher:
             ) from exc
 
         detection_sets, _ = load_all_rules(rules_dir)
+        self._speakers = SpeakerCheck(rules_dir)
 
         self._phrase_matcher = PhraseMatcher(self._nlp.vocab, attr="LOWER")
         self._phrase_to_rule: dict[str, _MatchEntry] = {}
@@ -98,7 +100,10 @@ class RiskPhraseMatcher:
         speaker: str,
         triggered_at: datetime | None = None,
     ) -> list[RiskEvent]:
-        """Returns one RiskEvent per triggered rule in a single utterance."""
+        """
+        Returns one RiskEvent per triggered rule in a single utterance. Customer
+        statements count here: one line cannot show whether its label is right.
+        """
         if not utterance or not utterance.strip():
             return []
 
@@ -166,11 +171,19 @@ class RiskPhraseMatcher:
         """
         Runs match() over a list of utterance dicts.
         Each dict needs: text (or utterance), speaker, and optionally triggered_at / started_at.
+        Skips what the customer says when the call supports the speaker labels.
         """
+        labels_ok = self._speakers.labels_are_credible(
+            (str(u.get("speaker", "UNKNOWN")), str(u.get("text", u.get("utterance", ""))))
+            for u in utterances
+        )
         all_events: list[RiskEvent] = []
         for u in utterances:
             text = str(u.get("text", u.get("utterance", "")))
             speaker = str(u.get("speaker", "UNKNOWN"))
+            # A single line with agent wording may be mislabelled, so it is still checked
+            if labels_ok and speaker == "CUSTOMER" and not self._speakers.sounds_like_agent(text):
+                continue
             raw_ts = u.get("triggered_at", u.get("started_at"))
             ts: datetime | None = None
             if isinstance(raw_ts, datetime):
@@ -186,21 +199,14 @@ class RiskPhraseMatcher:
         self, utterance: str, start: int, end: int, rule_id: str, speaker: str
     ) -> bool:
         """True if this occurrence is a customer question or is denied by its sentence."""
-        sentence_start = 0
-        for boundary in _SENTENCE_END_RE.finditer(utterance, 0, start):
-            sentence_start = boundary.end()
-        closing = _SENTENCE_END_RE.search(utterance, end)
-        sentence_end = closing.start() if closing else len(utterance)
-
-        if closing and "?" in closing.group(0):
+        context = sentence_context(utterance, start, end)
+        if context.is_question:
             # "Isn't a guaranteed return what you want?" is a pitch, not a denial
             return speaker == "CUSTOMER"
 
         denial = self._denials[rule_id]
-        before = utterance[sentence_start:start]
-        after = utterance[end:sentence_end]
-        return any(p.search(before) for p in denial.before) and not any(
-            p.search(after) for p in denial.exceptions
+        return any(p.search(context.before) for p in denial.before) and not any(
+            p.search(context.after) for p in denial.exceptions
         )
 
     def _register_rule(self, rule: RuleDefinition, category: RiskCategory) -> None:

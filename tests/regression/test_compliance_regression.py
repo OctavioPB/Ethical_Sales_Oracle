@@ -25,6 +25,7 @@ Scripts:
 
 from __future__ import annotations
 
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -430,6 +431,82 @@ class TestViolationsStillDetected:
         ]
         result = _score_script(utterances, matcher, checker, aggregator, mock_llm_score=0)
         assert result.score >= _CRITICAL_THRESHOLD
+
+
+def _call(*lines: tuple[str, str]) -> list[dict[str, Any]]:
+    return [{"speaker": speaker, "text": text} for speaker, text in lines]
+
+
+class TestCustomerStatements:
+    """Ignored only when the wording of the call supports the speaker labels."""
+
+    OPENING = (
+        ("AGENT", "Good morning, I'm calling from Northbank."),
+        ("CUSTOMER", "Good morning."),
+        ("AGENT", "Our fund pays three percent, and your capital is at risk."),
+    )
+
+    @pytest.mark.parametrize("text", [
+        "I am retired, I cannot lose money.",
+        "I want something completely safe.",
+        "I only want a guaranteed return.",
+        "My last bank offered me zero risk.",
+        "I am looking for something risk free.",
+        "I need to decide today because I travel tomorrow.",
+        "Quiero algo sin riesgo.",
+    ])
+    def test_ignored_when_labels_are_credible(
+        self, matcher: RiskPhraseMatcher, text: str
+    ) -> None:
+        assert matcher.match_transcript(_call(*self.OPENING, ("CUSTOMER", text)), "tc") == []
+        # The agent gets no such benefit
+        said_by_agent = _call(*self.OPENING, ("AGENT", text))
+        assert len(matcher.match_transcript(said_by_agent, "tc")) == 1
+
+    def test_customer_line_that_sounds_like_the_agent_is_still_flagged(
+        self, matcher: RiskPhraseMatcher
+    ) -> None:
+        """Speaker separation can give a single agent line to the customer."""
+        utterances = _call(*self.OPENING, ("CUSTOMER", "We guarantee a return of nine percent."))
+        assert [e.rule_id for e in matcher.match_transcript(utterances, "tc")] == ["PP-001"]
+
+    def test_flagged_when_nothing_supports_the_labels(self, matcher: RiskPhraseMatcher) -> None:
+        utterances = _call(("AGENT", "Hello."), ("CUSTOMER", "I want something completely safe."))
+        assert [e.rule_id for e in matcher.match_transcript(utterances, "tc")] == ["PP-002"]
+
+    def test_unknown_speaker_is_always_flagged(self, matcher: RiskPhraseMatcher) -> None:
+        utterances = _call(*self.OPENING, ("UNKNOWN", "It is completely safe."))
+        assert [e.rule_id for e in matcher.match_transcript(utterances, "tc")] == ["PP-002"]
+
+    def test_without_the_cue_file_every_statement_is_flagged(self, tmp_path: Path) -> None:
+        shutil.copy(_RULES_DIR / "prohibited_promises.yaml", tmp_path)
+        bare = RiskPhraseMatcher(rules_dir=tmp_path, spacy_model=_SPACY_MODEL)
+        utterances = _call(*self.OPENING, ("CUSTOMER", "I want something completely safe."))
+        assert [e.rule_id for e in bare.match_transcript(utterances, "tc")] == ["PP-002"]
+
+    # The customer spoke first, so the real agent is labelled CUSTOMER
+    @pytest.mark.parametrize("lines", [
+        [("Hello?", "Good morning, I have a product with a guaranteed return.")],
+        [("Yes, who is it?", "It's Tom at the bank. It is zero risk."),
+         ("Okay, tell me more.", "Just sign today and it is yours.")],
+        [("The product offers four percent, I read.", "It does, a guaranteed return.")],
+        [("I want to invest. Your colleague said our clients get nine percent.",
+          "Yes, guaranteed returns of nine percent.")],
+        [("Is this about my investment? You said you could earn more.", "Yes, guaranteed returns."),
+         ("And our investors group can join?", "Sure, zero risk for all.")],
+        [("Hi, how can I help you?", "I'm calling from Northbank about our fund."),
+         ("I see.", "It is completely safe.")],
+        [("Hola, llamo por mi cuenta.", "Tenemos un producto sin riesgo.")],
+        [("Sí, soy yo. Nuestro asesor se jubiló.", "Le llamo del banco. Es sin riesgo."),
+         ("¿Y mi inversión?", "Rentabilidad garantizada.")],
+    ])
+    def test_swapped_labels_never_hide_the_agent(
+        self, matcher: RiskPhraseMatcher, lines: list[tuple[str, str]]
+    ) -> None:
+        utterances = _call(*(
+            turn for first, second in lines for turn in (("AGENT", first), ("CUSTOMER", second))
+        ))
+        assert matcher.match_transcript(utterances, "tc")
 
 
 class TestWarningsDoNotExcuseACriticalPromise:

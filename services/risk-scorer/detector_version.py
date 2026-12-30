@@ -15,6 +15,8 @@ _NLP_FILES = (
     "language.py",
     "phrase_matcher.py",
     "disclaimer_checker.py",
+    "sentence_context.py",
+    "speaker_check.py",
 )
 
 

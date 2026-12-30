@@ -707,7 +707,7 @@ function EngineeringView() {
           <TechRow
             layer="Rule Engine"
             tech="Deterministic matcher"
-            role="12 rules in YAML files, in English and Spanish: prohibited promises, pressure tactics and missing disclaimers. They ignore customers' questions and sentences that deny the claim. A call that breaks a Critical rule scores at least 61."
+            role="12 rules in YAML files, in English and Spanish: prohibited promises, pressure tactics and missing disclaimers. They ignore sentences that deny the claim, customers' questions and, when the call supports the speaker labels, customers' statements. A call that breaks a Critical rule scores at least 61."
           />
           <TechRow
             layer="LLM Scoring"

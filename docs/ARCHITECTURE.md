@@ -46,7 +46,9 @@ Twelve rules, in English and Spanish. The wording still needs Compliance approva
 
 Points add up to a maximum of 100. A call that breaks a Critical rule scores at least 61 (High), even if the agent
 also gave every required warning. The rules ignore customers' questions and sentences that deny the claim
-("this is not a guaranteed return"). A fourth category, off-script product claims, is
+("this is not a guaranteed return"). They also ignore customers' statements ("I cannot lose money"), but only when the
+wording of the call supports the speaker labels. A warning that the agent denies or skips ("you do not need independent
+advice") does not count as given. A fourth category, off-script product claims, is
 [planned](adr/ADR-011-product-claim-checking.md): no rule detects it today.
 
 ## Guarantees

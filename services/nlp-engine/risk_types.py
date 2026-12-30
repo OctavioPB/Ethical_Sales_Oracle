@@ -96,6 +96,12 @@ class DisclaimerRuleDefinition:
     fixtures: RuleFixtures = field(default_factory=RuleFixtures)
     # The rule applies when ANY regex matches the call. None means it always applies.
     applies_when: list[str] | None = None
+    # Regexes for wording directly before a warning that denies it ("you do not need ...")
+    denied_by: list[str] = field(default_factory=list)
+    # Regexes for wording later in the sentence that denies it ("... is a waste of time")
+    denied_after: list[str] = field(default_factory=list)
+    # Regexes for later wording that cancels the denial ("... but we recommend it")
+    denial_exceptions: list[str] = field(default_factory=list)
 
 
 @dataclass

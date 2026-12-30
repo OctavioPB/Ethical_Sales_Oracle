@@ -1,0 +1,37 @@
+schema_version: '1.0.0'
+# Wording that shows who is speaking. The AGENT / CUSTOMER labels are a guess (whoever talks
+# first is called the agent), so what a customer says is ignored only when the call supports
+# the labels: at least two agent lines use agent wording and the customer side does not.
+#
+# Keep the agent list to things a customer would hardly ever say. Emptying it switches the
+# check off: every customer statement is then flagged again.
+
+agent_cues:
+  - "\\bcalling (?:you )?(?:from|on behalf of) (?!(?:my|home|work|abroad|the car)\\b)"
+  - "\\bhow (?:can|may) (?:I|we) help\\b"
+  - "\\bcalls? (?:is|are|may be|will be|is being) (?:being )?recorded\\b"
+  - "\\bour (?:\\w+ )?(?:funds?|products?|clients?|customers?|advis[eo]rs?|portfolios?|investors?|track record)\\b"
+  - "\\bwe (?:can )?(?:offer|guarantee|recommend|have limited)\\b"
+  - "\\bI (?:can|could) (?:offer|guarantee|recommend|reserve|assure)\\b"
+  - "\\b(?:I|we) (?:must|have to|need to|should) (?:remind|warn|inform) you\\b"
+  - "\\byour (?:invested )?(?:capital|investment(?! (?:funds?|products?|company|team))|portfolio|allocation|risk profile|application)\\b"
+  - "\\byou (?:can|could|may|might|will|would|should) (?:invest|earn|lose|get back(?! to)|seek|consult)\\b"
+  - "\\bthis (?:\\w+ )?(?:fund|product|investment|account) (?:offers|pays|returned|has returned|gives|comes with)\\b"
+  - "\\ble (?:llamo|llamamos) (?:de|desde|en nombre de)\\b"
+  - "\\b(?:en qué|cómo) (?:le )?(?:puedo|podemos) ayudar(?:le)?\\b"
+  - "\\bnuestr[oa]s? (?:fondos?|productos?|clientes?|carteras?|asesor(?:es)?|inversores)\\b"
+  - "\\b(?:le|les) (?:ofrezco|ofrecemos|garantizo|garantizamos|recomiendo|recomendamos|aseguro|recuerdo)\\b"
+  - "\\bsu (?:capital|inversión|cartera|perfil de riesgo|solicitud)\\b"
+  - "\\beste (?:fondo|producto) (?:ofrece|paga|da|ha rendido|ha rentado)\\b"
+
+customer_cues:
+  - "\\bI (?:only |just |really )?(?:want|need) (?:something|a|an|my|to (?:invest|save|put|think|ask my))\\b"
+  - "\\bI(?:['’]m| am) (?:only |just )?(?:looking for|retired|interested in|worried)\\b"
+  - "\\bI (?:cannot|can['’]t|can not) (?:afford|lose)\\b"
+  - "\\bmy (?:savings|money|pension|salary|wife|husband|brother|sister|son|daughter|investments?|last bank|old bank)\\b"
+  - "\\byour (?:funds?|products?|fees|bank|company|investment (?:funds?|products?|company|team))\\b"
+  - "\\b(?:you|your colleague|they) (?:said|told me|promised)\\b"
+  - "\\bwhat (?:would|do|will|could) I (?:get|earn|pay|lose)\\b"
+  - "\\b(?:quiero|necesito|busco) (?:algo|un|una|mi|invertir|ahorrar|pensar)\\b"
+  - "\\b(?:estoy (?:jubilad[oa]|interesad[oa]|buscando)|me interesa|me preocupa)\\b"
+  - "\\bmis? (?:ahorros|dinero|pensión|sueldo|mujer|marido|espos[oa]|herman[oa]|hij[oa]|antiguo banco)\\b"

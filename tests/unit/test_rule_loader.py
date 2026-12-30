@@ -20,7 +20,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from rule_loader import RuleLoadError, extract_fixtures, load_all_rules, load_critical_rule_ids
+from rule_loader import (
+    RuleLoadError,
+    extract_fixtures,
+    load_all_rules,
+    load_critical_rule_ids,
+    load_speaker_cues,
+)
 from risk_types import DisclaimerRuleSet, RuleSet
 
 _RULES_DIR = Path(__file__).parent.parent.parent / "services" / "nlp-engine" / "rules"
@@ -406,6 +412,20 @@ class TestContextPatterns:
     def test_applies_when_is_optional(self, tmp_path: Path) -> None:
         self._write(tmp_path, "missing_disclaimers.yaml", "MISSING_DISCLAIMER", "MD-001")
         assert load_all_rules(tmp_path)[1][0].rules[0].applies_when is None
+
+
+class TestSpeakerCues:
+    def test_production_cues_load(self) -> None:
+        agent, customer = load_speaker_cues(_RULES_DIR)
+        assert agent and customer
+
+    def test_missing_file_gives_no_cues(self, tmp_path: Path) -> None:
+        assert load_speaker_cues(tmp_path) == ([], [])
+
+    def test_invalid_regex_rejected(self, tmp_path: Path) -> None:
+        (tmp_path / "speaker_cues.yaml").write_text("agent_cues: ['(']", encoding="utf-8")
+        with pytest.raises(RuleLoadError):
+            load_speaker_cues(tmp_path)
 
 
 def test_critical_rule_ids() -> None:
